@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const config = require('../config/env');
 
 // DB dùng các vai trò: ADMIN, GIAO_VIEN, HOC_VIEN, PHU_HUYNH.
 // Các route cũ có thể còn gọi STAFF/TEACHER/STUDENT/PARENT, nên map tương thích.
@@ -19,7 +20,7 @@ function authenticate(req, res, next) {
   if (!token) return res.status(401).json({ message: 'Vui lòng đăng nhập' });
 
   try {
-    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = jwt.verify(token, config.jwtSecret);
     next();
   } catch {
     return res.status(401).json({ message: 'Token không hợp lệ hoặc đã hết hạn' });

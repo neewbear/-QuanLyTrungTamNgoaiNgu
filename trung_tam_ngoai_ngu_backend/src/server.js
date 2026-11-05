@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
+const config = require('./config/env');
 
 const app = express();
 app.use(cors());
@@ -70,7 +71,7 @@ app.use((err, req, res, next) => {
   });
 });
 
-const port = process.env.PORT || 3000;
+const port = config.port;
 
 (async () => {
   if (db.ready) {

@@ -1,3 +1,4 @@
+const config = require('./env');
 const { Pool, types } = require('pg');
 
 // Tra DATE ve chuoi YYYY-MM-DD thay vi JS Date (tranh lech mui gio khi JSON hoa)
@@ -10,13 +11,9 @@ types.setTypeParser(1082, (value) => value);
  * khong can cau hinh Supabase, KHONG thay the CSDL that khi cham bai.
  */
 function createPostgresAdapter() {
-  if (!process.env.DATABASE_URL) {
-    throw new Error('Thieu DATABASE_URL trong file .env');
-  }
-
   const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+    connectionString: config.databaseUrl,
+    ssl: config.dbSsl ? { rejectUnauthorized: false } : false,
     max: 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 10000
@@ -83,6 +80,6 @@ function createPgliteAdapter() {
   };
 }
 
-module.exports = process.env.USE_PGLITE === 'true'
+module.exports = config.isPglite
   ? createPgliteAdapter()
   : createPostgresAdapter();

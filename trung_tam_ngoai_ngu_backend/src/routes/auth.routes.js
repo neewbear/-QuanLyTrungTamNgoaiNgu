@@ -2,6 +2,7 @@ const router = require('express').Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
+const config = require('../config/env');
 const asyncHandler = require('../utils/asyncHandler');
 const { authenticate } = require('../middleware/auth');
 
@@ -55,8 +56,8 @@ router.post('/dang-nhap', asyncHandler(async (req, res) => {
       vai_tro: user.vai_tro,
       ho_ten: user.ho_ten
     },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+    config.jwtSecret,
+    { expiresIn: config.jwtExpiresIn }
   );
 
   res.json({
@@ -130,8 +131,8 @@ router.post('/dang-ky', asyncHandler(async (req, res) => {
         vai_tro: 'HOC_VIEN',
         ho_ten: hoTen
       },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+      config.jwtSecret,
+      { expiresIn: config.jwtExpiresIn }
     );
 
     res.status(201).json({
