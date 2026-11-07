@@ -7,6 +7,8 @@ const db = require('./config/db');
 const config = require('./config/env');
 
 const app = express();
+// Render/Cloudflare dat API sau proxy, can trust de req.ip la IP nguoi dung.
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 

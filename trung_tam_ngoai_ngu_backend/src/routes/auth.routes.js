@@ -5,6 +5,11 @@ const db = require('../config/db');
 const config = require('../config/env');
 const asyncHandler = require('../utils/asyncHandler');
 const { authenticate } = require('../middleware/auth');
+const {
+  loginRateLimit,
+  recordFailedLogin,
+  clearLoginAttempts
+} = require('../middleware/loginRateLimit');
 
 const USER_QUERY = `
   SELECT nd."NguoiDungId" AS id,
@@ -30,7 +35,7 @@ async function verifyPassword(plain, stored) {
   return false;
 }
 
-router.post('/dang-nhap', asyncHandler(async (req, res) => {
+router.post('/dang-nhap', loginRateLimit, asyncHandler(async (req, res) => {
   const tenDangNhap = req.body.ten_dang_nhap || req.body.email;
   const matKhau = req.body.mat_khau;
   if (!tenDangNhap || !matKhau) {
@@ -40,8 +45,11 @@ router.post('/dang-nhap', asyncHandler(async (req, res) => {
   const result = await db.query(USER_QUERY, [tenDangNhap]);
   const user = result.rows[0];
   if (!user || !user.trang_thai || !(await verifyPassword(matKhau, user.mat_khau))) {
+    recordFailedLogin(req);
     return res.status(401).json({ message: 'Tên đăng nhập hoặc mật khẩu không đúng' });
   }
+
+  clearLoginAttempts(req);
 
   // Nếu mật khẩu cũ là văn bản, tự động băm lại bằng bcrypt.
   if (!/^\$2[aby]\$/.test(user.mat_khau || '')) {
