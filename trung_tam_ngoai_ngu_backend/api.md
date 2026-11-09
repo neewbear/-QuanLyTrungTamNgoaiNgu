@@ -87,6 +87,25 @@ Header: `Authorization: Bearer <token>`.
 
 Trả về thông tin tài khoản đang đăng nhập (không có `mat_khau`).
 
+### `POST /auth/doi-mat-khau`
+
+Header: `Authorization: Bearer <token>`.
+
+```json
+{
+  "mat_khau_cu": "Admin@123",
+  "mat_khau_moi": "Admin@456"
+}
+```
+
+Mật khẩu mới tối thiểu 8 ký tự và phải khác mật khẩu cũ.
+
+**200**
+
+```json
+{ "message": "Đổi mật khẩu thành công" }
+```
+
 ---
 
 ## 3. Dashboard

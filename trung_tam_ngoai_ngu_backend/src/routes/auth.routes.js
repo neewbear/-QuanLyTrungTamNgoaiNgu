@@ -175,4 +175,37 @@ router.get('/me', authenticate, asyncHandler(async (req, res) => {
   res.json(user);
 }));
 
+router.post('/doi-mat-khau', authenticate, asyncHandler(async (req, res) => {
+  const matKhauCu = req.body.mat_khau_cu || '';
+  const matKhauMoi = req.body.mat_khau_moi || '';
+
+  if (!matKhauCu || !matKhauMoi) {
+    return res.status(400).json({ message: 'Nhập mật khẩu cũ và mật khẩu mới' });
+  }
+  if (matKhauMoi.length < 8) {
+    return res.status(400).json({ message: 'Mật khẩu mới phải có ít nhất 8 ký tự' });
+  }
+  if (matKhauMoi === matKhauCu) {
+    return res.status(400).json({ message: 'Mật khẩu mới phải khác mật khẩu cũ' });
+  }
+
+  const result = await db.query(
+    'SELECT "MatKhau" AS mat_khau FROM "NguoiDung" WHERE "NguoiDungId" = $1',
+    [req.user.id]
+  );
+  const user = result.rows[0];
+  if (!user) return res.status(404).json({ message: 'Không tìm thấy tài khoản' });
+  if (!(await verifyPassword(matKhauCu, user.mat_khau))) {
+    return res.status(401).json({ message: 'Mật khẩu cũ không đúng' });
+  }
+
+  const hash = await bcrypt.hash(matKhauMoi, 10);
+  await db.query(
+    'UPDATE "NguoiDung" SET "MatKhau" = $1 WHERE "NguoiDungId" = $2',
+    [hash, req.user.id]
+  );
+
+  res.json({ message: 'Đổi mật khẩu thành công' });
+}));
+
 module.exports = router;
