@@ -1,0 +1,585 @@
+{
+  "info": {
+    "_postman_id": "b7f3c2a1-4d5e-4f6a-9b8c-1d2e3f4a5b6c",
+    "name": "INT4211 - Quan ly trung tam ngoai ngu",
+    "description": "Bo suu tap API cho backend Node.js/Express + Supabase (PascalCase). Dung bien {{baseUrl}} va {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 - Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Auth",
+      "item": [
+        {
+          "name": "Dang nhap admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set('token', data.token); }",
+                  "pm.test('Co token', () => pm.expect(data.token).to.be.a('string'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"admin\",\n  \"mat_khau\": \"Admin@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/dang-nhap", "host": ["{{baseUrl}}"], "path": ["auth", "dang-nhap"] }
+          }
+        },
+        {
+          "name": "Dang nhap giao vien",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"giaovien01\",\n  \"mat_khau\": \"GiaoVien@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/dang-nhap", "host": ["{{baseUrl}}"], "path": ["auth", "dang-nhap"] }
+          }
+        },
+        {
+          "name": "Dang nhap hoc vien",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"hocvien001\",\n  \"mat_khau\": \"HocVien@123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/dang-nhap", "host": ["{{baseUrl}}"], "path": ["auth", "dang-nhap"] }
+          }
+        },
+        {
+          "name": "Thong tin tai khoan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Dashboard",
+      "item": [
+        {
+          "name": "Thong ke tong quan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/dashboard", "host": ["{{baseUrl}}"], "path": ["dashboard"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Danh muc",
+      "item": [
+        {
+          "name": "Danh sach mon hoc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/mon-hoc", "host": ["{{baseUrl}}"], "path": ["mon-hoc"] }
+          }
+        },
+        {
+          "name": "Danh sach khoa hoc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/khoa-hoc", "host": ["{{baseUrl}}"], "path": ["khoa-hoc"] }
+          }
+        },
+        {
+          "name": "Danh sach phong hoc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/phong-hoc", "host": ["{{baseUrl}}"], "path": ["phong-hoc"] }
+          }
+        },
+        {
+          "name": "Danh sach dau diem",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dau-diem?khoaHoc=1",
+              "host": ["{{baseUrl}}"],
+              "path": ["dau-diem"],
+              "query": [{ "key": "khoaHoc", "value": "1" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Giao vien",
+      "item": [
+        {
+          "name": "Danh sach giao vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/giao-vien", "host": ["{{baseUrl}}"], "path": ["giao-vien"] }
+          }
+        },
+        {
+          "name": "Lich day giao vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/giao-vien/1/lich-day",
+              "host": ["{{baseUrl}}"],
+              "path": ["giao-vien", "1", "lich-day"]
+            }
+          }
+        },
+        {
+          "name": "Thu lao giao vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/giao-vien/1/thu-lao",
+              "host": ["{{baseUrl}}"],
+              "path": ["giao-vien", "1", "thu-lao"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Hoc vien",
+      "item": [
+        {
+          "name": "Danh sach hoc vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hoc-vien?q=",
+              "host": ["{{baseUrl}}"],
+              "path": ["hoc-vien"],
+              "query": [{ "key": "q", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Chi tiet hoc vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/hoc-vien/{{hocVienId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["hoc-vien", "{{hocVienId}}"]
+            }
+          }
+        },
+        {
+          "name": "Ghi danh hoc vien vao lop",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hoc_vien_id\": {{hocVienId}},\n  \"lop_id\": {{lopId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/hoc-vien/ghi-danh", "host": ["{{baseUrl}}"], "path": ["hoc-vien", "ghi-danh"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Lop hoc",
+      "item": [
+        {
+          "name": "Danh sach lop hoc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lop-hoc?conCho=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["lop-hoc"],
+              "query": [{ "key": "conCho", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "Chi tiet lop hoc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lop-hoc/{{lopId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["lop-hoc", "{{lopId}}"]
+            }
+          }
+        },
+        {
+          "name": "Hoc vien cua lop",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/lop-hoc/{{lopId}}/hoc-vien",
+              "host": ["{{baseUrl}}"],
+              "path": ["lop-hoc", "{{lopId}}", "hoc-vien"]
+            }
+          }
+        },
+        {
+          "name": "Tao lop hoc",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"khoa_hoc_id\": 1,\n  \"ma_lop\": \"TA-A1-TEST\",\n  \"giao_vien_id\": 1,\n  \"phong_id\": 1,\n  \"si_so_toi_da\": 30,\n  \"khai_giang\": \"2026-12-15\",\n  \"be_giang\": \"2027-03-15\",\n  \"lich\": [\n    { \"thu_trong_tuan\": 2, \"gio_bat_dau\": \"18:00\", \"gio_ket_thuc\": \"19:30\" },\n    { \"thu_trong_tuan\": 7, \"gio_bat_dau\": \"08:00\", \"gio_ket_thuc\": \"09:30\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/lop-hoc", "host": ["{{baseUrl}}"], "path": ["lop-hoc"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Buoi hoc & diem danh",
+      "item": [
+        {
+          "name": "Danh sach buoi hoc",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/buoi-hoc?lop={{lopId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["buoi-hoc"],
+              "query": [{ "key": "lop", "value": "{{lopId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Sinh buoi hoc tu lich",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lop_id\": {{lopId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/buoi-hoc/generate", "host": ["{{baseUrl}}"], "path": ["buoi-hoc", "generate"] }
+          }
+        },
+        {
+          "name": "Danh sach diem danh",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diem-danh?buoi_hoc_id={{buoiHocId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["diem-danh"],
+              "query": [{ "key": "buoi_hoc_id", "value": "{{buoiHocId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Luu diem danh",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"buoi_hoc_id\": {{buoiHocId}},\n  \"danh_sach\": [\n    { \"hoc_vien_id\": 1, \"trang_thai\": \"CoMat\" },\n    { \"hoc_vien_id\": 2, \"trang_thai\": \"VangCoPhep\", \"ghi_chu\": \"Om\" }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/diem-danh", "host": ["{{baseUrl}}"], "path": ["diem-danh"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Diem",
+      "item": [
+        {
+          "name": "Nhap diem",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hoc_vien_id\": {{hocVienId}},\n  \"lop_id\": {{lopId}},\n  \"dau_diem_id\": 1,\n  \"diem_so\": 8.5,\n  \"cong_bo\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/diem", "host": ["{{baseUrl}}"], "path": ["diem"] }
+          }
+        },
+        {
+          "name": "Cong bo diem",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lop_id\": {{lopId}},\n  \"dau_diem_id\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/diem/cong-bo", "host": ["{{baseUrl}}"], "path": ["diem", "cong-bo"] }
+          }
+        },
+        {
+          "name": "Bang diem hoc vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diem/hoc-vien/{{hocVienId}}/bang-diem?lop={{lopId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["diem", "hoc-vien", "{{hocVienId}}", "bang-diem"],
+              "query": [{ "key": "lop", "value": "{{lopId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Bang diem ca lop",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/diem/lop/{{lopId}}/bang-diem",
+              "host": ["{{baseUrl}}"],
+              "path": ["diem", "lop", "{{lopId}}", "bang-diem"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Hoc phi",
+      "item": [
+        {
+          "name": "Tao phieu thu",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ghi_danh_id\": 1,\n  \"so_tien\": 1500000,\n  \"hinh_thuc\": \"TIEN_MAT\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/phieu-thu", "host": ["{{baseUrl}}"], "path": ["phieu-thu"] }
+          }
+        },
+        {
+          "name": "Danh sach phieu thu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/phieu-thu?lop={{lopId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["phieu-thu"],
+              "query": [{ "key": "lop", "value": "{{lopId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Cong no",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cong-no?quaHan=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["cong-no"],
+              "query": [{ "key": "quaHan", "value": "true" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Bao cao",
+      "item": [
+        {
+          "name": "Bao cao chuyen can",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bao-cao/chuyen-can?tu=2026-09-01&den=2026-12-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["bao-cao", "chuyen-can"],
+              "query": [
+                { "key": "tu", "value": "2026-09-01" },
+                { "key": "den", "value": "2026-12-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Diem trung binh theo giao vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bao-cao/diem-trung-binh",
+              "host": ["{{baseUrl}}"],
+              "path": ["bao-cao", "diem-trung-binh"]
+            }
+          }
+        },
+        {
+          "name": "Doanh thu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/bao-cao/doanh-thu", "host": ["{{baseUrl}}"], "path": ["bao-cao", "doanh-thu"] }
+          }
+        },
+        {
+          "name": "Thu lao giao vien",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/bao-cao/thu-lao-giao-vien",
+              "host": ["{{baseUrl}}"],
+              "path": ["bao-cao", "thu-lao-giao-vien"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Client (hoc vien/phu huynh)",
+      "item": [
+        {
+          "name": "Ho so",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/ho-so", "host": ["{{baseUrl}}"], "path": ["client", "ho-so"] }
+          }
+        },
+        {
+          "name": "Lop cua toi",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/lop-cua-toi", "host": ["{{baseUrl}}"], "path": ["client", "lop-cua-toi"] }
+          }
+        },
+        {
+          "name": "Lich tuan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/lich-tuan", "host": ["{{baseUrl}}"], "path": ["client", "lich-tuan"] }
+          }
+        },
+        {
+          "name": "Diem",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/diem", "host": ["{{baseUrl}}"], "path": ["client", "diem"] }
+          }
+        },
+        {
+          "name": "Chuyen can",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/chuyen-can", "host": ["{{baseUrl}}"], "path": ["client", "chuyen-can"] }
+          }
+        },
+        {
+          "name": "Cong no",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/cong-no", "host": ["{{baseUrl}}"], "path": ["client", "cong-no"] }
+          }
+        },
+        {
+          "name": "Thong bao",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/thong-bao", "host": ["{{baseUrl}}"], "path": ["client", "thong-bao"] }
+          }
+        },
+        {
+          "name": "Lop con cho",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/client/lop-con-cho", "host": ["{{baseUrl}}"], "path": ["client", "lop-con-cho"] }
+          }
+        },
+        {
+          "name": "Dang ky lop",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"lop_id\": {{lopId}}\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/client/dang-ky", "host": ["{{baseUrl}}"], "path": ["client", "dang-ky"] }
+          }
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "hocVienId", "value": "1" },
+    { "key": "lopId", "value": "1" },
+    { "key": "buoiHocId", "value": "1" }
+  ]
+}

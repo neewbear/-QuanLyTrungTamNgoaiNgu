@@ -1,0 +1,55 @@
+# ===== Node / Backend =====
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.env
+.env.*
+!.env.example
+coverage/
+
+# ===== Flutter / Dart =====
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+client-flutter/android/local.properties
+client-flutter/android/.gradle/
+client-flutter/android/app/debug/
+client-flutter/android/app/profile/
+client-flutter/android/app/release/
+client-flutter/ios/Pods/
+client-flutter/ios/.symlinks/
+client-flutter/ios/Flutter/Flutter.framework
+client-flutter/ios/Flutter/Flutter.podspec
+client-flutter/macos/Flutter/ephemeral/
+client-flutter/windows/flutter/ephemeral/
+client-flutter/linux/flutter/ephemeral/
+
+# ===== Android / Gradle =====
+admin-android/.gradle/
+admin-android/build/
+admin-android/app/build/
+admin-android/local.properties
+admin-android/.idea/
+admin-android/captures/
+*.apk
+*.aab
+!release/*.apk
+*.keystore
+*.jks
+
+# ===== IDE / OS =====
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Report / temp =====
+docs/~$*
+*.tmp

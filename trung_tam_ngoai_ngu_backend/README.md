@@ -1,77 +1,191 @@
-# Backend - He thong quan ly trung tam ngoai ngu va tin hoc
+# Backend — Hệ thống quản lý trung tâm ngoại ngữ – tin học
 
-Backend nay la bo khung chay duoc cho do an INT4211, su dung Node.js, Express va PostgreSQL.
+Backend Node.js + Express + PostgreSQL/Supabase cho đồ án INT4211 (đề tài 20).
 
-## 1. Yeu cau
+## 1. Công nghệ
+
 - Node.js 20+
-- PostgreSQL/Supabase
-- VS Code
-- Postman (de kiem tra API)
+- Express 4
+- PostgreSQL 17 / Supabase
+- JWT (`jsonwebtoken`), bcrypt
+- Kiến trúc: `src/server.js` → `src/routes/*` → `src/config/db.js`
 
-## 2. Cai dat
+## 2. Cài đặt
+
 ```bash
+cd trung_tam_ngoai_ngu_backend
 npm install
 ```
 
-Tao file `.env` tu `.env.example`, sau do dien thong tin ket noi PostgreSQL va JWT_SECRET.
+Tạo file `.env` từ `.env.example`:
 
-## 3. Tao database
-Mo SQL Editor trong Supabase va chay lan luot:
-1. `schema.sql`
-2. `seed.sql`
+```env
+PORT=3000
+DATABASE_URL=postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres
+JWT_SECRET=<chuỗi ngẫu nhiên ít nhất 32 ký tự>
+JWT_EXPIRES_IN=8h
+DB_SSL=true
+```
 
-Luu y: tai khoan mau trong seed la du lieu minh hoa; hay tao/cap nhat tai khoan demo bang bcrypt truoc khi su dung dang nhap.
+> Nếu dùng transaction pooler cổng `6543` gặp lỗi prepared statement, đổi sang session pooler `5432` hoặc host trực tiếp `db.<project-ref>.supabase.co:5432`.
 
-## 4. Chay
+## 3. Cơ sở dữ liệu
+
+### 3.1 DB thật đang có dữ liệu (Supabase)
+
+**Không chạy `schema.sql` / `seed.sql`** trên DB này. Chỉ chạy migration bổ sung 2 cột:
+
 ```bash
-npm run dev
+npm run migrate
 ```
-Mo `http://localhost:3000/health`. Ket qua mong doi:
+
+Migration thêm:
+- `"Diem"."CongBo"` (boolean, mặc định `false`; dữ liệu điểm cũ được đánh dấu `TRUE`)
+- `"HocVien"."PhuHuynhNguoiDungId"` (integer, FK tới `"NguoiDung"`)
+
+Kiểm tra dữ liệu:
+
+```bash
+npm run check-db
+```
+
+Tạo/cập nhật tài khoản demo (chỉ chạy khi cần):
+
+```bash
+npm run create-demo-users
+```
+
+### 3.2 CSDL mới từ đầu
+
+Trong Supabase SQL Editor, chạy lần lượt:
+
+1. `schema.sql` — 15 bảng PascalCase + khóa + function + trigger + RLS + 2 cột bổ sung
+2. `seed.sql` — 6 khóa học, 20 lớp, 10 giáo viên, 8 phòng, 250 học viên, 400 buổi học, điểm cho 10 lớp
+
+`seed.sql` chỉ dành cho CSDL mới, không chạy trên DB đang có dữ liệu.
+
+## 4. Chạy
+
+```bash
+npm run dev     # nodemon
+# hoặc
+npm start
+```
+
+Kiểm tra:
+
+```bash
+curl http://localhost:3000/health
+```
+
+Kết quả:
+
 ```json
-{"status":"ok","service":"trung-tam-ngoai-ngu-backend"}
+{ "status": "ok", "service": "trung-tam-ngoai-ngu-backend" }
 ```
 
-## 5. API co ban
-- `POST /auth/dang-nhap`
-- `GET /lop-hoc`
-- `POST /lop-hoc`
-- `PUT /lop-hoc/:id`
-- `GET /hoc-vien`
-- `POST /hoc-vien/ghi-danh`
-- `POST /diem-danh`
-- `POST /diem`
-- `GET /diem/hoc-vien/:id/bang-diem`
-- `POST /phieu-thu`
-- `GET /cong-no`
-- `GET /bao-cao/chuyen-can`
+## 5. Tài khoản demo
 
-Cac API can dang nhap nhan header:
-`Authorization: Bearer <token>`
+| Vai trò | Tên đăng nhập | Mật khẩu |
+|---|---|---|
+| ADMIN | `admin` | `Admin@123` |
+| GIAO_VIEN | `giaovien01` | `GiaoVien@123` |
+| HOC_VIEN | `hocvien001` | `HocVien@123` |
+| PHU_HUYNH | `phuhuynh1` | `PhuHuynh@123` |
 
-## 6. Vi du tao lop
-```json
-{
-  "khoa_hoc_id": 1,
-  "ma_lop": "TA-CB-01",
-  "giao_vien_id": 1,
-  "phong_id": 1,
-  "si_so_toi_da": 20,
-  "khai_giang": "2026-11-10",
-  "be_giang": "2027-02-10",
-  "lich": [
-    {"thu_trong_tuan": 2, "gio_bat_dau": "18:00", "gio_ket_thuc": "20:00"},
-    {"thu_trong_tuan": 4, "gio_bat_dau": "18:00", "gio_ket_thuc": "20:00"}
-  ]
-}
+## 6. API
+
+- Tài liệu đầy đủ: [`api.md`](./api.md)
+- Postman: [`postman_collection.json`](./postman_collection.json)
+
+Các nhóm chính:
+
+| Nhóm | Tiền tố |
+|---|---|
+| Xác thực | `/auth` |
+| Dashboard | `/dashboard` |
+| Danh mục | `/mon-hoc`, `/khoa-hoc`, `/phong-hoc`, `/dau-diem` |
+| Giáo viên | `/giao-vien` |
+| Học viên | `/hoc-vien` |
+| Lớp & lịch | `/lop-hoc` |
+| Buổi học | `/buoi-hoc` |
+| Điểm danh | `/diem-danh` |
+| Điểm | `/diem` |
+| Học phí | `/phieu-thu`, `/cong-no` |
+| Thông báo | `/thong-bao` |
+| Báo cáo | `/bao-cao` |
+| Client | `/client` |
+
+## 7. Phân quyền
+
+Backend kiểm tra JWT và vai trò ở server, không tin client:
+
+- `ADMIN`: toàn quyền
+- `GIAO_VIEN`: xem lớp/học viên, điểm danh, nhập điểm, thông báo, báo cáo chuyên cần
+- `HOC_VIEN` / `PHU_HUYNH`: chỉ xem dữ liệu của mình qua `/client/*`; không xem điểm chưa công bố
+
+Alias `STAFF/TEACHER/STUDENT/PARENT` được map về vai trò DB tương ứng.
+
+## 8. Quy ước thời gian
+
+- API: `1 = Thứ 2 ... 7 = Chủ nhật`
+- DB: `2 = Thứ 2 ... 8 = Chủ nhật`
+- Backend tự `±1` khi đọc/ghi `"LichLop"."ThuTrongTuan"`.
+
+## 9. Triển khai Render
+
+1. Push code lên GitHub.
+2. Render → **New Web Service** → chọn repo.
+3. Root Directory: `trung_tam_ngoai_ngu_backend`
+4. Build Command: `npm install`
+5. Start Command: `npm start`
+6. Environment Variables:
+   - `DATABASE_URL`
+   - `JWT_SECRET`
+   - `JWT_EXPIRES_IN=8h`
+   - `DB_SSL=true`
+   - `NODE_ENV=production`
+7. Health Check Path: `/health`
+
+Sau khi deploy, cập nhật `baseUrl` trong Postman và kiểm tra:
+
+```bash
+curl https://<ten-service>.onrender.com/health
 ```
 
-`thu_trong_tuan`: 1=Thứ Hai, ..., 7=Chủ Nhật.
-Backend kiểm tra trùng giáo viên/phòng ở cùng thứ và khoảng giờ giao nhau; trả HTTP 409 nếu xung đột.
+## 10. Cấu trúc thư mục
 
-## 7. Ghi chú cần hoàn thiện trước khi nộp
-- Bổ sung dữ liệu seed đủ số lượng tối thiểu theo đề: 6 khóa học, 20 lớp, 10 giáo viên, 8 phòng, 250 học viên, 400 buổi điểm danh và điểm cho 10 lớp.
-- Tạo tài khoản demo với mật khẩu bcrypt hợp lệ.
-- Bổ sung API đăng ký/đăng nhập học viên, lịch tuần, thông báo, và giới hạn quyền xem dữ liệu theo đúng chủ tài khoản.
-- Hoàn thiện sinh buổi học từ lịch tuần, kiểm tra ngày khai giảng/bế giảng và kiểm thử xung đột lịch khi sửa lớp.
-- Bổ sung kiểm thử tự động, kiểm thử bảo mật và tài liệu `api.md`.
-- Không đưa `.env` lên GitHub.
+```
+trung_tam_ngoai_ngu_backend/
+├── api.md
+├── postman_collection.json
+├── schema.sql
+├── seed.sql
+├── scripts/
+│   ├── check-db.js
+│   ├── create-admin.js
+│   ├── create-demo-users.js
+│   └── migrate-db.js
+└── src/
+    ├── config/db.js
+    ├── middleware/auth.js
+    ├── routes/
+    │   ├── auth.routes.js
+    │   ├── dashboard.routes.js
+    │   ├── monhoc.routes.js
+    │   ├── khoahoc.routes.js
+    │   ├── phonghoc.routes.js
+    │   ├── giaovien.routes.js
+    │   ├── hocvien.routes.js
+    │   ├── lop.routes.js
+    │   ├── buoihoc.routes.js
+    │   ├── diemdanh.routes.js
+    │   ├── diem.routes.js
+    │   ├── daudiem.routes.js
+    │   ├── hocphi.routes.js
+    │   ├── thongbao.routes.js
+    │   ├── baocao.routes.js
+    │   └── client.routes.js
+    ├── server.js
+    └── utils/asyncHandler.js
+```

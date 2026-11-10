@@ -1,4 +1,7 @@
-const { Pool } = require('pg');
+const { Pool, types } = require('pg');
+
+// Tra DATE ve chuoi YYYY-MM-DD thay vi JS Date (tranh lech mui gio khi JSON hoa)
+types.setTypeParser(1082, (value) => value);
 
 if (!process.env.DATABASE_URL) {
   throw new Error('Thieu DATABASE_URL trong file .env');

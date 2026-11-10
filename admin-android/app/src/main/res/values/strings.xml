@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quản lý trung tâm</string>
+    <string name="login_title">Quản trị trung tâm</string>
+    <string name="login_subtitle">Ngoại ngữ &amp; Tin học</string>
+    <string name="username">Tên đăng nhập</string>
+    <string name="password">Mật khẩu</string>
+    <string name="login">Đăng nhập</string>
+    <string name="dashboard">Tổng quan</string>
+    <string name="classes">Lớp học</string>
+    <string name="students">Học viên</string>
+    <string name="reports">Báo cáo</string>
+    <string name="account">Tài khoản</string>
+</resources>
