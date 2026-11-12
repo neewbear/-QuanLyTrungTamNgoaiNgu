@@ -32,5 +32,6 @@ module.exports = {
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   databaseUrl: isPglite ? null : required('DATABASE_URL'),
-  dbSsl: readBoolean(process.env.DB_SSL)
+  dbSsl: readBoolean(process.env.DB_SSL),
+  logRequests: readBoolean(process.env.LOG_REQUESTS, true)
 };

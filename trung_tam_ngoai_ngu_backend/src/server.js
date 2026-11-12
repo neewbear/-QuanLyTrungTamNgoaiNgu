@@ -5,12 +5,14 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
 const config = require('./config/env');
+const requestLogger = require('./middleware/requestLogger');
 
 const app = express();
 // Render/Cloudflare dat API sau proxy, can trust de req.ip la IP nguoi dung.
 app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
+if (config.logRequests) app.use(requestLogger);
 
 app.get('/health', async (req, res) => {
   try {
