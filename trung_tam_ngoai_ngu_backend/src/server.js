@@ -1,4 +1,6 @@
 require('dotenv').config();
+const path = require('node:path');
+const fs = require('node:fs');
 const express = require('express');
 const cors = require('cors');
 const db = require('./config/db');
@@ -33,15 +35,34 @@ app.use('/bao-cao', require('./routes/baocao.routes'));
 app.use('/client', require('./routes/client.routes'));
 app.use('/', require('./routes/hocphi.routes'));
 
+// Flutter web build (nếu có) được phục vụ cùng origin với API.
+const publicDir = path.join(__dirname, '..', 'public');
+const indexFile = path.join(publicDir, 'index.html');
+if (fs.existsSync(publicDir)) {
+  app.use(express.static(publicDir));
+  app.get('*', (req, res, next) => {
+    if (!req.accepts('html') || !fs.existsSync(indexFile)) return next();
+    res.sendFile(indexFile);
+  });
+}
+
 app.use((req, res) => res.status(404).json({ message: 'Không tìm thấy API' }));
 app.use((err, req, res, next) => {
   console.error(err);
-  if (err.code === '23505') return res.status(409).json({ message: 'Dữ liệu bị trùng' });
-  if (err.code === '23503') {
+  // PGlite (dùng khi chạy thử cục bộ) không trả SQLSTATE, nên nhận diện bổ sung qua thông điệp.
+  const message = err.message || '';
+  if (err.code === '23505' || /duplicate key value violates unique constraint/i.test(message)) {
+    return res.status(409).json({ message: 'Dữ liệu bị trùng' });
+  }
+  if (err.code === '23503' || /violates foreign key constraint/i.test(message)) {
     return res.status(409).json({ message: 'Không thể xóa hoặc cập nhật vì dữ liệu đang được tham chiếu' });
   }
-  if (err.code === '23514') return res.status(400).json({ message: 'Dữ liệu vi phạm ràng buộc' });
-  if (err.code === '22P02') return res.status(400).json({ message: 'Dữ liệu không đúng định dạng' });
+  if (err.code === '23514' || /violates check constraint/i.test(message)) {
+    return res.status(400).json({ message: 'Dữ liệu vi phạm ràng buộc' });
+  }
+  if (err.code === '22P02' || /invalid input syntax/i.test(message)) {
+    return res.status(400).json({ message: 'Dữ liệu không đúng định dạng' });
+  }
   if (err.code === 'P0001') return res.status(409).json({ message: err.message });
   res.status(500).json({
     message: 'Lỗi máy chủ',
@@ -50,4 +71,17 @@ app.use((err, req, res, next) => {
 });
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`API đang chạy tại http://localhost:${port}`));
+
+(async () => {
+  if (db.ready) {
+    console.log('Đang khởi tạo CSDL demo PGlite (schema + seed + tài khoản)...');
+    await db.ready;
+    console.log('CSDL demo sẵn sàng.');
+  }
+  app.listen(port, '0.0.0.0', () => {
+    console.log(`API đang chạy tại http://localhost:${port} (0.0.0.0:${port})`);
+  });
+})().catch((err) => {
+  console.error('Không khởi động được máy chủ:', err);
+  process.exit(1);
+});

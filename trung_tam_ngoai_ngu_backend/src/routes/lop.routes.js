@@ -11,6 +11,15 @@ const CLASS_SELECT = `
          l."TrangThai" AS trang_thai,
          k."Ten" AS ten_khoa_hoc, k."HocPhi" AS hoc_phi, k."SoBuoi" AS so_buoi,
          m."Ten" AS ten_mon, g."HoTen" AS ten_giao_vien, p."TenPhong" AS ten_phong,
+         COALESCE((
+           SELECT json_agg(json_build_object(
+             'id', ll."LichLopId",
+             'thu_trong_tuan', ll."ThuTrongTuan" - 1,
+             'gio_bat_dau', ll."GioBatDau",
+             'gio_ket_thuc', ll."GioKetThuc"
+           ) ORDER BY ll."ThuTrongTuan", ll."GioBatDau")
+           FROM "LichLop" ll WHERE ll."LopHocId" = l."LopHocId"
+         ), '[]'::json) AS lich,
          COUNT(gd."GhiDanhId") FILTER (WHERE gd."TrangThai" = 'DangHoc')::int AS so_hoc_vien,
          (l."SiSoToiDa" - COUNT(gd."GhiDanhId") FILTER (WHERE gd."TrangThai" = 'DangHoc'))::int AS con_cho
   FROM "LopHoc" l
@@ -174,13 +183,28 @@ router.post('/', authenticate, authorize('ADMIN'), asyncHandler((req, res) => sa
 router.put('/:id', authenticate, authorize('ADMIN'), asyncHandler((req, res) => saveClass(req, res, true)));
 
 router.delete('/:id', authenticate, authorize('ADMIN'), asyncHandler(async (req, res) => {
+  const client = await db.connect();
   try {
-    const r = await db.query('DELETE FROM "LopHoc" WHERE "LopHocId"=$1', [req.params.id]);
-    if (!r.rowCount) return res.status(404).json({ message: 'Không tìm thấy lớp học' });
+    await client.query('BEGIN');
+    const exists = await client.query('SELECT "LopHocId" FROM "LopHoc" WHERE "LopHocId"=$1 FOR UPDATE', [req.params.id]);
+    if (!exists.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ message: 'Không tìm thấy lớp học' });
+    }
+    // Lịch học là dữ liệu con trực tiếp; xóa trước rồi mới xóa lớp.
+    // Nếu còn ghi danh/buổi học/điểm, khóa ngoại sẽ chặn và transaction rollback.
+    await client.query('DELETE FROM "LichLop" WHERE "LopHocId"=$1', [req.params.id]);
+    await client.query('DELETE FROM "LopHoc" WHERE "LopHocId"=$1', [req.params.id]);
+    await client.query('COMMIT');
     res.json({ message: 'Đã xóa lớp học' });
   } catch (err) {
-    if (err.code === '23503') return res.status(409).json({ message: 'Không thể xóa vì lớp đang có học viên hoặc buổi học' });
+    await client.query('ROLLBACK');
+    if (err.code === '23503' || /violates foreign key constraint/i.test(err.message || '')) {
+      return res.status(409).json({ message: 'Không thể xóa vì lớp đang có học viên hoặc buổi học' });
+    }
     throw err;
+  } finally {
+    client.release();
   }
 }));
 

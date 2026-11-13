@@ -74,6 +74,90 @@ router.post('/dang-nhap', asyncHandler(async (req, res) => {
   });
 }));
 
+// Dang ky tai khoan hoc vien tu app Client
+router.post('/dang-ky', asyncHandler(async (req, res) => {
+  const tenDangNhap = (req.body.ten_dang_nhap || '').trim();
+  const matKhau = req.body.mat_khau || '';
+  const hoTen = (req.body.ho_ten || '').trim();
+  const email = (req.body.email || '').trim() || null;
+  const soDienThoai = (req.body.so_dien_thoai || '').trim() || null;
+  const ngaySinh = req.body.ngay_sinh || null;
+
+  if (tenDangNhap.length < 4 || tenDangNhap.length > 50) {
+    return res.status(400).json({ message: 'Ten dang nhap phai tu 4 den 50 ky tu' });
+  }
+  if (matKhau.length < 6) {
+    return res.status(400).json({ message: 'Mat khau phai it nhat 6 ky tu' });
+  }
+  if (!hoTen) {
+    return res.status(400).json({ message: 'Vui long nhap ho ten' });
+  }
+
+  const existed = await db.query(
+    `SELECT 1 FROM "NguoiDung"
+     WHERE "TenDangNhap"=$1 OR ($2::text IS NOT NULL AND "Email"=$2)
+     LIMIT 1`,
+    [tenDangNhap, email]
+  );
+  if (existed.rowCount) {
+    return res.status(409).json({ message: 'Ten dang nhap hoac email da ton tai' });
+  }
+
+  const hash = await bcrypt.hash(matKhau, 10);
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const user = await client.query(`
+      INSERT INTO "NguoiDung"("TenDangNhap","MatKhau","Email","VaiTro","TrangThai")
+      VALUES($1,$2,$3,'HOC_VIEN',TRUE)
+      RETURNING "NguoiDungId" AS id, "TenDangNhap" AS ten_dang_nhap,
+                "Email" AS email, "VaiTro" AS vai_tro`,
+    [tenDangNhap, hash, email]);
+    const userId = user.rows[0].id;
+
+    const hv = await client.query(`
+      INSERT INTO "HocVien"("NguoiDungId","HoTen","NgaySinh","SoDienThoai")
+      VALUES($1,$2,$3,$4)
+      RETURNING "HocVienId" AS id`,
+    [userId, hoTen, ngaySinh, soDienThoai]);
+
+    await client.query('COMMIT');
+
+    const token = jwt.sign(
+      {
+        id: userId,
+        ten_dang_nhap: tenDangNhap,
+        vai_tro: 'HOC_VIEN',
+        ho_ten: hoTen
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+    );
+
+    res.status(201).json({
+      message: 'Dang ky thanh cong',
+      token,
+      user: {
+        id: userId,
+        ten_dang_nhap: tenDangNhap,
+        ho_ten: hoTen,
+        email,
+        vai_tro: 'HOC_VIEN',
+        giao_vien_id: null,
+        hoc_vien_id: hv.rows[0].id
+      }
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if (err.code === '23505') {
+      return res.status(409).json({ message: 'Ten dang nhap hoac email da ton tai' });
+    }
+    throw err;
+  } finally {
+    client.release();
+  }
+}));
+
 router.get('/me', authenticate, asyncHandler(async (req, res) => {
   const result = await db.query(USER_QUERY, [req.user.ten_dang_nhap]);
   const user = result.rows[0];

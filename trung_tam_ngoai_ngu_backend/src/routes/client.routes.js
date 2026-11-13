@@ -235,6 +235,14 @@ router.post('/dang-ky', authenticate, authorize('HOC_VIEN', 'PHU_HUYNH'), asyncH
       await client.query('ROLLBACK');
       return res.status(409).json({ message: 'Lớp đã đủ sĩ số' });
     }
+    const existed = await client.query(
+      'SELECT 1 FROM "GhiDanh" WHERE "HocVienId"=$1 AND "LopHocId"=$2',
+      [hocVienId, lopId]
+    );
+    if (existed.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: 'Bạn đã đăng ký lớp này' });
+    }
     const r = await client.query(`
       INSERT INTO "GhiDanh"("HocVienId","LopHocId","TrangThai")
       VALUES($1,$2,'DangHoc')
@@ -250,6 +258,25 @@ router.post('/dang-ky', authenticate, authorize('HOC_VIEN', 'PHU_HUYNH'), asyncH
   } finally {
     client.release();
   }
+}));
+
+// Huy dang ky lop (ho tro nut Hoan tac tren app Client)
+router.delete('/dang-ky/:id', authenticate, authorize('HOC_VIEN', 'PHU_HUYNH'), asyncHandler(async (req, res) => {
+  const hocVienId = await resolveHocVien(req);
+  if (!hocVienId) return res.status(404).json({ message: 'Tai khoan chua lien ket hoc vien' });
+  const gd = await db.query(
+    `SELECT gd."GhiDanhId", gd."TrangThai",
+            (SELECT COUNT(*)::int FROM "PhieuThu" pt WHERE pt."GhiDanhId"=gd."GhiDanhId") AS so_phieu_thu
+     FROM "GhiDanh" gd
+     WHERE gd."GhiDanhId"=$1 AND gd."HocVienId"=$2`,
+    [req.params.id, hocVienId]
+  );
+  if (!gd.rowCount) return res.status(404).json({ message: 'Khong tim thay dang ky cua ban' });
+  if (gd.rows[0].so_phieu_thu > 0) {
+    return res.status(409).json({ message: 'Da co phieu thu, khong the huy dang ky' });
+  }
+  await db.query('DELETE FROM "GhiDanh" WHERE "GhiDanhId"=$1', [req.params.id]);
+  res.json({ message: 'Da huy dang ky lop', id: Number(req.params.id) });
 }));
 
 router.get('/lich-su-dong-tien', authenticate, authorize('HOC_VIEN', 'PHU_HUYNH', 'ADMIN'), asyncHandler(async (req, res) => {

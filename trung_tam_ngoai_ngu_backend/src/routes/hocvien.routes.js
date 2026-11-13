@@ -16,20 +16,102 @@ const STUDENT_SELECT = `
   JOIN "NguoiDung" nd ON nd."NguoiDungId" = hv."NguoiDungId"
   LEFT JOIN "GhiDanh" gd ON gd."HocVienId" = hv."HocVienId" AND gd."TrangThai" = 'DangHoc'`;
 
+async function teacherIdOf(req) {
+  if (req.user.vai_tro !== 'GIAO_VIEN') return null;
+  const t = await db.query('SELECT "GiaoVienId" FROM "GiaoVien" WHERE "NguoiDungId"=$1', [req.user.id]);
+  return t.rows[0]?.GiaoVienId || null;
+}
+
+async function teacherCanSeeStudent(req, hocVienId) {
+  if (req.user.vai_tro !== 'GIAO_VIEN') return true;
+  const teacherId = await teacherIdOf(req);
+  if (!teacherId) return false;
+  const r = await db.query(`
+    SELECT 1 FROM "GhiDanh" gd
+    JOIN "LopHoc" l ON l."LopHocId" = gd."LopHocId"
+    WHERE gd."HocVienId"=$1 AND l."GiaoVienId"=$2 AND gd."TrangThai"='DangHoc'
+    LIMIT 1`, [hocVienId, teacherId]);
+  return r.rowCount > 0;
+}
+
 router.get('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(async (req, res) => {
   const { q } = req.query;
   const params = [];
-  let where = '';
+  const conditions = [];
   if (q) {
     params.push(`%${q}%`);
-    where = `WHERE hv."HoTen" ILIKE $1 OR nd."TenDangNhap" ILIKE $1 OR hv."SoDienThoai" ILIKE $1`;
+    const n = params.length;
+    conditions.push(`(hv."HoTen" ILIKE $${n} OR nd."TenDangNhap" ILIKE $${n} OR hv."SoDienThoai" ILIKE $${n})`);
   }
+  const teacherId = await teacherIdOf(req);
+  if (req.user.vai_tro === 'GIAO_VIEN') {
+    if (!teacherId) return res.json([]);
+    params.push(teacherId);
+    const n = params.length;
+    conditions.push(`EXISTS (
+      SELECT 1 FROM "GhiDanh" gdx
+      JOIN "LopHoc" lx ON lx."LopHocId" = gdx."LopHocId"
+      WHERE gdx."HocVienId" = hv."HocVienId"
+        AND lx."GiaoVienId" = $${n} AND gdx."TrangThai" = 'DangHoc')`);
+  }
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
   const r = await db.query(`
     ${STUDENT_SELECT}
     ${where}
     GROUP BY hv."HocVienId", nd."NguoiDungId"
     ORDER BY hv."HoTen"`, params);
   res.json(r.rows);
+}));
+
+router.get('/:id/chuyen-can', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(async (req, res) => {
+  const allowed = await teacherCanSeeStudent(req, req.params.id);
+  if (!allowed) return res.status(403).json({ message: 'Ban khong co quyen xem hoc vien nay' });
+  const { lop } = req.query;
+  const params = [req.params.id];
+  let filter = '';
+  if (lop) { params.push(lop); filter = ' AND l."LopHocId"=$2'; }
+  const r = await db.query(`
+    SELECT l."LopHocId" AS lop_id, l."MaLop" AS ma_lop, k."Ten" AS ten_khoa_hoc,
+           COUNT(dd."DiemDanhId")::int AS tong_buoi,
+           COUNT(*) FILTER (WHERE dd."TrangThai" IN ('CoMat','DiMuon'))::int AS co_mat,
+           COUNT(*) FILTER (WHERE dd."TrangThai" = 'VangCoPhep')::int AS vang_co_phep,
+           COUNT(*) FILTER (WHERE dd."TrangThai" = 'VangKhongPhep')::int AS vang_khong_phep,
+           ROUND(100.0 * COUNT(*) FILTER (WHERE dd."TrangThai" IN ('VangCoPhep','VangKhongPhep'))
+                 / NULLIF(COUNT(dd."DiemDanhId"),0), 2) AS ty_le_vang,
+           (COUNT(*) FILTER (WHERE dd."TrangThai" IN ('VangCoPhep','VangKhongPhep')) * 100.0
+             / NULLIF(COUNT(dd."DiemDanhId"),0) > 20) AS canh_bao
+    FROM "GhiDanh" gd
+    JOIN "LopHoc" l ON l."LopHocId" = gd."LopHocId"
+    JOIN "KhoaHoc" k ON k."KhoaHocId" = l."KhoaHocId"
+    LEFT JOIN "BuoiHoc" b ON b."LopHocId" = l."LopHocId"
+    LEFT JOIN "DiemDanh" dd ON dd."BuoiHocId" = b."BuoiHocId" AND dd."HocVienId" = gd."HocVienId"
+    WHERE gd."HocVienId"=$1 AND gd."TrangThai"='DangHoc'${filter}
+    GROUP BY l."LopHocId", k."Ten"
+    ORDER BY l."MaLop"`, params);
+  res.json(r.rows);
+}));
+
+router.get('/:id/bang-diem', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(async (req, res) => {
+  const allowed = await teacherCanSeeStudent(req, req.params.id);
+  if (!allowed) return res.status(403).json({ message: 'Ban khong co quyen xem hoc vien nay' });
+  const { lop } = req.query;
+  const params = [req.params.id];
+  let filter = '';
+  if (lop) { params.push(lop); filter = ' AND d."LopHocId"=$2'; }
+  const r = await db.query(`
+    SELECT d."HocVienId" AS hoc_vien_id, d."LopHocId" AS lop_id,
+           dd."DauDiemId" AS dau_diem_id, dd."Ten" AS dau_diem,
+           dd."HeSo" AS he_so, d."DiemSo" AS diem_so, d."CongBo" AS cong_bo
+    FROM "Diem" d
+    JOIN "DauDiem" dd ON dd."DauDiemId" = d."DauDiemId"
+    WHERE d."HocVienId"=$1${filter}
+    ORDER BY d."LopHocId", dd."DauDiemId"`, params);
+  const tongHeSo = r.rows.reduce((s, x) => s + Number(x.he_so), 0);
+  const tongDiem = r.rows.reduce((s, x) => s + Number(x.diem_so) * Number(x.he_so), 0);
+  res.json({
+    bang_diem: r.rows,
+    diem_tong_ket: tongHeSo > 0 ? Number((tongDiem / tongHeSo).toFixed(2)) : null
+  });
 }));
 
 router.post('/ghi-danh', authenticate, authorize('ADMIN'), asyncHandler(async (req, res) => {
@@ -50,6 +132,14 @@ router.post('/ghi-danh', authenticate, authorize('ADMIN'), asyncHandler(async (r
     if (count.rows[0].total >= cls.rows[0].SiSoToiDa) {
       await client.query('ROLLBACK');
       return res.status(409).json({ message: 'Lớp đã đủ sĩ số tối đa' });
+    }
+    const existed = await client.query(
+      'SELECT 1 FROM "GhiDanh" WHERE "HocVienId"=$1 AND "LopHocId"=$2',
+      [hoc_vien_id, lop_id]
+    );
+    if (existed.rowCount) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: 'Học viên đã ghi danh lớp này' });
     }
     const result = await client.query(`
       INSERT INTO "GhiDanh"("HocVienId","LopHocId","TrangThai")
