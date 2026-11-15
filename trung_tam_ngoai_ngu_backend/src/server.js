@@ -76,6 +76,7 @@ app.use((err, req, res, next) => {
 });
 
 const port = config.port;
+let server;
 
 (async () => {
   if (db.ready) {
@@ -83,10 +84,43 @@ const port = config.port;
     await db.ready;
     console.log('CSDL demo sẵn sàng.');
   }
-  app.listen(port, '0.0.0.0', () => {
+  server = app.listen(port, '0.0.0.0', () => {
     console.log(`API đang chạy tại http://localhost:${port} (0.0.0.0:${port})`);
   });
 })().catch((err) => {
   console.error('Không khởi động được máy chủ:', err);
   process.exit(1);
 });
+
+/**
+ * Render/Cloudflare gui SIGTERM khi restart hoac deploy phien ban moi.
+ * Dong server va pool gon gang de khong treo ket noi.
+ */
+async function shutdown(signal) {
+  console.log(`\nNhận ${signal}, đang tắt server...`);
+  if (!server) {
+    process.exit(0);
+    return;
+  }
+
+  const forceTimer = setTimeout(() => {
+    console.error('Tắt server quá lâu, buộc phải thoát.');
+    process.exit(1);
+  }, 10000);
+  forceTimer.unref();
+
+  server.close(async () => {
+    try {
+      if (db.pool && typeof db.pool.end === 'function') {
+        await db.pool.end();
+      }
+    } catch (err) {
+      console.error('Lỗi khi đóng kết nối CSDL:', err.message);
+    }
+    clearTimeout(forceTimer);
+    process.exit(0);
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
