@@ -41,7 +41,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
                 android:letterSpacing="0.06"
-                android:text="QUẢN TRỊ TRUNG TÂM"
+                android:text="SÀO LA • QUẢN TRỊ"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -85,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:layout_marginBottom="18dp"
-                    android:text="Dùng tài khoản quản trị viên để tiếp tục"
+                    android:text="Dùng tài khoản ADMIN hoặc GIÁO VIÊN để tiếp tục"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -166,7 +166,7 @@
                     android:layout_marginTop="16dp"
                     android:background="@drawable/bg_stat_blue"
                     android:padding="10dp"
-                    android:text="Tài khoản demo: admin / Admin@123"
+                    android:text="Demo ADMIN: admin / Admin@123\nDemo GIÁO VIÊN: giaovien01 / GiaoVien@123"
                     android:textColor="@color/primary_dark"
                     android:textSize="12sp" />
 

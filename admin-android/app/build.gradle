@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.trungtam.quanly'
+    namespace 'com.saola.quanly'
     compileSdk 37
 
     defaultConfig {
-        applicationId "com.trungtam.quanly"
+        applicationId "com.saola.quanly"
         minSdk 24
         targetSdk 37
         versionCode 1
@@ -16,6 +16,22 @@ android {
         // Emulator: 10.0.2.2 = localhost cua may tinh.
         // Doi thanh URL Render khi build APK nop bai.
         buildConfigField "String", "API_BASE_URL", "\"http://10.0.2.2:3000/\""
+    }
+
+    signingConfigs {
+        release {
+            storeFile file("../saola-release.jks")
+            storePassword "saola123456"
+            keyAlias "saola"
+            keyPassword "saola123456"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
     }
 
     buildFeatures {

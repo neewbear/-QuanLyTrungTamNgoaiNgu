@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Quản lý trung tâm</string>
-    <string name="login_title">Quản trị trung tâm</string>
+    <string name="app_name">Sào La - Quản lý trung tâm</string>
+    <string name="login_title">Sào La • Quản trị trung tâm</string>
     <string name="login_subtitle">Ngoại ngữ &amp; Tin học</string>
     <string name="username">Tên đăng nhập</string>
     <string name="password">Mật khẩu</string>

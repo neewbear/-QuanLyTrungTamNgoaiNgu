@@ -44,5 +44,24 @@
         <activity
             android:name=".ui.ProfileActivity"
             android:exported="false" />
+        <activity
+            android:name=".ui.CourseListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.TeacherListActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.ClassFormActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.AttendanceActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.GradeEntryActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.TuitionActivity"
+            android:exported="false" />
     </application>
 </manifest>
