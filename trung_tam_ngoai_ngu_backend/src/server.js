@@ -10,7 +10,18 @@ const requestLogger = require('./middleware/requestLogger');
 const app = express();
 // Render/Cloudflare dat API sau proxy, can trust de req.ip la IP nguoi dung.
 app.set('trust proxy', 1);
-app.use(cors());
+
+const corsOptions = config.corsOrigins.length
+  ? {
+      origin(origin, callback) {
+        // Cho phep request khong co Origin (curl, Postman, health check).
+        if (!origin || config.corsOrigins.includes(origin)) return callback(null, true);
+        return callback(null, false);
+      }
+    }
+  : {};
+
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 if (config.logRequests) app.use(requestLogger);
 

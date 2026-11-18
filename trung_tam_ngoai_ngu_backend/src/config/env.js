@@ -25,6 +25,11 @@ if (jwtSecret.length < 16) {
   throw new Error('JWT_SECRET phai dai it nhat 16 ky tu');
 }
 
+const rawCorsOrigins = (process.env.CORS_ORIGINS || '').trim();
+const corsOrigins = rawCorsOrigins && rawCorsOrigins !== '*'
+  ? rawCorsOrigins.split(',').map((origin) => origin.trim()).filter(Boolean)
+  : [];
+
 module.exports = {
   isPglite,
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -33,5 +38,6 @@ module.exports = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
   databaseUrl: isPglite ? null : required('DATABASE_URL'),
   dbSsl: readBoolean(process.env.DB_SSL),
-  logRequests: readBoolean(process.env.LOG_REQUESTS, true)
+  logRequests: readBoolean(process.env.LOG_REQUESTS, true),
+  corsOrigins
 };
