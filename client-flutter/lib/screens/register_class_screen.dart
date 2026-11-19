@@ -84,7 +84,8 @@ class _RegisterClassScreenState extends State<RegisterClassScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Đã đăng ký lớp ${item.maLop} thành công')),
       );
-      await _load();
+      // Trả kết quả cho màn tổng quan để tải lại danh sách lớp.
+      Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

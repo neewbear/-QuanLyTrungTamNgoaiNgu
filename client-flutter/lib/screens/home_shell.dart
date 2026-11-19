@@ -131,6 +131,91 @@ class _HomeTabState extends State<HomeTab> {
     }
   }
 
+  Future<void> _openRegisterClass() async {
+    // Màn đăng ký trả về true khi đã ghi danh thành công để tổng quan tải lại.
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const RegisterClassScreen()),
+    );
+    if (changed == true && mounted) {
+      await _load();
+    }
+  }
+
+  Future<void> _cancelEnrollment(MyClass item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Hủy đăng ký lớp'),
+        content: Text(
+          'Hủy đăng ký lớp ${item.maLop} — ${item.tenKhoaHoc}?\n'
+          'Bạn có thể hoàn tác ngay sau khi hủy.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Giữ lại'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
+            child: const Text('Hủy đăng ký'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ApiClient.delete('/client/dang-ky/${item.ghiDanhId}');
+      if (!mounted) return;
+      setState(() {
+        _classes.removeWhere((row) => row.ghiDanhId == item.ghiDanhId);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã hủy đăng ký lớp ${item.maLop}'),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: 'Hoàn tác',
+            onPressed: () => _undoCancel(item),
+          ),
+        ),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không hủy được đăng ký. Vui lòng thử lại.')),
+      );
+    }
+  }
+
+  Future<void> _undoCancel(MyClass item) async {
+    try {
+      await ApiClient.post('/client/dang-ky', {'lop_id': item.lopId});
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Đã khôi phục đăng ký lớp ${item.maLop}')),
+      );
+      await _load();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Không hoàn tác được: ${e.message}')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không hoàn tác được. Vui lòng thử lại.')),
+      );
+    }
+  }
+
   double get _attendanceRate {
     final total = _attendance.fold<int>(0, (sum, item) => sum + item.tongBuoi);
     final attended = _attendance.fold<int>(0, (sum, item) => sum + item.coMat);
@@ -205,6 +290,52 @@ class _HomeTabState extends State<HomeTab> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 14),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Image.network(
+                      'https://images.unsplash.com/photo-1523050854058-8df90110c9f1'
+                      '?auto=format&fit=crop&w=1000&q=70',
+                      height: 118,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      loadingBuilder: (context, child, progress) {
+                        if (progress == null) return child;
+                        final total = progress.expectedTotalBytes;
+                        return Container(
+                          height: 118,
+                          color: const Color(0xFFE8F1FD),
+                          alignment: Alignment.center,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            value: total == null
+                                ? null
+                                : progress.cumulativeBytesLoaded / total,
+                          ),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        height: 118,
+                        color: const Color(0xFFE8F1FD),
+                        alignment: Alignment.center,
+                        child: const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.image_not_supported_outlined,
+                                color: AppTheme.primary, size: 30),
+                            SizedBox(height: 6),
+                            Text(
+                              'Không tải được ảnh minh họa trung tâm',
+                              style: TextStyle(
+                                color: AppTheme.textSecondary,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                   SectionTitle(
                     'Lớp đang học',
@@ -294,12 +425,7 @@ class _HomeTabState extends State<HomeTab> {
                         title: 'Đăng ký lớp',
                         subtitle: 'Lớp còn chỗ',
                         color: const Color(0xFFDB2777),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const RegisterClassScreen(),
-                          ),
-                        ),
+                        onTap: _openRegisterClass,
                       ),
                     ],
                   ),
@@ -405,6 +531,27 @@ class _HomeTabState extends State<HomeTab> {
                 StatusChip(
                   label: enrollmentStatusLabel(item.trangThai),
                   color: AppTheme.success,
+                ),
+                PopupMenuButton<String>(
+                  tooltip: 'Tùy chọn lớp học',
+                  padding: EdgeInsets.zero,
+                  icon: const Icon(Icons.more_vert, size: 19),
+                  onSelected: (value) {
+                    if (value == 'cancel') _cancelEnrollment(item);
+                  },
+                  itemBuilder: (context) => const [
+                    PopupMenuItem(
+                      value: 'cancel',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_outline,
+                              size: 18, color: AppTheme.danger),
+                          SizedBox(width: 8),
+                          Text('Hủy đăng ký'),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

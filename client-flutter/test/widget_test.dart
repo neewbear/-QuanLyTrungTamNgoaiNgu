@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:quan_ly_trung_tam_client/screens/login_screen.dart';
+import 'package:saola_quan_ly_trung_tam_client/screens/login_screen.dart';
 
 void main() {
   testWidgets('Man hinh dang nhap hien thi day du truong nhap', (tester) async {

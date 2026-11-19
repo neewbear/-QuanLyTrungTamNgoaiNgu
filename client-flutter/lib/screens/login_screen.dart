@@ -5,6 +5,7 @@ import '../services/api_client.dart';
 import '../services/session.dart';
 import '../models/models.dart';
 import 'home_shell.dart';
+import 'register_account_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -297,7 +298,24 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 4),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton.icon(
+                                onPressed: _loading
+                                    ? null
+                                    : () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                const RegisterAccountScreen(),
+                                          ),
+                                        ),
+                                icon: const Icon(Icons.person_add_alt_1, size: 18),
+                                label: const Text('Chưa có tài khoản? Đăng ký ngay'),
+                              ),
+                            ),
+                            const SizedBox(height: 2),
                             SizedBox(
                               width: double.infinity,
                               child: TextButton.icon(

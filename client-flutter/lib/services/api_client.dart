@@ -25,6 +25,8 @@ class ApiClient {
   static Future<dynamic> post(String path, Map<String, dynamic> body) =>
       _send('POST', path, body: body);
 
+  static Future<dynamic> delete(String path) => _send('DELETE', path);
+
   static Future<dynamic> _send(
     String method,
     String path, {
@@ -45,6 +47,8 @@ class ApiClient {
         response = await http
             .post(uri, headers: headers, body: jsonEncode(body ?? {}))
             .timeout(_timeout);
+      } else if (method == 'DELETE') {
+        response = await http.delete(uri, headers: headers).timeout(_timeout);
       } else {
         response = await http.get(uri, headers: headers).timeout(_timeout);
       }

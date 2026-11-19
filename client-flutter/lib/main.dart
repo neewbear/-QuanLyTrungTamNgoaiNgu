@@ -17,7 +17,7 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Trung tâm ngoại ngữ',
+      title: 'Sào La - Trung tâm ngoại ngữ',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: Session.isLoggedIn ? const HomeShell() : const LoginScreen(),

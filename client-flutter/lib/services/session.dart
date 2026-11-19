@@ -15,7 +15,7 @@ class Session {
   static String baseUrl = defaultBaseUrl;
 
   static String get defaultBaseUrl =>
-      kIsWeb ? 'http://localhost:3000' : 'http://10.0.2.2:3000';
+      kIsWeb ? Uri.base.origin : 'http://10.0.2.2:3000';
 
   static String? get token => _token;
 
