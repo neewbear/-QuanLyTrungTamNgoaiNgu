@@ -1,0 +1,14 @@
+{
+  "name": "saola-docs",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Bộ công cụ xuất báo cáo Markdown sang PDF",
+  "scripts": {
+    "build": "node build-report.js",
+    "diagrams": "node ../trung_tam_ngoai_ngu_backend/scripts/gen-diagrams.js"
+  },
+  "devDependencies": {
+    "marked": "^15.0.0",
+    "puppeteer-core": "^24.0.0"
+  }
+}

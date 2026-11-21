@@ -53,3 +53,11 @@ desktop.ini
 # ===== Report / temp =====
 docs/~$*
 *.tmp
+docs/.report.html
+docs/node_modules/
+
+# APK release trong docs/dist duoc phep commit
+!docs/dist/*.apk
+
+# Log build Android
+admin-android/*.log

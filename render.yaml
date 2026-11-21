@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: saola-trung-tam-ngoai-ngu
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: trung_tam_ngoai_ngu_backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: USE_PGLITE
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
