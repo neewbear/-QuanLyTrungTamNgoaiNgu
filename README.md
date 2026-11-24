@@ -184,10 +184,10 @@ Chi tiết + cấu hình Supabase: [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_D
 
 ```bash
 cd trung_tam_ngoai_ngu_backend
-node scripts/test-new-endpoints.js
+node scripts/test-25-cases.js     # 44 test API, cần backend đang chạy
 ```
 
-Kết quả 25 test case thật, gồm CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, đăng ký/hủy đăng ký, công nợ: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md).
+Kết quả thật: **44/44 test API PASS**, cộng 8 test UI (tổng 52). Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, đăng ký/hủy đăng ký, công nợ: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md).
 
 ---
 
@@ -197,7 +197,7 @@ Kết quả 25 test case thật, gồm CRUD, phân quyền, chặn trùng lịch
 |---|---|
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
 | [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) | Bản PDF để nộp |
-| [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 25 test case + kết quả |
+| [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 44 test API + 8 test UI, kết quả thật |
 | [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) | Phân công, tiến độ, chữ ký |
 | [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md) | Deploy Render + Supabase |
 | [`docs/KICH_BAN_VIDEO.md`](docs/KICH_BAN_VIDEO.md) | Kịch bản video 5–8 phút |
