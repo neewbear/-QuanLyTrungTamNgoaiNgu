@@ -9,6 +9,7 @@
     "migrate": "node scripts/migrate-db.js",
     "check-db": "node scripts/check-db.js",
     "check-seed": "node scripts/check-seed.js",
+    "check-constraints": "node scripts/check-constraints.js",
     "create-demo-users": "node scripts/create-demo-users.js",
     "create-admin": "node scripts/create-admin.js"
   },
