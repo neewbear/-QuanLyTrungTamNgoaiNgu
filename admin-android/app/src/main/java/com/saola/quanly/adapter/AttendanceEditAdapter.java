@@ -34,6 +34,13 @@ public class AttendanceEditAdapter extends RecyclerView.Adapter<AttendanceEditAd
         return data;
     }
 
+    public void setAllStatus(String status) {
+        for (DiemDanhItem item : data) {
+            item.trangThai = status;
+        }
+        notifyDataSetChanged();
+    }
+
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {

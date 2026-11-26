@@ -91,6 +91,8 @@ public class AttendanceActivity extends AppCompatActivity {
             }
         });
 
+        MaterialButton btnAllPresent = findViewById(R.id.btnAllPresent);
+        btnAllPresent.setOnClickListener(v -> markAllPresent());
         btnSave.setOnClickListener(v -> saveAttendance());
         loadClasses();
     }
@@ -266,6 +268,16 @@ public class AttendanceActivity extends AppCompatActivity {
                         showError(ApiUtils.networkMessage(t));
                     }
                 });
+    }
+
+    private void markAllPresent() {
+        if (currentSession == null || adapter.getData().isEmpty()) {
+            Toast.makeText(this, "Chưa có dữ liệu điểm danh", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        adapter.setAllStatus("CoMat");
+        Toast.makeText(this, "Đã đánh dấu " + adapter.getData().size()
+                + " học viên có mặt. Bấm Lưu điểm danh để hoàn tất.", Toast.LENGTH_LONG).show();
     }
 
     private void saveAttendance() {
