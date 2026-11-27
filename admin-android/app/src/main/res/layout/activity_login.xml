@@ -133,6 +133,15 @@
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <com.google.android.material.checkbox.MaterialCheckBox
+                    android:id="@+id/chkRemember"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Ghi nhớ tên đăng nhập"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
                 <TextView
                     android:id="@+id/tvError"
                     android:layout_width="match_parent"

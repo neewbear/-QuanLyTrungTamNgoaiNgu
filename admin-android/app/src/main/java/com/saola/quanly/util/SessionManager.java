@@ -12,6 +12,7 @@ public class SessionManager {
     private static final String KEY_TOKEN = "token";
     private static final String KEY_USER = "user";
     private static final String KEY_BASE_URL = "base_url";
+    private static final String KEY_LAST_USERNAME = "last_username";
 
     private final SharedPreferences prefs;
     private final Gson gson = new Gson();
@@ -59,6 +60,14 @@ public class SessionManager {
     public void setBaseUrl(String url) {
         prefs.edit().putString(KEY_BASE_URL, url).apply();
         ApiClient.setBaseUrl(url);
+    }
+
+    public String getLastUsername() {
+        return prefs.getString(KEY_LAST_USERNAME, "");
+    }
+
+    public void setLastUsername(String username) {
+        prefs.edit().putString(KEY_LAST_USERNAME, username == null ? "" : username).apply();
     }
 
     public void logout() {

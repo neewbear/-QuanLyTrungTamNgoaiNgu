@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.saola.quanly.R;
@@ -39,6 +40,7 @@ public class LoginActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private TextView tvError;
     private TextView tvServer;
+    private MaterialCheckBox chkRemember;
     private SessionManager session;
 
     @Override
@@ -60,8 +62,15 @@ public class LoginActivity extends AppCompatActivity {
         progressBar = findViewById(R.id.progressBar);
         tvError = findViewById(R.id.tvError);
         tvServer = findViewById(R.id.tvServer);
+        chkRemember = findViewById(R.id.chkRemember);
 
-        edtUsername.setText("admin");
+        String lastUsername = session.getLastUsername();
+        if (lastUsername.isEmpty()) {
+            edtUsername.setText("admin");
+        } else {
+            edtUsername.setText(lastUsername);
+            chkRemember.setChecked(true);
+        }
         edtPassword.setText("Admin@123");
         btnLogin.setOnClickListener(v -> doLogin());
         tvServer.setOnClickListener(v -> showServerDialog());
@@ -133,6 +142,7 @@ public class LoginActivity extends AppCompatActivity {
                                 return;
                             }
                             session.save(data.token, data.user);
+                            session.setLastUsername(chkRemember.isChecked() ? username : "");
                             Log.d(TAG, "Đăng nhập thành công: " + data.user.tenDangNhap
                                     + " (" + data.user.vaiTro + ")");
                             startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
