@@ -295,8 +295,7 @@ class _HomeTabState extends State<HomeTab> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(16),
                     child: Image.network(
-                      'https://images.unsplash.com/photo-1523050854058-8df90110c9f1'
-                      '?auto=format&fit=crop&w=1000&q=70',
+                      '${Session.baseUrl}/banner-trung-tam.jpg',
                       height: 118,
                       width: double.infinity,
                       fit: BoxFit.cover,
