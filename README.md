@@ -16,8 +16,8 @@
 
 | Mục | Link |
 |---|---|
-| **Web client (Flutter Web)** | **https://most-brown-tries-explain.trycloudflare.com** |
-| **API + Health check** | **https://most-brown-tries-explain.trycloudflare.com/health** |
+| **Web client (Flutter Web)** | **https://huge-kent-after-bluetooth.trycloudflare.com** |
+| **API + Health check** | **https://huge-kent-after-bluetooth.trycloudflare.com/health** |
 | APK Admin (release, đã ký) | [`docs/dist/saola-admin-release.apk`](docs/dist/saola-admin-release.apk) |
 | APK Client (release, đã ký) | [`docs/dist/saola-client-release.apk`](docs/dist/saola-client-release.apk) |
 | Báo cáo | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) · [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) |
@@ -195,6 +195,7 @@ Kết quả thật: **44/44 test API PASS**, cộng 8 test UI (tổng 52). Bộ 
 
 | Tài liệu | Nội dung |
 |---|---|
+| [`docs/YEU_CAU_DO_AN_SAO_LA.xlsx`](docs/YEU_CAU_DO_AN_SAO_LA.xlsx) | Danh mục 129 yêu cầu, phân công, tiến độ, minh chứng, kiểm thử |
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
 | [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) | Bản PDF để nộp |
 | [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 44 test API + 8 test UI, kết quả thật |

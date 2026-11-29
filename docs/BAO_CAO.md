@@ -694,8 +694,8 @@ APK nằm trong `docs/dist/`. Mật khẩu keystore chỉ dùng nội bộ, khô
 
 | Mục | URL |
 |---|---|
-| Web + API | `https://most-brown-tries-explain.trycloudflare.com` |
-| Health | `https://most-brown-tries-explain.trycloudflare.com/health` |
+| Web + API | `https://huge-kent-after-bluetooth.trycloudflare.com` |
+| Health | `https://huge-kent-after-bluetooth.trycloudflare.com/health` |
 
 Đây là **Cloudflare Quick Tunnel** trỏ về backend chạy PGlite trên máy nhóm trưởng. Link sống khi máy và tiến trình còn chạy. Nhóm cũng chuẩn bị `render.yaml` để deploy Render với link cố định; quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
 
