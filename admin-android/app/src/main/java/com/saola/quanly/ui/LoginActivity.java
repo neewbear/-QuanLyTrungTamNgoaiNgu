@@ -1,6 +1,7 @@
 package com.saola.quanly.ui;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -95,13 +96,23 @@ public class LoginActivity extends AppCompatActivity {
                 .setView(input)
                 .setPositiveButton("Lưu", (dialog, which) -> {
                     String url = input.getText().toString().trim();
+                    if (url.contains(" ")) {
+                        Toast.makeText(this, "URL không được chứa khoảng trắng", Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     if (!url.startsWith("http://") && !url.startsWith("https://")) {
                         Toast.makeText(this, "URL phải bắt đầu bằng http:// hoặc https://", Toast.LENGTH_LONG).show();
                         return;
                     }
+                    Uri parsed = Uri.parse(url);
+                    String host = parsed.getHost();
+                    if (host == null || host.trim().isEmpty()) {
+                        Toast.makeText(this, "URL phải có tên miền hoặc địa chỉ IP", Toast.LENGTH_LONG).show();
+                        return;
+                    }
                     session.setBaseUrl(url);
                     updateServerLabel();
-                    Toast.makeText(this, "Đã lưu địa chỉ máy chủ", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, "Đã lưu máy chủ: " + ApiClient.getBaseUrl(), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
