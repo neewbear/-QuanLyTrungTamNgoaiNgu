@@ -15,7 +15,8 @@
             style="@style/Toolbar.QuanLy"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_back" />
+            app:navigationIcon="@drawable/ic_back"
+            app:navigationContentDescription="@string/navigate_back" />
 
         <TextView
             android:id="@+id/tvSubtitle"

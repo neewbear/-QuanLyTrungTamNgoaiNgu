@@ -11,4 +11,6 @@
     <string name="students">Học viên</string>
     <string name="reports">Báo cáo</string>
     <string name="account">Tài khoản</string>
+    <string name="navigate_back">Quay lại</string>
+    <string name="remember_username">Ghi nhớ tên đăng nhập</string>
 </resources>
