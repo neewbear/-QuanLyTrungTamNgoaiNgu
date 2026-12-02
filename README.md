@@ -6,9 +6,10 @@
 |---|---|---|
 | Nguyễn Công Hòa | 231A290086 | CSDL/ERD, backend nghiệp vụ, Flutter client, báo cáo, deploy |
 | Tô Thanh Lâm | 231A290080 | Khởi tạo repo, backend lõi (auth/JWT), seed, Postman |
-| Thành Huỳnh Tấn | 211A290021 | Android Admin, kiểm thử chức năng, ảnh minh họa |
+| Thành Huỳnh Tấn | 211A290021 | **Nhóm trưởng** – Android Admin, kiểm thử chức năng, ảnh minh họa |
+| Nguyễn Hoàng Bửu | 231A010034 | Không tham gia (0%) |
 
-> Bảo vệ: **25/12/2026**
+> Lớp đăng ký 4 thành viên; 3 thành viên thực hiện. Bảo vệ: **25/12/2026**
 
 ---
 

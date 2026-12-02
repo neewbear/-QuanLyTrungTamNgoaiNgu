@@ -21,11 +21,11 @@
 
 ### Cảnh 1 – Mở đầu (0:00–0:35)
 
-**Hình ảnh:** Slide tiêu đề: “Hệ thống quản lý trung tâm ngoại ngữ – tin học”, logo nhóm, 3 tên + MSSV, GVHD.
+**Hình ảnh:** Slide tiêu đề: “Hệ thống quản lý trung tâm ngoại ngữ – tin học”, logo nhóm, 3 thành viên thực hiện + MSSV, GVHD.
 
 **Lời thuyết minh:**
 
-> Xin chào thầy/cô và các bạn. Nhóm Sào La gồm ba thành viên: Nguyễn Công Hòa, Tô Thanh Lâm và Thành Huỳnh Tấn. Hôm nay nhóm trình bày đồ án môn INT4211, đề tài 20: xây dựng hệ thống quản lý trung tâm ngoại ngữ – tin học. Hệ thống gồm ba phần: API Node.js, ứng dụng Android cho quản trị viên và ứng dụng Flutter cho học viên, phụ huynh.
+> Xin chào thầy/cô và các bạn. Nhóm Sào La có ba thành viên thực hiện: Nguyễn Công Hòa, Tô Thanh Lâm và Thành Huỳnh Tấn (nhóm trưởng). Hôm nay nhóm trình bày đồ án môn INT4211, đề tài 20: xây dựng hệ thống quản lý trung tâm ngoại ngữ – tin học. Hệ thống gồm ba phần: API Node.js, ứng dụng Android cho quản trị viên và ứng dụng Flutter cho học viên, phụ huynh.
 
 **Thao tác:** không thao tác, chuyển slide.
 

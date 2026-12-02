@@ -12,6 +12,9 @@
 | Nguyễn Công Hòa | 231A290086 |
 | Tô Thanh Lâm | 231A290080 |
 | Thành Huỳnh Tấn | 211A290021 |
+| Nguyễn Hoàng Bửu | 231A010034 |
+
+> Nhóm đăng ký 4 thành viên; 3 thành viên thực hiện. Nguyễn Hoàng Bửu không tham gia (0%).
 
 **Giảng viên hướng dẫn:** ................................................
 
@@ -90,7 +93,8 @@ Các trung tâm ngoại ngữ – tin học quy mô vừa thường quản lý k
 |---|---|---|---:|
 | Nguyễn Công Hòa | 231A290086 | CSDL/ERD, backend nghiệp vụ, Flutter, báo cáo, deploy | 40% |
 | Tô Thanh Lâm | 231A290080 | Khởi tạo repo, backend lõi, auth/JWT, seed, Postman | 30% |
-| Thành Huỳnh Tấn | 211A290021 | Android Admin, kiểm thử, ảnh minh họa | 30% |
+| Thành Huỳnh Tấn | 211A290021 | **Nhóm trưởng** – Android Admin, kiểm thử, ảnh minh họa | 30% |
+| Nguyễn Hoàng Bửu | 231A010034 | Không tham gia | 0% |
 
 Chi tiết từng hạng mục ở chương 8 và tài liệu `PHAN_CONG.md`.
 
@@ -697,7 +701,7 @@ APK nằm trong `docs/dist/`. Mật khẩu keystore chỉ dùng nội bộ, khô
 | Web + API | `https://huge-kent-after-bluetooth.trycloudflare.com` |
 | Health | `https://huge-kent-after-bluetooth.trycloudflare.com/health` |
 
-Đây là **Cloudflare Quick Tunnel** trỏ về backend chạy PGlite trên máy nhóm trưởng. Link sống khi máy và tiến trình còn chạy. Nhóm cũng chuẩn bị `render.yaml` để deploy Render với link cố định; quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
+Đây là **Cloudflare Quick Tunnel** trỏ về backend chạy PGlite trên máy của Hòa. Link sống khi máy và tiến trình còn chạy. Nhóm cũng chuẩn bị `render.yaml` để deploy Render với link cố định; quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
 
 **Cấu hình Render:**
 
@@ -796,7 +800,8 @@ Chi tiết đầy đủ 44 case ở `docs/KIEM_THU.md`.
 |---|---|---:|
 | Nguyễn Công Hòa | CSDL/ERD, backend nghiệp vụ, Flutter, báo cáo, deploy | 40% |
 | Tô Thanh Lâm | Repo, backend lõi, auth/JWT, seed, Postman | 30% |
-| Thành Huỳnh Tấn | Android Admin, kiểm thử, ảnh minh họa | 30% |
+| Thành Huỳnh Tấn | **Nhóm trưởng** – Android Admin, kiểm thử, ảnh minh họa | 30% |
+| Nguyễn Hoàng Bửu | Không tham gia | 0% |
 
 Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 
@@ -820,9 +825,9 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 - Repo: `https://github.com/neewbear/-QuanLyTrungTamNgoaiNgu`
 - Nhánh chính: `main`; nhánh thành viên: `client-flutter`, `database-advanced`.
 - Commit được chia theo cụm: CSDL, backend, Android, Flutter, tài liệu.
-- Mỗi thành viên có tài khoản GitHub riêng; phần việc được mô tả trong commit message.
+- Commit hiện có thuộc tài khoản của Hòa và Lâm; Tấn chưa có commit riêng (xem hạn chế bên dưới).
 
-**Hạn chế lịch sử commit:** do nhóm dồn code về cuối kỳ, số commit chưa đạt mức 15 commit/người và một số commit được thực hiện trên máy nhóm trưởng. Nhóm ghi nhận trung thực điểm này và bổ sung bảng phân công chi tiết để giảng viên đối chiếu.
+**Hạn chế lịch sử commit:** do nhóm dồn code về cuối kỳ, số commit chưa đạt mức 15 commit/người và một số commit được thực hiện trên máy của Hòa. Nhóm ghi nhận trung thực điểm này và bổ sung bảng phân công chi tiết để giảng viên đối chiếu.
 
 ## 8.4. Đánh giá tiến độ
 

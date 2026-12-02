@@ -9,10 +9,13 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Tỷ lệ |
 |---|---|---|---|---:|
-| 1 | Nguyễn Công Hòa | 231A290086 | Nhóm trưởng – CSDL, backend, Flutter, báo cáo, deploy | **40%** |
+| 1 | Nguyễn Công Hòa | 231A290086 | CSDL, backend, Flutter, báo cáo, deploy | **40%** |
 | 2 | Tô Thanh Lâm | 231A290080 | Backend lõi, xác thực, dữ liệu mẫu, Postman | **30%** |
-| 3 | Thành Huỳnh Tấn | 211A290021 | Android Admin, kiểm thử, ảnh minh họa | **30%** |
+| 3 | Thành Huỳnh Tấn | 211A290021 | **Nhóm trưởng** – Android Admin, kiểm thử, ảnh minh họa | **30%** |
+| 4 | Nguyễn Hoàng Bửu | 231A010034 | Không tham gia | **0%** |
 | | | | **Tổng** | **100%** |
+
+> Lớp đăng ký 4 thành viên; 3 thành viên thực hiện. Nguyễn Hoàng Bửu không tham gia (0%).
 
 ## 2. Phân công theo hạng mục
 
@@ -71,7 +74,11 @@
 
 **Minh chứng:** mã nguồn `admin-android/`, ảnh `admin-*.png`, kết quả trong `KIEM_THU.md`.
 
-> **Ghi chú minh bạch:** do thời điểm chốt, một số commit của Lâm và Tấn được thực hiện trên máy nhóm trưởng với tài khoản Git của Lâm (`neewbear`) và Hòa. Bảng phân công phản ánh đúng khối lượng và trách nhiệm; khi bảo vệ nhóm trình bày được từng phần và trả lời câu hỏi.
+### 3.4. Nguyễn Hoàng Bửu – 231A010034 (0%)
+
+Không tham gia thực hiện đồ án. Không có phần việc, không có commit, không ký bảng phân công.
+
+> **Ghi chú minh bạch:** do thời điểm chốt, một số commit của Lâm và Tấn được thực hiện trên cùng một máy (máy của Hòa) với tài khoản Git của Lâm (`neewbear`) và Hòa. Bảng phân công phản ánh đúng khối lượng và trách nhiệm; khi bảo vệ nhóm trình bày được từng phần và trả lời câu hỏi.
 
 ## 4. Tiến độ
 
@@ -94,6 +101,7 @@
 Nguyễn Công Hòa  ████████████████████████████████████████  40%
 Tô Thanh Lâm     ██████████████████████████████            30%
 Thành Huỳnh Tấn  ██████████████████████████████            30%
+Nguyễn Hoàng Bửu                                          0%
 ```
 
 > Biểu đồ GitHub (Insights → Contributors) nằm trong repo. Do lịch sử commit tập trung ở giai đoạn nước rút, biểu đồ theo tuần chưa phản ánh đều tiến độ; bảng công việc và nhật ký ở trên là căn cứ chính.
@@ -111,5 +119,6 @@ Nhóm cam kết:
 | Nguyễn Công Hòa | ................................ | ....../....../2026 |
 | Tô Thanh Lâm | ................................ | ....../....../2026 |
 | Thành Huỳnh Tấn | ................................ | ....../....../2026 |
+| Nguyễn Hoàng Bửu | Không tham gia – không ký | ....../....../2026 |
 
 **Giảng viên hướng dẫn:** ................................
