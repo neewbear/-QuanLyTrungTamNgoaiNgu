@@ -1,6 +1,8 @@
 package com.saola.quanly.adapter;
 
 import android.text.Editable;
+import android.text.InputFilter;
+import android.text.Spanned;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -82,6 +84,28 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
             super(itemView);
             tvTen = itemView.findViewById(R.id.tvTen);
             edtDiem = itemView.findViewById(R.id.edtDiem);
+            edtDiem.setFilters(new InputFilter[]{new ScoreFilter()});
+        }
+    }
+
+    /** Chi cho phep nhap so tu 0 den 10, toi da 2 chu so thap phan. */
+    static class ScoreFilter implements InputFilter {
+        @Override
+        public CharSequence filter(CharSequence source, int start, int end,
+                                   Spanned dest, int dstart, int dend) {
+            String candidate = dest.subSequence(0, dstart).toString()
+                    + source.subSequence(start, end).toString()
+                    + dest.subSequence(dend, dest.length()).toString();
+            if (candidate.isEmpty()) return null;
+            if (candidate.length() > 4) return "";
+            if (!candidate.matches("\\d{0,2}([.,]\\d{0,2})?")) return "";
+            try {
+                double value = Double.parseDouble(candidate.replace(',', '.'));
+                if (!Double.isFinite(value) || value < 0 || value > 10) return "";
+            } catch (NumberFormatException e) {
+                return "";
+            }
+            return null;
         }
     }
 }
