@@ -143,6 +143,7 @@ public class TuitionActivity extends AppCompatActivity {
         actHinhThuc.setText(labels[0], false);
         edtSoTien.setText(item.conNo);
         final int[] method = {0};
+        final boolean[] submitting = {false};
         actHinhThuc.setOnItemClickListener((parent, v, position, id) -> method[0] = position);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
@@ -154,6 +155,7 @@ public class TuitionActivity extends AppCompatActivity {
 
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 .setOnClickListener(v -> {
+                    if (submitting[0]) return;
                     tilSoTien.setError(null);
                     String raw = edtSoTien.getText() == null ? "" : edtSoTien.getText().toString().trim();
                     double amount;
@@ -171,6 +173,8 @@ public class TuitionActivity extends AppCompatActivity {
                         tilSoTien.setError("Số tiền vượt quá công nợ còn lại");
                         return;
                     }
+                    submitting[0] = true;
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
                     Map<String, Object> body = new HashMap<>();
                     body.put("ghi_danh_id", item.ghiDanhId);
                     body.put("so_tien", amount);
@@ -179,6 +183,8 @@ public class TuitionActivity extends AppCompatActivity {
                     ApiClient.getService().createReceipt(body).enqueue(new Callback<Object>() {
                         @Override
                         public void onResponse(Call<Object> call, Response<Object> response) {
+                            submitting[0] = false;
+                            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                             if (response.isSuccessful()) {
                                 dialog.dismiss();
                                 Toast.makeText(TuitionActivity.this,
@@ -194,6 +200,8 @@ public class TuitionActivity extends AppCompatActivity {
 
                         @Override
                         public void onFailure(Call<Object> call, Throwable t) {
+                            submitting[0] = false;
+                            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                             Toast.makeText(TuitionActivity.this,
                                     ApiUtils.networkMessage(t), Toast.LENGTH_LONG).show();
                         }
