@@ -11,6 +11,7 @@
     "check-seed": "node scripts/check-seed.js",
     "check-constraints": "node scripts/check-constraints.js",
     "test-auth": "node scripts/test-auth.js",
+    "test-health": "node scripts/test-health.js",
     "create-demo-users": "node scripts/create-demo-users.js",
     "create-admin": "node scripts/create-admin.js"
   },
