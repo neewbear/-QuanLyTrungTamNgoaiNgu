@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
@@ -46,10 +47,15 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         MaterialButton btnLogout = findViewById(R.id.btnLogout);
-        btnLogout.setOnClickListener(v -> {
-            session.logout();
-            goLogin();
-        });
+        btnLogout.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Đăng xuất")
+                .setMessage("Bạn có chắc muốn đăng xuất khỏi ứng dụng?")
+                .setPositiveButton("Đăng xuất", (dialog, which) -> {
+                    session.logout();
+                    goLogin();
+                })
+                .setNegativeButton("Hủy", null)
+                .show());
     }
 
     private String roleLabel(String role) {
