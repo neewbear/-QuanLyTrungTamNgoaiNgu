@@ -1,6 +1,6 @@
 # Hệ thống quản lý trung tâm ngoại ngữ – tin học
 
-**Đồ án INT4211 – Đề tài 20** · Nhóm **Sào La**
+**Đồ án INT4211 – Đề tài 20** · Nhóm **Sào La** · GVHD: **Lê Ngọc Hiếu**
 
 | Thành viên | MSSV | Phần việc chính |
 |---|---|---|

@@ -121,4 +121,4 @@ Nhóm cam kết:
 | Thành Huỳnh Tấn | ................................ | ....../....../2026 |
 | Nguyễn Hoàng Bửu | Không tham gia – không ký | ....../....../2026 |
 
-**Giảng viên hướng dẫn:** ................................
+**Giảng viên hướng dẫn:** Lê Ngọc Hiếu

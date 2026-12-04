@@ -21,7 +21,7 @@
 
 ### Cảnh 1 – Mở đầu (0:00–0:35)
 
-**Hình ảnh:** Slide tiêu đề: “Hệ thống quản lý trung tâm ngoại ngữ – tin học”, logo nhóm, 3 thành viên thực hiện + MSSV, GVHD.
+**Hình ảnh:** Slide tiêu đề: “Hệ thống quản lý trung tâm ngoại ngữ – tin học”, logo nhóm, 3 thành viên thực hiện + MSSV, GVHD Lê Ngọc Hiếu.
 
 **Lời thuyết minh:**
 

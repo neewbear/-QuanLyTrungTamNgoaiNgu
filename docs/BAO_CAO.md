@@ -16,7 +16,7 @@
 
 > Nhóm đăng ký 4 thành viên; 3 thành viên thực hiện. Nguyễn Hoàng Bửu không tham gia (0%).
 
-**Giảng viên hướng dẫn:** ................................................
+**Giảng viên hướng dẫn:** Lê Ngọc Hiếu
 
 ---
 
