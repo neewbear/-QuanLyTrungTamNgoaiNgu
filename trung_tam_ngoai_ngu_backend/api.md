@@ -81,11 +81,27 @@ Có thể gửi `email` thay cho `ten_dang_nhap`.
 }
 ```
 
+**Ví dụ curl**
+
+```bash
+curl -X POST http://localhost:3000/auth/dang-nhap \
+  -H "Content-Type: application/json" \
+  -d '{"ten_dang_nhap":"admin","mat_khau":"Admin@123"}'
+```
+
+Sai mật khẩu hoặc tài khoản bị khóa trả `401`. Sai quá 10 lần trong 15 phút
+theo cùng IP + tên đăng nhập sẽ trả `429` kèm header `Retry-After`.
+
 ### `GET /auth/me`
 
 Header: `Authorization: Bearer <token>`.
 
 Trả về thông tin tài khoản đang đăng nhập (không có `mat_khau`).
+
+```bash
+curl http://localhost:3000/auth/me \
+  -H "Authorization: Bearer <token>"
+```
 
 ### `POST /auth/doi-mat-khau`
 
@@ -105,6 +121,22 @@ Mật khẩu mới tối thiểu 8 ký tự và phải khác mật khẩu cũ.
 ```json
 { "message": "Đổi mật khẩu thành công" }
 ```
+
+```bash
+curl -X POST http://localhost:3000/auth/doi-mat-khau \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{"mat_khau_cu":"Admin@123","mat_khau_moi":"Admin@456"}'
+```
+
+**Mã lỗi thường gặp của nhóm Auth**
+
+| Mã | Ý nghĩa | Cách xử lý |
+|---|---|---|
+| 400 | Thiếu dữ liệu hoặc mật khẩu mới không hợp lệ | Kiểm tra `mat_khau_cu`, `mat_khau_moi` |
+| 401 | Sai thông tin đăng nhập, thiếu token hoặc token hết hạn | Đăng nhập lại để lấy token mới |
+| 403 | Tài khoản không có quyền gọi API | Dùng đúng vai trò ADMIN / GIAO_VIEN |
+| 429 | Đăng nhập sai quá nhiều lần | Chờ theo header `Retry-After` |
 
 ---
 
