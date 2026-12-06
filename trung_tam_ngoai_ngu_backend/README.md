@@ -96,7 +96,17 @@ Kết quả:
 ## 6. API
 
 - Tài liệu đầy đủ: [`api.md`](./api.md)
-- Postman: [`postman_collection.json`](./postman_collection.json)
+- Postman: [`postman_collection.json`](./postman_collection.json) + [`postman_environment.json`](./postman_environment.json)
+
+### 6.1. Chạy Postman
+
+1. Mở Postman → **Import** → chọn `postman_collection.json` và `postman_environment.json`.
+2. Chọn environment **INT4211 - Local** ở góc trên bên phải.
+3. Chạy request **01 - Auth → Dang nhap admin**; script tự lưu token vào biến `token` của collection.
+4. Các request còn lại dùng `Authorization: Bearer {{token}}` tự động.
+
+Khi test trên Render, sửa `baseUrl` trong environment thành
+`https://<ten-service>.onrender.com` (không cần tạo environment mới).
 
 Các nhóm chính:
 

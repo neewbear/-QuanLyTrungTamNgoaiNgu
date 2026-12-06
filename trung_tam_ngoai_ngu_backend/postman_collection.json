@@ -85,6 +85,20 @@
             "header": [],
             "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
           }
+        },
+        {
+          "name": "Doi mat khau",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mat_khau_cu\": \"Admin@123\",\n  \"mat_khau_moi\": \"Admin@456\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/doi-mat-khau", "host": ["{{baseUrl}}"], "path": ["auth", "doi-mat-khau"] },
+            "description": "Chi chay khi that su muon doi mat khau. Doi xong nho cap nhat lai mat khau demo trong README."
+          }
         }
       ]
     },
