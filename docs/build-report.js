@@ -1,6 +1,8 @@
 /**
- * Xuất docs/BAO_CAO.md thành docs/BAO_CAO.pdf bằng Edge headless (Puppeteer Core).
- * Chạy: cd docs && npm install && npm run build
+ * Xuất một file Markdown trong docs thành PDF bằng Edge headless (Puppeteer Core).
+ * Chạy mặc định: cd docs && npm install && npm run build
+ * Xuất tài liệu khác:
+ *   node build-report.js PHAN_TICH_TUAN9.md PHAN_TICH_TUAN9.pdf "Tiêu đề tài liệu"
  */
 const fs = require('fs');
 const path = require('path');
@@ -8,9 +10,14 @@ const { marked } = require('marked');
 const puppeteer = require('puppeteer-core');
 
 const docsDir = __dirname;
-const mdPath = path.join(docsDir, 'BAO_CAO.md');
-const htmlPath = path.join(docsDir, '.report.html');
-const pdfPath = path.join(docsDir, 'BAO_CAO.pdf');
+const cliArgs = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const mdName = cliArgs[0] || 'BAO_CAO.md';
+const pdfName = cliArgs[1] || mdName.replace(/\.md$/i, '.pdf');
+const htmlName = `.${pdfName.replace(/\.pdf$/i, '')}.html`;
+const docTitle = cliArgs[2] || 'Báo cáo đồ án INT4211 – Nhóm Sào La';
+const mdPath = path.join(docsDir, mdName);
+const htmlPath = path.join(docsDir, htmlName);
+const pdfPath = path.join(docsDir, pdfName);
 
 const EDGE_PATHS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -46,7 +53,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Báo cáo đồ án INT4211 – Nhóm Sào La</title>
+<title>${docTitle}</title>
 <style>
   @page {
     size: A4 portrait;

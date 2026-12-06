@@ -53,7 +53,7 @@ desktop.ini
 # ===== Report / temp =====
 docs/~$*
 *.tmp
-docs/.report.html
+docs/.*.html
 docs/node_modules/
 
 # APK release trong docs/dist duoc phep commit
