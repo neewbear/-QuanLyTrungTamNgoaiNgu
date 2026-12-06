@@ -362,6 +362,12 @@ public class ClassFormActivity extends AppCompatActivity {
             tilSiSo.setError("Sĩ số phải là số nguyên > 0");
             valid = false;
         }
+        PhongHoc room = selectedRoomId == null ? null : findRoom(selectedRoomId);
+        if (room != null && siSo > room.sucChua) {
+            tilSiSo.setError("Sĩ số vượt sức chứa phòng " + room.tenPhong
+                    + " (" + room.sucChua + " chỗ)");
+            valid = false;
+        }
         if (!isDate(khaiGiang)) {
             tilKhaiGiang.setError("Ngày khai giảng phải có dạng yyyy-MM-dd");
             valid = false;
@@ -532,6 +538,13 @@ public class ClassFormActivity extends AppCompatActivity {
 
     private boolean isTime(String value) {
         return value != null && value.matches("^([01]\\d|2[0-3]):[0-5]\\d$");
+    }
+
+    private PhongHoc findRoom(int id) {
+        for (PhongHoc room : rooms) {
+            if (room.id == id) return room;
+        }
+        return null;
     }
 
     private String text(TextInputEditText editText) {
