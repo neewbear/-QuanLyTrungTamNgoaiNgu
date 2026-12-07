@@ -46,7 +46,16 @@ Migration thêm:
 Kiểm tra dữ liệu:
 
 ```bash
-npm run check-db
+npm run check-db           # kết nối + đếm bảng
+npm run check-seed         # đối chiếu số lượng dữ liệu mẫu tối thiểu
+npm run check-constraints  # phát hiện bản ghi mồ côi (khóa ngoại)
+```
+
+Kiểm thử tự động (cần API đang chạy):
+
+```bash
+npm run test-auth    # đăng nhập, token, phân quyền 401/403
+npm run test-health  # /health, 404, CORS
 ```
 
 Tạo/cập nhật tài khoản demo (chỉ chạy khi cần):
@@ -169,16 +178,24 @@ curl https://<ten-service>.onrender.com/health
 trung_tam_ngoai_ngu_backend/
 ├── api.md
 ├── postman_collection.json
+├── postman_environment.json
 ├── schema.sql
 ├── seed.sql
 ├── scripts/
 │   ├── check-db.js
+│   ├── check-seed.js
+│   ├── check-constraints.js
+│   ├── test-auth.js
+│   ├── test-health.js
 │   ├── create-admin.js
 │   ├── create-demo-users.js
 │   └── migrate-db.js
 └── src/
     ├── config/db.js
+    ├── config/env.js
     ├── middleware/auth.js
+    ├── middleware/loginRateLimit.js
+    ├── middleware/requestLogger.js
     ├── routes/
     │   ├── auth.routes.js
     │   ├── dashboard.routes.js
