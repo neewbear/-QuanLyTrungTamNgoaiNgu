@@ -102,6 +102,8 @@ Chi tiết từng hạng mục ở chương 8 và tài liệu `PHAN_CONG.md`.
 
 # 2. Phân tích yêu cầu và use case
 
+> Bản chốt độc lập cho mốc tuần 9: [`PHAN_TICH_TUAN9.md`](PHAN_TICH_TUAN9.md) · [`PHAN_TICH_TUAN9.pdf`](PHAN_TICH_TUAN9.pdf). Chương này tóm tắt cùng nội dung trong báo cáo đầy đủ.
+
 ## 2.1. Tác nhân
 
 | Tác nhân | Mô tả | Quyền chính |

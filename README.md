@@ -22,6 +22,7 @@
 | APK Admin (release, đã ký) | [`docs/dist/saola-admin-release.apk`](docs/dist/saola-admin-release.apk) |
 | APK Client (release, đã ký) | [`docs/dist/saola-client-release.apk`](docs/dist/saola-client-release.apk) |
 | Báo cáo | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) · [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) |
+| Chốt phân tích tuần 9 | [`docs/PHAN_TICH_TUAN9.pdf`](docs/PHAN_TICH_TUAN9.pdf) · [`docs/PHAN_TICH_TUAN9.md`](docs/PHAN_TICH_TUAN9.md) |
 
 Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên có thể đăng nhập và thao tác trực tiếp trên trình duyệt. Đây là bản demo dựng bằng **Cloudflare Quick Tunnel + PGlite** (PostgreSQL chạy trong Node, tự nạp `schema.sql` + `seed.sql`) để nhóm có link nộp trước khi cấu hình Supabase/Render. Khi chạy chính thức, backend dùng **Supabase PostgreSQL** qua `DATABASE_URL` như mô tả ở mục 6.
 
