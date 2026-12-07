@@ -2,7 +2,9 @@ package com.saola.quanly.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,8 +34,10 @@ import com.saola.quanly.model.User;
 import com.saola.quanly.util.FormatUtils;
 import com.saola.quanly.util.SessionManager;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import retrofit2.Call;
@@ -48,6 +52,8 @@ public class TeacherListActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progressBar;
     private TextView tvEmpty;
+    private TextInputEditText edtSearch;
+    private final List<GiaoVien> allTeachers = new ArrayList<>();
     private boolean admin;
 
     @Override
@@ -78,6 +84,24 @@ public class TeacherListActivity extends AppCompatActivity {
         fabAdd.setVisibility(admin ? View.VISIBLE : View.GONE);
         fabAdd.setText("Thêm giáo viên");
 
+        TextInputLayout tilSearch = findViewById(R.id.tilSearch);
+        tilSearch.setVisibility(View.VISIBLE);
+        edtSearch = findViewById(R.id.edtSearch);
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                applyFilter(s == null ? "" : s.toString());
+            }
+        });
+
         adapter = new TeacherAdapter(new TeacherAdapter.Listener() {
             @Override
             public void onClick(GiaoVien item) {
@@ -107,9 +131,9 @@ public class TeacherListActivity extends AppCompatActivity {
                 progressBar.setVisibility(View.GONE);
                 swipeRefresh.setRefreshing(false);
                 if (response.isSuccessful() && response.body() != null) {
-                    adapter.setData(response.body());
-                    tvEmpty.setText("Chưa có giáo viên. Bấm Thêm giáo viên để tạo mới.");
-                    tvEmpty.setVisibility(response.body().isEmpty() ? View.VISIBLE : View.GONE);
+                    allTeachers.clear();
+                    allTeachers.addAll(response.body());
+                    applyFilter(text(edtSearch));
                     Log.d(TAG, "Tải " + response.body().size() + " giáo viên");
                 } else if (response.code() == 401) {
                     session.logout();
@@ -126,6 +150,31 @@ public class TeacherListActivity extends AppCompatActivity {
                 showError(ApiUtils.networkMessage(t));
             }
         });
+    }
+
+    private void applyFilter(String query) {
+        String keyword = query == null ? "" : query.trim().toLowerCase(Locale.US);
+        List<GiaoVien> filtered = new ArrayList<>();
+        for (GiaoVien item : allTeachers) {
+            if (keyword.isEmpty()
+                    || contains(item.hoTen, keyword)
+                    || contains(item.tenDangNhap, keyword)
+                    || contains(item.chuyenMon, keyword)
+                    || contains(item.email, keyword)) {
+                filtered.add(item);
+            }
+        }
+        adapter.setData(filtered);
+        if (allTeachers.isEmpty()) {
+            tvEmpty.setText("Chưa có giáo viên. Bấm Thêm giáo viên để tạo mới.");
+        } else {
+            tvEmpty.setText("Không tìm thấy giáo viên phù hợp từ khóa");
+        }
+        tvEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    private boolean contains(String value, String keyword) {
+        return value != null && value.toLowerCase(Locale.US).contains(keyword);
     }
 
     private void showError(String message) {
