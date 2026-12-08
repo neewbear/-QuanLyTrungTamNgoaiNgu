@@ -49,6 +49,7 @@ Kiểm tra dữ liệu:
 npm run check-db           # kết nối + đếm bảng
 npm run check-seed         # đối chiếu số lượng dữ liệu mẫu tối thiểu
 npm run check-constraints  # phát hiện bản ghi mồ côi (khóa ngoại)
+npm run check-schedule     # trùng phòng/GV, vượt sĩ số, buổi ngoài khoảng
 ```
 
 Kiểm thử tự động (cần API đang chạy):
@@ -185,6 +186,7 @@ trung_tam_ngoai_ngu_backend/
 │   ├── check-db.js
 │   ├── check-seed.js
 │   ├── check-constraints.js
+│   ├── check-schedule.js
 │   ├── test-auth.js
 │   ├── test-health.js
 │   ├── create-admin.js
