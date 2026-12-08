@@ -2,6 +2,10 @@ package com.saola.quanly.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.ProgressBar;
@@ -36,6 +40,9 @@ public class StudentListActivity extends AppCompatActivity {
     private ProgressBar progressBar;
     private TextView tvEmpty;
     private TextInputEditText edtSearch;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable pendingSearch;
+    private String lastQuery = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,13 +70,27 @@ public class StudentListActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         swipeRefresh.setOnRefreshListener(() -> load(text(edtSearch)));
-        btnSearch.setOnClickListener(v -> load(text(edtSearch)));
+        btnSearch.setOnClickListener(v -> searchNow());
         edtSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                load(text(edtSearch));
+                searchNow();
                 return true;
             }
             return false;
+        });
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                scheduleSearch();
+            }
         });
 
         load("");
@@ -79,16 +100,38 @@ public class StudentListActivity extends AppCompatActivity {
         return editText.getText() == null ? "" : editText.getText().toString().trim();
     }
 
+    private void scheduleSearch() {
+        if (pendingSearch != null) handler.removeCallbacks(pendingSearch);
+        pendingSearch = () -> load(text(edtSearch));
+        handler.postDelayed(pendingSearch, 400);
+    }
+
+    private void searchNow() {
+        if (pendingSearch != null) handler.removeCallbacks(pendingSearch);
+        load(text(edtSearch));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (pendingSearch != null) handler.removeCallbacks(pendingSearch);
+        super.onDestroy();
+    }
+
     private void load(String query) {
+        lastQuery = query == null ? "" : query.trim();
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
         ApiClient.getService().getStudents(query).enqueue(new Callback<List<HocVien>>() {
             @Override
             public void onResponse(Call<List<HocVien>> call, Response<List<HocVien>> response) {
+                if (!query.trim().equals(lastQuery)) return;
                 progressBar.setVisibility(View.GONE);
                 swipeRefresh.setRefreshing(false);
                 if (response.isSuccessful() && response.body() != null) {
                     adapter.setData(response.body());
+                    tvEmpty.setText(lastQuery.isEmpty()
+                            ? "Chưa có học viên"
+                            : "Không tìm thấy học viên phù hợp từ khóa");
                     tvEmpty.setVisibility(response.body().isEmpty() ? View.VISIBLE : View.GONE);
                 } else if (response.code() == 401) {
                     session.logout();
@@ -100,6 +143,7 @@ public class StudentListActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<List<HocVien>> call, Throwable t) {
+                if (!query.trim().equals(lastQuery)) return;
                 progressBar.setVisibility(View.GONE);
                 swipeRefresh.setRefreshing(false);
                 Toast.makeText(StudentListActivity.this, ApiUtils.networkMessage(t), Toast.LENGTH_LONG).show();
