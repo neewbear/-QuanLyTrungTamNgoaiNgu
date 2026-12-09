@@ -39,6 +39,9 @@ public interface ApiService {
     @POST("auth/dang-nhap")
     Call<LoginResponse> login(@Body LoginRequest body);
 
+    @POST("auth/doi-mat-khau")
+    Call<Object> changePassword(@Body Map<String, Object> body);
+
     @GET("dashboard")
     Call<Dashboard> dashboard();
 
