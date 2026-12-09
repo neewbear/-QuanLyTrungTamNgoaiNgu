@@ -17,8 +17,8 @@
 
 | Mục | Link |
 |---|---|
-| **Web client (Flutter Web)** | **https://huge-kent-after-bluetooth.trycloudflare.com** |
-| **API + Health check** | **https://huge-kent-after-bluetooth.trycloudflare.com/health** |
+| **Web client (Flutter Web)** | **https://jersey-independent-lake-artwork.trycloudflare.com** |
+| **API + Health check** | **https://jersey-independent-lake-artwork.trycloudflare.com/health** |
 | APK Admin (release, đã ký) | [`docs/dist/saola-admin-release.apk`](docs/dist/saola-admin-release.apk) |
 | APK Client (release, đã ký) | [`docs/dist/saola-client-release.apk`](docs/dist/saola-client-release.apk) |
 | Báo cáo | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) · [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) |
