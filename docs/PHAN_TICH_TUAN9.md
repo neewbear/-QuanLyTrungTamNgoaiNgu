@@ -315,4 +315,3 @@ Bản chốt này khóa các nội dung sau để làm cơ sở cho thiết kế
 - `trung_tam_ngoai_ngu_backend/schema.sql` – 15 bảng, khóa ngoại, trigger và function nghiệp vụ.
 - `docs/PHAN_CONG.md` – phân công và tỷ lệ đóng góp.
 - `docs/KIEM_THU.md` – kết quả kiểm thử chức năng.
-- `docs/YEU_CAU_DO_AN_SAO_LA.xlsx` – bảng theo dõi 129 yêu cầu của đồ án.

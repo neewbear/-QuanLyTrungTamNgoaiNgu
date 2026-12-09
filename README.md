@@ -197,13 +197,11 @@ Kết quả thật: **44/44 test API PASS**, cộng 8 test UI (tổng 52). Bộ 
 
 | Tài liệu | Nội dung |
 |---|---|
-| [`docs/YEU_CAU_DO_AN_SAO_LA.xlsx`](docs/YEU_CAU_DO_AN_SAO_LA.xlsx) | Danh mục 129 yêu cầu, phân công, tiến độ, minh chứng, kiểm thử |
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
 | [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) | Bản PDF để nộp |
 | [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 44 test API + 8 test UI, kết quả thật |
 | [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) | Phân công, tiến độ, chữ ký |
 | [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md) | Deploy Render + Supabase |
-| [`docs/KICH_BAN_VIDEO.md`](docs/KICH_BAN_VIDEO.md) | Kịch bản video 5–8 phút |
 | [`trung_tam_ngoai_ngu_backend/api.md`](trung_tam_ngoai_ngu_backend/api.md) | Danh sách API |
 
 ---
