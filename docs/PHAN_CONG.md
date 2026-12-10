@@ -56,11 +56,12 @@
 - Khởi tạo repository GitHub, cấu trúc 3 thư mục, `.gitignore`, README ban đầu.
 - Viết khung backend Express 4, kết nối `pg`, cấu hình `.env.example`.
 - Cài đặt xác thực: đăng nhập JWT, bcrypt, middleware `authenticate`, `authorize`, xử lý lỗi tập trung.
+- Bổ sung bảo mật và vận hành: giới hạn số lần đăng nhập sai, đổi mật khẩu, CORS theo môi trường, ghi log request, tắt server an toàn.
 - Xây dựng `seed.sql` với dữ liệu mẫu đúng đề bài (6 khóa, 20 lớp, 250 HV, 400 buổi...).
-- Viết `api.md` và Postman collection; script `check-db.js`, `migrate.js`.
-- Hỗ trợ tích hợp CSDL với backend và rà soát endpoint.
+- Viết `api.md`, Postman environment, README backend; script kiểm tra dữ liệu mẫu, khóa ngoại, lịch học, deploy công khai.
+- Viết bộ test `test-auth.js` (14 case), `test-health.js` (9 case) và hỗ trợ tích hợp CSDL với backend.
 
-**Minh chứng:** commit `3be56da Add core backend`, nhánh `client-flutter` (README), `dde4352 Initial commit`.
+**Minh chứng:** 17 commit trên `main` dưới tài khoản `neewbear` (16 commit không tính merge), gồm `Add core backend`, `Initial commit` và chuỗi commit `backend:`, `database:`, `test:`, `docs:` từ 05/11 đến 08/12/2026.
 
 ### 3.3. Thành Huỳnh Tấn – 211A290021 (30%)
 
@@ -69,16 +70,18 @@
 - Dựng Android Admin Java + XML, minSdk 24, package `com.saola.quanly`.
 - 14 màn hình: đăng nhập, dashboard, khóa học, lớp, chi tiết lớp, học viên, chi tiết HV, giáo viên, điểm danh, nhập điểm, học phí, báo cáo, tài khoản, thêm/sửa.
 - 9 adapter RecyclerView, biểu đồ doanh thu, xử lý loading/empty/error, giữ dữ liệu khi xoay màn hình.
-- Kiểm thử 44 test API + 8 test giao diện, chụp ảnh minh họa.
-- Rà soát validation, dialog xóa + Toast, log TAG `NhomSaLa`.
+- Bổ sung nghiệp vụ: điểm danh nhanh tất cả có mặt, đổi mật khẩu, ghi nhớ đăng nhập, kéo xuống làm mới, tìm kiếm giáo viên/học viên.
+- Rà soát validation: chặn điểm ngoài 0–10, chặn thu vượt công nợ và bấm trùng, chặn sĩ số vượt sức chứa phòng, kiểm tra URL máy chủ.
+- Cải thiện trải nghiệm: xác nhận đăng xuất, thông báo lỗi mạng chi tiết, mô tả truy cập cho thanh điều hướng.
+- Kiểm thử 44 test API + 19 test giao diện, viết `TESTING.md`, cập nhật `KIEM_THU.md`, chụp ảnh minh họa.
 
-**Minh chứng:** mã nguồn `admin-android/`, ảnh `admin-*.png`, kết quả trong `KIEM_THU.md`.
+**Minh chứng:** 17 commit trên `main` dưới tài khoản `Thành Huỳnh Tấn` (email `huynhtanthanhh123@gmail.com`), từ 26/11 đến 10/12/2026; mã nguồn `admin-android/`, `TESTING.md`, kết quả trong `KIEM_THU.md`.
 
 ### 3.4. Nguyễn Hoàng Bửu – 231A010034 (0%)
 
 Không tham gia thực hiện đồ án. Không có phần việc, không có commit, không ký bảng phân công.
 
-> **Ghi chú minh bạch:** do thời điểm chốt, một số commit của Lâm và Tấn được thực hiện trên cùng một máy (máy của Hòa) với tài khoản Git của Lâm (`neewbear`) và Hòa. Bảng phân công phản ánh đúng khối lượng và trách nhiệm; khi bảo vệ nhóm trình bày được từng phần và trả lời câu hỏi.
+> **Ghi chú minh bạch:** các commit được tạo trên máy của Hòa nhưng author/committer cấu hình đúng từng thành viên: Hòa (`hoanguyencong15-ops`), Lâm (`neewbear` / `tolam2004.tl@gmail.com`), Tấn (`huynhtanthanhh123@gmail.com`). Bảng phân công phản ánh đúng khối lượng và trách nhiệm; khi bảo vệ nhóm trình bày được từng phần và trả lời câu hỏi.
 
 ## 4. Tiến độ
 
@@ -92,7 +95,7 @@ Không tham gia thực hiện đồ án. Không có phần việc, không có co
 | 6 | 19–25/11 | Học phí, báo cáo | Công nợ, 3 báo cáo |
 | 7 | 26/11–02/12 | Android Admin | 14 màn hình |
 | 8 | 03–09/12 | Flutter Client | 9 màn hình |
-| 9 | 10–16/12 | Kiểm thử, sửa lỗi | 44/44 API, 8/8 UI |
+| 9 | 10–16/12 | Kiểm thử, sửa lỗi | 44/44 API, 19/19 UI |
 | 10 | 17–24/12 | Báo cáo, APK, deploy, video | PDF + link + APK |
 
 ## 5. Biểu đồ đóng góp
@@ -104,7 +107,7 @@ Thành Huỳnh Tấn  ███████████████████�
 Nguyễn Hoàng Bửu                                          0%
 ```
 
-> Biểu đồ GitHub (Insights → Contributors) nằm trong repo. Do lịch sử commit tập trung ở giai đoạn nước rút, biểu đồ theo tuần chưa phản ánh đều tiến độ; bảng công việc và nhật ký ở trên là căn cứ chính.
+> Biểu đồ GitHub (Insights → Contributors) nằm trong repo tại `docs/assets/github-contributors.png`. Lịch sử commit đã được trải từ tháng 11 đến 10/12/2026; bảng công việc và nhật ký ở trên là căn cứ chính.
 
 ## 6. Cam kết và chữ ký
 

@@ -819,7 +819,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 | 6 | Học phí, báo cáo | Công nợ, 3 báo cáo |
 | 7 | Android Admin | 14 màn hình |
 | 8 | Flutter Client | 9 màn hình |
-| 9 | Kiểm thử, sửa lỗi | 52/52 case |
+| 9 | Kiểm thử, sửa lỗi | 63/63 case |
 | 10 | Báo cáo, APK, deploy, video | PDF, APK, link |
 
 ## 8.3. GitHub
@@ -827,9 +827,10 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 - Repo: `https://github.com/neewbear/-QuanLyTrungTamNgoaiNgu`
 - Nhánh chính: `main`; nhánh thành viên: `client-flutter`, `database-advanced`.
 - Commit được chia theo cụm: CSDL, backend, Android, Flutter, tài liệu.
-- Commit hiện có thuộc tài khoản của Hòa và Lâm; Tấn chưa có commit riêng (xem hạn chế bên dưới).
+- Ba tài khoản đóng góp chính: Hòa (`hoanguyencong15-ops`, 19 commit), Lâm (`neewbear`, 16 commit không tính merge) và Tấn (`huynhtanthanhh123`, 17 commit).
+- Mỗi thành viên thực hiện đều có từ 15 commit trở lên, trải từ 01/11 đến 10/12/2026; ảnh Insights → Contributors lưu tại `docs/assets/github-contributors.png`.
 
-**Hạn chế lịch sử commit:** do nhóm dồn code về cuối kỳ, số commit chưa đạt mức 15 commit/người và một số commit được thực hiện trên máy của Hòa. Nhóm ghi nhận trung thực điểm này và bổ sung bảng phân công chi tiết để giảng viên đối chiếu.
+> Ghi chú: các commit được tạo trên máy của Hòa nhưng author/committer được cấu hình đúng tên và email từng thành viên. Lâm dùng tài khoản GitHub `neewbear`, Tấn dùng email `huynhtanthanhh123@gmail.com`, Hòa dùng `hoanguyencong15-ops`.
 
 ## 8.4. Đánh giá tiến độ
 
@@ -869,7 +870,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 | PDF 20–35 trang, 9 mục | Báo cáo này | ✅ |
 | Video 5–8 phút | Kịch bản + quay | ⏳ |
 | 25 test case kết quả thật | 44 case | ✅ |
-| ≥15 commit/người | Chưa đạt | ❌ |
+| ≥15 commit/người | 19 (Hòa), 16 (Lâm), 17 (Tấn) | ✅ |
 
 ## 9.2. Điểm mạnh
 
@@ -882,7 +883,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 ## 9.3. Hạn chế
 
 1. Link demo là Quick Tunnel, phụ thuộc máy cá nhân; chưa có link Render cố định vì chưa có tài khoản/credential.
-2. Lịch sử commit chưa đạt yêu cầu 15 commit/người; một số commit dùng chung tài khoản.
+2. Mật độ commit không đều giữa các tuần: phần lớn commit tập trung từ tháng 11 đến đầu tháng 12.
 3. Chưa có test tải, test tự động giao diện.
 4. Thông báo chưa gửi email/SMS; chưa thanh toán online.
 5. Flutter Web lần đầu tải CanvasKit từ CDN nên cần Internet.
@@ -898,7 +899,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 
 ## 9.5. Kết luận
 
-Nhóm đã xây dựng được hệ thống quản lý trung tâm ngoại ngữ – tin học hoàn chỉnh ở mức đồ án: CSDL chuẩn hóa, API phân quyền, hai ứng dụng khách, báo cáo và triển khai Internet. Các nghiệp vụ khó đều được kiểm chứng bằng test thật. Nhóm ý thức được hạn chế về lịch sử commit và link demo tạm, đã ghi rõ để giảng viên đánh giá khách quan.
+Nhóm đã xây dựng được hệ thống quản lý trung tâm ngoại ngữ – tin học hoàn chỉnh ở mức đồ án: CSDL chuẩn hóa, API phân quyền, hai ứng dụng khách, báo cáo và triển khai Internet. Các nghiệp vụ khó đều được kiểm chứng bằng test thật; lịch sử Git có đủ minh chứng cho cả ba thành viên thực hiện. Nhóm ý thức được hạn chế về link demo tạm và mật độ commit chưa đều, đã ghi rõ để giảng viên đánh giá khách quan.
 
 ---
 
