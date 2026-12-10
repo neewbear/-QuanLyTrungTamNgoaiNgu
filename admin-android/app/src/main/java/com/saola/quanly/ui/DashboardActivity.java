@@ -8,6 +8,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -42,6 +43,7 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView tvRevenue;
     private TextView tvAttendance;
     private SimpleBarChart chartRevenue;
+    private SwipeRefreshLayout swipeRefresh;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,6 +64,7 @@ public class DashboardActivity extends AppCompatActivity {
         tvRevenue = findViewById(R.id.tvRevenue);
         tvAttendance = findViewById(R.id.tvAttendance);
         chartRevenue = findViewById(R.id.chartRevenue);
+        swipeRefresh = findViewById(R.id.swipeRefresh);
 
         User user = session.getUser();
         boolean admin = user != null && "ADMIN".equals(user.vaiTro);
@@ -98,12 +101,17 @@ public class DashboardActivity extends AppCompatActivity {
 
         loadDashboard();
         loadRevenue();
+        swipeRefresh.setOnRefreshListener(() -> {
+            loadDashboard();
+            loadRevenue();
+        });
     }
 
     private void loadDashboard() {
         ApiClient.getService().dashboard().enqueue(new Callback<Dashboard>() {
             @Override
             public void onResponse(Call<Dashboard> call, Response<Dashboard> response) {
+                swipeRefresh.setRefreshing(false);
                 if (response.isSuccessful() && response.body() != null) {
                     Dashboard data = response.body();
                     tvStudents.setText(String.valueOf(data.tongHocVien));
@@ -123,6 +131,7 @@ public class DashboardActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<Dashboard> call, Throwable t) {
+                swipeRefresh.setRefreshing(false);
                 Toast.makeText(DashboardActivity.this, ApiUtils.networkMessage(t), Toast.LENGTH_LONG).show();
             }
         });
@@ -132,6 +141,7 @@ public class DashboardActivity extends AppCompatActivity {
         ApiClient.getService().getRevenue().enqueue(new Callback<List<DoanhThu>>() {
             @Override
             public void onResponse(Call<List<DoanhThu>> call, Response<List<DoanhThu>> response) {
+                swipeRefresh.setRefreshing(false);
                 if (response.isSuccessful() && response.body() != null) {
                     List<SimpleBarChart.Bar> bars = new ArrayList<>();
                     for (DoanhThu item : response.body()) {
@@ -146,6 +156,7 @@ public class DashboardActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<List<DoanhThu>> call, Throwable t) {
+                swipeRefresh.setRefreshing(false);
                 // Không chặn dashboard nếu báo cáo doanh thu lỗi.
             }
         });
