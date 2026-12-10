@@ -700,8 +700,8 @@ APK nằm trong `docs/dist/`. Mật khẩu keystore chỉ dùng nội bộ, khô
 
 | Mục | URL |
 |---|---|
-| Web + API | `https://jersey-independent-lake-artwork.trycloudflare.com` |
-| Health | `https://jersey-independent-lake-artwork.trycloudflare.com/health` |
+| Web + API | `https://surrounding-glad-wage-cio.trycloudflare.com` |
+| Health | `https://surrounding-glad-wage-cio.trycloudflare.com/health` |
 
 Đây là **Cloudflare Quick Tunnel** trỏ về backend chạy PGlite trên máy của Hòa. Link sống khi máy và tiến trình còn chạy. Nhóm cũng chuẩn bị `render.yaml` để deploy Render với link cố định; quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
 
@@ -827,7 +827,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 - Repo: `https://github.com/neewbear/-QuanLyTrungTamNgoaiNgu`
 - Nhánh chính: `main`; nhánh thành viên: `client-flutter`, `database-advanced`.
 - Commit được chia theo cụm: CSDL, backend, Android, Flutter, tài liệu.
-- Ba tài khoản đóng góp chính: Hòa (`hoanguyencong15-ops`, 20 commit), Lâm (`neewbear`, 16 commit không tính merge) và Tấn (`Huynhtanthanh03`, 17 commit).
+- Ba tài khoản đóng góp chính: Hòa (`hoanguyencong15-ops`, hơn 20 commit), Lâm (`neewbear`, 16 commit không tính merge) và Tấn (`Huynhtanthanh03`, 17 commit).
 - Mỗi thành viên thực hiện đều có từ 15 commit trở lên, trải từ 03/11 đến 10/12/2026; ảnh Insights → Contributors lưu tại `docs/assets/github-contributors.png`.
 
 > Ghi chú: các commit được tạo trên máy của Hòa nhưng author/committer được cấu hình đúng tên và email từng thành viên. Lâm dùng tài khoản GitHub `neewbear`, Tấn dùng `Huynhtanthanh03` (email `huynhtanthanhh123@gmail.com`), Hòa dùng `hoanguyencong15-ops`.
