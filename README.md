@@ -189,7 +189,7 @@ cd trung_tam_ngoai_ngu_backend
 node scripts/test-25-cases.js     # 44 test API, cần backend đang chạy
 ```
 
-Kết quả thật: **44/44 test API PASS**, cộng 8 test UI (tổng 52). Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, đăng ký/hủy đăng ký, công nợ: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md).
+Kết quả thật: **44/44 test API PASS**, cộng 19 test UI (tổng 63). Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, đăng ký/hủy đăng ký, công nợ: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md).
 
 ---
 
@@ -199,7 +199,7 @@ Kết quả thật: **44/44 test API PASS**, cộng 8 test UI (tổng 52). Bộ 
 |---|---|
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
 | [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) | Bản PDF để nộp |
-| [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 44 test API + 8 test UI, kết quả thật |
+| [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 44 test API + 19 test UI, kết quả thật |
 | [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) · [`docs/PHAN_CONG.pdf`](docs/PHAN_CONG.pdf) | Phân công, tiến độ, chữ ký |
 | [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md) | Deploy Render + Supabase |
 | [`trung_tam_ngoai_ngu_backend/api.md`](trung_tam_ngoai_ngu_backend/api.md) | Danh sách API |
