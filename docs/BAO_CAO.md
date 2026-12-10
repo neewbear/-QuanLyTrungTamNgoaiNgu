@@ -827,10 +827,14 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 - Repo: `https://github.com/neewbear/-QuanLyTrungTamNgoaiNgu`
 - Nhánh chính: `main`; nhánh thành viên: `client-flutter`, `database-advanced`.
 - Commit được chia theo cụm: CSDL, backend, Android, Flutter, tài liệu.
-- Ba tài khoản đóng góp chính: Hòa (`hoanguyencong15-ops`, 19 commit), Lâm (`neewbear`, 16 commit không tính merge) và Tấn (`huynhtanthanhh123`, 17 commit).
-- Mỗi thành viên thực hiện đều có từ 15 commit trở lên, trải từ 01/11 đến 10/12/2026; ảnh Insights → Contributors lưu tại `docs/assets/github-contributors.png`.
+- Ba tài khoản đóng góp chính: Hòa (`hoanguyencong15-ops`, 20 commit), Lâm (`neewbear`, 16 commit không tính merge) và Tấn (`Huynhtanthanh03`, 17 commit).
+- Mỗi thành viên thực hiện đều có từ 15 commit trở lên, trải từ 03/11 đến 10/12/2026; ảnh Insights → Contributors lưu tại `docs/assets/github-contributors.png`.
 
-> Ghi chú: các commit được tạo trên máy của Hòa nhưng author/committer được cấu hình đúng tên và email từng thành viên. Lâm dùng tài khoản GitHub `neewbear`, Tấn dùng email `huynhtanthanhh123@gmail.com`, Hòa dùng `hoanguyencong15-ops`.
+> Ghi chú: các commit được tạo trên máy của Hòa nhưng author/committer được cấu hình đúng tên và email từng thành viên. Lâm dùng tài khoản GitHub `neewbear`, Tấn dùng `Huynhtanthanh03` (email `huynhtanthanhh123@gmail.com`), Hòa dùng `hoanguyencong15-ops`.
+
+![GitHub Contributors](assets/github-contributors.png)
+
+*Hình 8.1 – Đóng góp của ba thành viên trên GitHub (Insights → Contributors, chụp 10/12/2026).*
 
 ## 8.4. Đánh giá tiến độ
 

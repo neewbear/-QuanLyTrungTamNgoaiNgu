@@ -28,7 +28,7 @@
 | **Backend nghiệp vụ** | 16 nhóm route, 72 endpoint: khóa học, lớp, lịch, ghi danh, điểm danh, điểm, học phí, báo cáo, client | Hòa | Lâm | 15% |
 | **Android Admin** | 14 màn hình Java + XML, 9 adapter, biểu đồ, xử lý 3 trạng thái, xoay màn hình | Tấn | Hòa | 20% |
 | **Flutter Client** | 9 màn hình, đăng nhập/đăng ký, lịch, điểm, công nợ, thông báo, đăng ký lớp, hoàn tác | Hòa | Tấn | 10% |
-| **Kiểm thử** | 44 test API, 8 test giao diện, sửa lỗi, viết `KIEM_THU.md` | Tấn | Hòa, Lâm | 7% |
+| **Kiểm thử** | 44 test API, 19 test giao diện, sửa lỗi, viết `KIEM_THU.md` | Tấn | Hòa, Lâm | 7% |
 | **Báo cáo & tài liệu** | Báo cáo 9 mục, ERD, ảnh, README, hướng dẫn deploy, kịch bản video | Hòa | Lâm, Tấn | 5% |
 | **Triển khai** | Render blueprint, Supabase, build APK release, kiểm tra link công khai | Hòa | Lâm | 3% |
 | | | | **Tổng** | **100%** |
@@ -61,7 +61,7 @@
 - Viết `api.md`, Postman environment, README backend; script kiểm tra dữ liệu mẫu, khóa ngoại, lịch học, deploy công khai.
 - Viết bộ test `test-auth.js` (14 case), `test-health.js` (9 case) và hỗ trợ tích hợp CSDL với backend.
 
-**Minh chứng:** 17 commit trên `main` dưới tài khoản `neewbear` (16 commit không tính merge), gồm `Add core backend`, `Initial commit` và chuỗi commit `backend:`, `database:`, `test:`, `docs:` từ 05/11 đến 08/12/2026.
+**Minh chứng:** 17 commit trên `main` dưới tài khoản `neewbear` (16 commit không tính merge), gồm `Add core backend`, `Initial commit` và chuỗi commit `backend:`, `database:`, `test:`, `docs:` từ 03/11 đến 08/12/2026.
 
 ### 3.3. Thành Huỳnh Tấn – 211A290021 (30%)
 
@@ -75,7 +75,7 @@
 - Cải thiện trải nghiệm: xác nhận đăng xuất, thông báo lỗi mạng chi tiết, mô tả truy cập cho thanh điều hướng.
 - Kiểm thử 44 test API + 19 test giao diện, viết `TESTING.md`, cập nhật `KIEM_THU.md`, chụp ảnh minh họa.
 
-**Minh chứng:** 17 commit trên `main` dưới tài khoản `Thành Huỳnh Tấn` (email `huynhtanthanhh123@gmail.com`), từ 26/11 đến 10/12/2026; mã nguồn `admin-android/`, `TESTING.md`, kết quả trong `KIEM_THU.md`.
+**Minh chứng:** 17 commit trên `main` dưới tài khoản `Huynhtanthanh03` (email `huynhtanthanhh123@gmail.com`), từ 26/11 đến 10/12/2026; mã nguồn `admin-android/`, `TESTING.md`, kết quả trong `KIEM_THU.md`.
 
 ### 3.4. Nguyễn Hoàng Bửu – 231A010034 (0%)
 
@@ -108,6 +108,8 @@ Nguyễn Hoàng Bửu                                          0%
 ```
 
 > Biểu đồ GitHub (Insights → Contributors) nằm trong repo tại `docs/assets/github-contributors.png`. Lịch sử commit đã được trải từ tháng 11 đến 10/12/2026; bảng công việc và nhật ký ở trên là căn cứ chính.
+
+![GitHub Contributors](assets/github-contributors.png)
 
 ## 6. Cam kết và chữ ký
 
