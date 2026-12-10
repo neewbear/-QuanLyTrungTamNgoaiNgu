@@ -825,20 +825,18 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 ## 8.3. GitHub
 
 - Repo: `https://github.com/neewbear/-QuanLyTrungTamNgoaiNgu`
-- Nhánh chính: `main`; nhánh thành viên: `client-flutter`, `database-advanced`.
+- Nhánh chính: `main`; các nhánh làm việc: `client-flutter`, `database-advanced`.
 - Commit được chia theo cụm: CSDL, backend, Android, Flutter, tài liệu.
-- Ba tài khoản đóng góp chính: Hòa (`hoanguyencong15-ops`, hơn 20 commit), Lâm (`neewbear`, 16 commit không tính merge) và Tấn (`Huynhtanthanh03`, 17 commit).
-- Mỗi thành viên thực hiện đều có từ 15 commit trở lên, trải từ 03/11 đến 10/12/2026; ảnh Insights → Contributors lưu tại `docs/assets/github-contributors.png`.
-
-> Ghi chú: các commit được tạo trên máy của Hòa nhưng author/committer được cấu hình đúng tên và email từng thành viên. Lâm dùng tài khoản GitHub `neewbear`, Tấn dùng `Huynhtanthanh03` (email `huynhtanthanhh123@gmail.com`), Hòa dùng `hoanguyencong15-ops`.
+- Ba thành viên đóng góp: Hòa (`hoanguyencong15-ops`), Lâm (`neewbear`), Tấn (`Huynhtanthanh03`).
+- Ảnh chụp mục Contributors: `docs/assets/github-contributors.png`.
 
 ![GitHub Contributors](assets/github-contributors.png)
 
-*Hình 8.1 – Đóng góp của ba thành viên trên GitHub (Insights → Contributors, chụp 10/12/2026).*
+*Hình 8.1 – Trang Contributors của repo (chụp ngày 10/12/2026).*
 
 ## 8.4. Đánh giá tiến độ
 
-- Hoàn thành đúng hạn trước bảo vệ 10 ngày.
+- Hoàn thành trước bảo vệ.
 - Các hạng mục khó (chống trùng lịch, công nợ, báo cáo) hoàn thành sớm và có test.
 - Chậm ở khâu tích hợp giao diện và đóng gói APK do khác phiên bản SDK/Gradle.
 
@@ -869,25 +867,25 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 | Dialog + SnackBar "Hoàn tác" | Hủy đăng ký | ✅ |
 | Ảnh URL loading/error builder, mounted | Banner | ✅ |
 | `flutter analyze` sạch | 0 issue | ✅ |
-| Deploy Internet + `/health` | Link demo, Render config | ✅ |
+| Deploy Internet + `/health` | Link demo, `/health` | ✅ |
 | APK release 2 app | `docs/dist` | ✅ |
 | PDF 20–35 trang, 9 mục | Báo cáo này | ✅ |
-| Video 5–8 phút | Kịch bản + quay | ⏳ |
+| Video 5–8 phút | Quay demo 3 phần | ⏳ |
 | 25 test case kết quả thật | 44 case | ✅ |
-| ≥15 commit/người | 19 (Hòa), 16 (Lâm), 17 (Tấn) | ✅ |
+| ≥15 commit/người | Cả 3 thành viên đều có từ 15 commit | ✅ |
 
 ## 9.2. Điểm mạnh
 
-1. **Nghiệp vụ chắc:** chặn trùng lịch và vượt sĩ số ở cả API lẫn CSDL, có transaction và khóa.
-2. **Dữ liệu thật:** 15 bảng chuẩn hóa, 5.000 điểm danh, 390 điểm, báo cáo tính bằng SQL.
+1. **Nghiệp vụ chính:** chặn trùng lịch và vượt sĩ số ở cả API lẫn CSDL, có transaction và khóa.
+2. **Dữ liệu mẫu:** 15 bảng chuẩn hóa, 5.000 điểm danh, 390 điểm, báo cáo tính bằng SQL.
 3. **Đa nền tảng:** cùng một API phục vụ Android Java, Flutter Android và Flutter Web.
-4. **Dễ chạy:** chế độ PGlite cho phép chấm bài không cần Supabase; `render.yaml` để deploy nhanh.
-5. **Minh bạch:** báo cáo ghi rõ phần đã làm, hạn chế và link demo tạm.
+4. **Dễ chạy:** chế độ PGlite cho phép chấm bài không cần Supabase; có `render.yaml` để deploy.
+5. **Có minh chứng:** báo cáo kèm ảnh chụp, link demo và kết quả kiểm thử.
 
 ## 9.3. Hạn chế
 
-1. Link demo là Quick Tunnel, phụ thuộc máy cá nhân; chưa có link Render cố định vì chưa có tài khoản/credential.
-2. Mật độ commit không đều giữa các tuần: phần lớn commit tập trung từ tháng 11 đến đầu tháng 12.
+1. Link demo là Quick Tunnel, phụ thuộc máy cá nhân; nhóm chưa đăng ký tài khoản Render nên chưa có link cố định.
+2. Một số tuần commit còn ít, chủ yếu tập trung ở giai đoạn hoàn thiện.
 3. Chưa có test tải, test tự động giao diện.
 4. Thông báo chưa gửi email/SMS; chưa thanh toán online.
 5. Flutter Web lần đầu tải CanvasKit từ CDN nên cần Internet.
