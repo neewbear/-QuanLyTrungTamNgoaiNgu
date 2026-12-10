@@ -128,6 +128,17 @@ Tổng: 44 test  |  PASS: 44  |  FAIL: 0
 | UI06 | Pixel emulator | Admin – Nhập điểm | Mở đầu điểm Giữa kỳ | Danh sách điểm 7.4–10.0 | ✅ |
 | UI07 | Pixel emulator | Admin – Báo cáo | Mở báo cáo | Doanh thu, biểu đồ, chuyên cần 79.2% | ✅ |
 | UI08 | Pixel emulator | Flutter – Đăng nhập | `hocvien001/HocVien@123` | Vào trang chủ, hiện lớp/công nợ | ✅ |
+| UI09 | Pixel emulator | Admin – Đăng nhập | Tick "Ghi nhớ tên đăng nhập", đăng xuất rồi mở lại | Ô tên đăng nhập tự điền, không cần gõ lại | ✅ |
+| UI10 | Pixel emulator | Admin – Đổi máy chủ | Nhập `abc`, sau đó nhập `http://127.0.0.1:3000` | Báo lỗi URL, URL hợp lệ được tự thêm `/` | ✅ |
+| UI11 | Pixel emulator | Admin – Điểm danh | Bấm "Tất cả có mặt" trước khi lưu | Toàn bộ học viên chuyển "Có mặt", lưu đúng số dòng | ✅ |
+| UI12 | Pixel emulator | Admin – Nhập điểm | Nhập `11`, `10.5`, `abc` vào ô điểm | Ô điểm chỉ nhận số từ 0 đến 10, tối đa 2 số lẻ | ✅ |
+| UI13 | Pixel emulator | Admin – Học phí | Bấm "Thu tiền" liên tiếp 2 lần | Nút bị khóa khi đang gửi, chỉ tạo 1 phiếu thu | ✅ |
+| UI14 | Pixel emulator | Admin – Tài khoản | Đổi mật khẩu sai, sau đó đổi đúng | Báo lỗi tại ô mật khẩu cũ, đổi đúng báo thành công | ✅ |
+| UI15 | Pixel emulator | Admin – Tài khoản | Bấm "Đăng xuất" | Hiện hộp thoại xác nhận trước khi thoát | ✅ |
+| UI16 | Pixel emulator | Admin – Giáo viên | Gõ "IELTS" vào ô tìm kiếm | Danh sách lọc đúng, xóa từ khóa hiện lại đủ 10 GV | ✅ |
+| UI17 | Pixel emulator | Admin – Học viên | Gõ "Nguyễn", sau đó gõ chuỗi không tồn tại | Danh sách lọc sau 400 ms, chuỗi rỗng hiện thông báo phù hợp | ✅ |
+| UI18 | Pixel emulator | Admin – Dashboard | Kéo xuống để làm mới | Hiện vòng xoay, số liệu và biểu đồ tải lại | ✅ |
+| UI19 | Pixel emulator | Admin – Form lớp | Nhập sĩ số 100 khi phòng chỉ 40 chỗ | Báo "Sĩ số vượt sức chứa phòng", không lưu | ✅ |
 
 Ảnh minh chứng nằm trong `docs/assets/`:
 
@@ -156,10 +167,14 @@ Tổng: 44 test  |  PASS: 44  |  FAIL: 0
 | 3 | PGlite không trả `err.code` | Adapter khác `pg` | Fallback nhận diện SQLSTATE qua `err.message` | Đã sửa |
 | 4 | Đăng ký trùng lớp vẫn tạo bản ghi | Thiếu pre-check | Thêm pre-check trong `client.routes.js` + `hocvien.routes.js` | Đã sửa, TC39 pass |
 | 5 | Flutter test import sai package | Đổi tên package | Sửa import sang `saola_quan_ly_trung_tam_client` | Đã sửa, 2/2 pass |
+| 6 | Bấm "Thu tiền" liên tục tạo nhiều phiếu thu | Chưa khóa nút khi đang gửi | Thêm cờ `submitting` và vô hiệu nút | Đã sửa, UI13 pass |
+| 7 | Nhập điểm 11 vẫn lưu được | Chỉ kiểm tra khi bấm Lưu | Thêm `InputFilter` 0–10 ngay trên ô điểm | Đã sửa, UI12 pass |
+| 8 | Đăng xuất ngay không hỏi | Thiếu hộp thoại xác nhận | Thêm `AlertDialog` xác nhận | Đã sửa, UI15 pass |
+| 9 | Sĩ số vượt sức chứa phòng vẫn lưu | Chưa đối chiếu phòng học | So sánh `suc_chua` trước khi gửi API | Đã sửa, UI19 pass |
 
 ## 5. Kết luận kiểm thử
 
-- Toàn bộ **44/44** test API và **8/8** test giao diện đều đạt.
+- Toàn bộ **44/44** test API và **19/19** test giao diện đều đạt.
 - Các nghiệp vụ quan trọng đều được kiểm chứng: phân quyền 4 vai trò, chặn trùng phòng/GV, chặn vượt sĩ số, chặn xóa khi còn dữ liệu, chặn hủy lớp đã thu tiền.
 - Dữ liệu test được tạo với tiền tố `TEST-`, `CAP-`, `hocvien_test_` và xóa/rollback ngay trong luồng test, không ảnh hưởng dữ liệu mẫu.
 - Hạn chế: chưa có test tự động cho giao diện Android/Flutter (thực hiện thủ công), chưa đo tải đồng thời.
