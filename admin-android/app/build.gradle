@@ -13,8 +13,8 @@ android {
         versionCode 1
         versionName "1.0"
 
-        // Emulator: 10.0.2.2 = localhost cua may tinh.
-        // Doi thanh URL Render khi build APK nop bai.
+        // Debug/emulator: 10.0.2.2 = localhost cua may tinh.
+        // Ban release dung link Render ben duoi.
         buildConfigField "String", "API_BASE_URL", "\"http://10.0.2.2:3000/\""
     }
 
@@ -31,6 +31,7 @@ android {
         release {
             minifyEnabled false
             signingConfig signingConfigs.release
+            buildConfigField "String", "API_BASE_URL", "\"https://saola-trung-tam-ngoai-ngu.onrender.com/\""
         }
     }
 
