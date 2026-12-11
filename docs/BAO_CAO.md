@@ -669,7 +669,7 @@ await client.query('COMMIT');
 
 Backend có adapter `db.js`:
 
-- Nếu `USE_PGLITE=true`: dùng PGlite (PostgreSQL WASM) chạy trong Node, tự nạp `schema.sql` + `seed.sql`, tạo 4 tài khoản demo.
+- Nếu `USE_PGLITE=true`: dùng PGlite (PostgreSQL WASM) chạy trong Node. Khi chạy local, tự nạp `schema.sql` + `seed.sql`, tạo 4 tài khoản demo. Khi chạy trên Render, mở thư mục dữ liệu đóng gói sẵn (`pglite-data`) để tiết kiệm RAM.
 - Ngược lại: dùng `pg` kết nối `DATABASE_URL`.
 
 Nhờ vậy người chấm có thể chạy `npm start` là có dữ liệu ngay, không cần cấu hình Supabase. Bản demo công khai dùng cách này; báo cáo vẫn trình bày Supabase là CSDL chính thức.
@@ -703,7 +703,7 @@ APK nằm trong `docs/dist/`. Mật khẩu keystore chỉ dùng nội bộ, khô
 | Web + API | `https://saola-trung-tam-ngoai-ngu.onrender.com` |
 | Health | `https://saola-trung-tam-ngoai-ngu.onrender.com/health` |
 
-Dịch vụ chạy trên **Render** (region Singapore, gói Free) với **PGlite** – PostgreSQL chạy trong Node, tự nạp `schema.sql` + `seed.sql` khi khởi động. Link cố định, không phụ thuộc máy cá nhân; gói Free ngủ sau khoảng 15 phút không truy cập nên lần mở đầu có thể chậm 30–60 giây. Quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
+Dịch vụ chạy trên **Render** (region Singapore, gói Free) với **PGlite** - PostgreSQL chạy trong Node, mở thư mục dữ liệu đóng gói sẵn (`pglite-data.tar.gz` giải nén lúc build) để giữ RAM dưới 512 MB của gói Free. Link cố định, không phụ thuộc máy cá nhân; gói Free ngủ sau khoảng 15 phút không truy cập nên lần mở đầu có thể chậm 30-60 giây. Quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
 
 **Cấu hình Render:**
 
