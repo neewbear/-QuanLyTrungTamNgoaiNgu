@@ -7,7 +7,7 @@
 |---|---|
 | Nhóm | **Sào La** – lớp VHU-261 |
 | Giảng viên hướng dẫn | Lê Ngọc Hiếu |
-| Ngày chốt | 08/12/2026 |
+| Ngày chốt | 10/12/2026 (đầu tuần 9) |
 | Phiên bản | 1.0 |
 | Trạng thái | **Chốt** – dùng làm cơ sở thiết kế CSDL, API và giao diện |
 | Phạm vi tài liệu | Tác nhân, yêu cầu chức năng, yêu cầu phi chức năng, use case và quy tắc nghiệp vụ |
@@ -27,7 +27,7 @@
 
 | Phiên bản | Ngày | Nội dung | Người lập |
 |---|---|---|---|
-| 1.0 | 08/12/2026 | Rà soát, thống nhất và chốt toàn bộ yêu cầu, use case, quy tắc nghiệp vụ | Nhóm Sào La |
+| 1.0 | 10/12/2026 | Rà soát, thống nhất và chốt toàn bộ yêu cầu, use case, quy tắc nghiệp vụ | Nhóm Sào La |
 
 ---
 
@@ -287,7 +287,7 @@ Bản chốt này khóa các nội dung sau để làm cơ sở cho thiết kế
 | Thành viên | Tô Thanh Lâm | Yêu cầu backend, xác thực và dữ liệu mẫu | ................................ |
 | Không tham gia | Nguyễn Hoàng Bửu | Không tham gia – không ký | — |
 
-**Ngày chốt:** 08/12/2026
+**Ngày chốt:** 10/12/2026
 
 # Phụ lục A – Ma trận truy vết yêu cầu
 
