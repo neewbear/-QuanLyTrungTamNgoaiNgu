@@ -5,14 +5,20 @@ services:
     plan: free
     region: singapore
     rootDir: trung_tam_ngoai_ngu_backend
-    buildCommand: npm ci --omit=dev
+    buildCommand: npm ci --omit=dev && tar -xzf pglite-data.tar.gz && chmod -R u+w pglite-data
     startCommand: npm start
     healthCheckPath: /health
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 20.19.5
       - key: USE_PGLITE
+        value: "true"
+      - key: PGLITE_DATA_DIR
+        value: ./pglite-data
+      - key: PGLITE_SKIP_INIT
         value: "true"
       - key: JWT_SECRET
         generateValue: true

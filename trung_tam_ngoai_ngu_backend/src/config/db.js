@@ -35,10 +35,31 @@ function createPgliteAdapter() {
   const { seedDemoUsers } = require('./demoUsers');
 
   const root = path.join(__dirname, '..', '..');
-  const pglite = new PGlite({ parsers: { 1082: (value) => value } });
+  // Giam bo nho WASM de chay duoc tren goi Render Free 512MB.
+  const pgliteConf = [
+    'shared_buffers=16MB',
+    'max_connections=8',
+    'work_mem=1MB',
+    'maintenance_work_mem=16MB',
+    'temp_buffers=2MB'
+  ];
+  if (process.env.PGLITE_CONF) {
+    pgliteConf.push(...process.env.PGLITE_CONF.split(',').map((s) => s.trim()).filter(Boolean));
+  }
+  const dataDir = process.env.PGLITE_DATA_DIR || undefined;
+  const pglite = new PGlite({
+    ...(dataDir ? { dataDir } : {}),
+    parsers: { 1082: (value) => value },
+    relaxedDurability: true,
+    ...(process.env.PGLITE_INITIAL_MB
+      ? { initialMemory: Number(process.env.PGLITE_INITIAL_MB) * 1024 * 1024 }
+      : {}),
+    postgresqlconf: pgliteConf
+  });
 
   const ready = (async () => {
     await pglite.waitReady;
+    if (dataDir && process.env.PGLITE_SKIP_INIT === 'true') return;
     const schema = fs.readFileSync(path.join(root, 'schema.sql'), 'utf8');
     const seed = fs.readFileSync(path.join(root, 'seed.sql'), 'utf8');
     await pglite.exec(schema);

@@ -91,7 +91,9 @@ let server;
 
 (async () => {
   if (db.ready) {
-    console.log('Đang khởi tạo CSDL demo PGlite (schema + seed + tài khoản)...');
+    console.log(process.env.PGLITE_SKIP_INIT === 'true'
+      ? 'Đang mở CSDL demo PGlite (dữ liệu đóng gói sẵn)...'
+      : 'Đang khởi tạo CSDL demo PGlite (schema + seed + tài khoản)...');
     await db.ready;
     console.log('CSDL demo sẵn sàng.');
   }
