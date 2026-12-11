@@ -2,7 +2,6 @@ package com.saola.quanly.view;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
@@ -10,6 +9,7 @@ import android.view.View;
 
 import androidx.annotation.Nullable;
 
+import com.saola.quanly.R;
 import com.saola.quanly.util.FormatUtils;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public class SimpleBarChart extends View {
     public SimpleBarChart(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         density = getResources().getDisplayMetrics().density;
-        textPaint.setColor(Color.parseColor("#4B5563"));
+        textPaint.setColor(getContext().getColor(R.color.text_secondary));
         textPaint.setTextSize(10 * density);
         textPaint.setTextAlign(Paint.Align.CENTER);
     }
@@ -67,7 +67,7 @@ public class SimpleBarChart extends View {
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(1);
-        paint.setColor(Color.parseColor("#E5E7EB"));
+        paint.setColor(getContext().getColor(R.color.divider));
         for (int i = 0; i <= 3; i++) {
             float y = paddingTop + chartHeight * i / 3f;
             canvas.drawLine(paddingLeft, y, getWidth() - paddingRight, y, paint);
@@ -75,7 +75,7 @@ public class SimpleBarChart extends View {
 
         if (bars.isEmpty()) {
             textPaint.setTextSize(13 * density);
-            textPaint.setColor(Color.parseColor("#9CA3AF"));
+            textPaint.setColor(getContext().getColor(R.color.text_secondary));
             canvas.drawText("Chưa có dữ liệu", getWidth() / 2f, getHeight() / 2f, textPaint);
             return;
         }
@@ -96,14 +96,14 @@ public class SimpleBarChart extends View {
             rect.set(left, top, centerX + barWidth / 2f, baseY);
 
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.parseColor(i % 2 == 0 ? "#1565C0" : "#42A5F5"));
+            paint.setColor(getContext().getColor(i % 2 == 0 ? R.color.primary : R.color.accent));
             canvas.drawRoundRect(rect, 6 * density, 6 * density, paint);
 
-            textPaint.setColor(Color.parseColor("#1F2937"));
+            textPaint.setColor(getContext().getColor(R.color.text_primary));
             textPaint.setTextSize(9 * density);
             canvas.drawText(FormatUtils.shortMoney(bar.value), centerX, top - 4 * density, textPaint);
 
-            textPaint.setColor(Color.parseColor("#6B7280"));
+            textPaint.setColor(getContext().getColor(R.color.text_secondary));
             textPaint.setTextSize(9 * density);
             String label = bar.label == null ? "" : bar.label;
             if (label.length() > 12) label = label.substring(0, 11) + "…";
