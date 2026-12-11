@@ -44,7 +44,7 @@
 - Viết backend nghiệp vụ: khóa học, lớp + lịch, ghi danh, điểm danh, điểm, học phí, giáo viên, báo cáo, API client.
 - Cài đặt chống trùng phòng/GV bằng transaction + `pg_advisory_xact_lock`; kiểm tra sĩ số trong transaction.
 - Viết Flutter client 9 màn hình, `shared_preferences`, `ListView.builder`, Form/validator, SnackBar hoàn tác.
-- Viết báo cáo, README, hướng dẫn deploy; build APK release; quay video demo; dựng link demo Cloudflare + PGlite.
+- Viết báo cáo, README, hướng dẫn deploy; build APK release; quay video demo; deploy Render + PGlite.
 - Sửa các lỗi tích hợp: lịch lớp không hiển thị, xóa lớp vướng khóa ngoại, đăng ký trùng.
 
 **Minh chứng:** commit backend/CSDL/Flutter/docs trên `main`; ảnh trong `docs/assets`; link demo trong README.

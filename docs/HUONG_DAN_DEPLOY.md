@@ -62,8 +62,9 @@ https://saola-trung-tam-ngoai-ngu.onrender.com/
 Khi `USE_PGLITE=true`:
 
 1. Backend khởi động PGlite (PostgreSQL biên dịch sang WebAssembly, chạy trong tiến trình Node).
-2. Tự chạy `schema.sql` + `seed.sql` + tạo 4 tài khoản demo.
-3. Dữ liệu nằm trong bộ nhớ của instance; Render restart thì nạp lại từ đầu.
+2. Khi chạy local: tự chạy `schema.sql` + `seed.sql` + tạo 4 tài khoản demo.
+3. Khi chạy trên Render: repo có sẵn `pglite-data.tar.gz` (tạo bằng `npm run build:pglite-data`). Build giải nén thành `pglite-data/`, runtime mở lại với `PGLITE_DATA_DIR=./pglite-data` và `PGLITE_SKIP_INIT=true`. Cách này giữ RAM dưới 512 MB của gói Free.
+4. Dữ liệu nằm trong instance; Render restart thì mở lại bản đóng gói ban đầu.
 
 Đây là chế độ **demo**, không thay thế Supabase thật. Báo cáo và phần "Triển khai" ghi rõ điều này.
 
@@ -176,9 +177,9 @@ Sau đó commit `public/` và deploy lại. Flutter Web tự gọi API cùng ori
 
 ---
 
-## 7. Link demo tạm (Cloudflare Quick Tunnel)
+## 7. Link demo dự phòng (Cloudflare Quick Tunnel)
 
-Khi chưa có tài khoản Render, nhóm dùng Quick Tunnel:
+Khi cần link tạm để test nhanh hoặc chưa deploy Render:
 
 ```powershell
 # Terminal 1

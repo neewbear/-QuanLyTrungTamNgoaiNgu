@@ -84,7 +84,7 @@ Các trung tâm ngoại ngữ – tin học quy mô vừa thường quản lý k
 | Android Admin | Java, XML, Retrofit, OkHttp, MPAndroidChart | minSdk 24, target 35 |
 | Flutter Client | Flutter, Dart | Flutter 3.47.5, Dart 3.9 |
 | Flutter packages | `http`, `shared_preferences`, `intl` | bản mới nhất |
-| Triển khai | Render, Cloudflare Tunnel | — |
+| Triển khai | Render (PGlite) | - |
 | Báo cáo | Markdown → HTML/CSS → PDF (Edge headless) | — |
 
 ## 1.5. Thành viên và phân công
@@ -689,7 +689,7 @@ flutter build apk --release --split-per-abi
 
 | Sản phẩm | Dung lượng | Chữ ký |
 |---|---:|---|
-| `saola-admin-release.apk` | 5,46 MB | V2, keystore `saola-release.jks` |
+| `saola-admin-release.apk` | 5,47 MB | V2, keystore `saola-release.jks` |
 | `saola-client-release.apk` | 53,09 MB | V2, keystore `saola-client-release.jks` |
 
 APK nằm trong `docs/dist/`. Mật khẩu keystore chỉ dùng nội bộ, không commit file `.jks`.
@@ -700,10 +700,10 @@ APK nằm trong `docs/dist/`. Mật khẩu keystore chỉ dùng nội bộ, khô
 
 | Mục | URL |
 |---|---|
-| Web + API | `https://surrounding-glad-wage-cio.trycloudflare.com` |
-| Health | `https://surrounding-glad-wage-cio.trycloudflare.com/health` |
+| Web + API | `https://saola-trung-tam-ngoai-ngu.onrender.com` |
+| Health | `https://saola-trung-tam-ngoai-ngu.onrender.com/health` |
 
-Đây là **Cloudflare Quick Tunnel** trỏ về backend chạy PGlite trên máy của Hòa. Link sống khi máy và tiến trình còn chạy. Nhóm cũng chuẩn bị `render.yaml` để deploy Render với link cố định; quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
+Dịch vụ chạy trên **Render** (region Singapore, gói Free) với **PGlite** – PostgreSQL chạy trong Node, tự nạp `schema.sql` + `seed.sql` khi khởi động. Link cố định, không phụ thuộc máy cá nhân; gói Free ngủ sau khoảng 15 phút không truy cập nên lần mở đầu có thể chậm 30–60 giây. Quy trình ở `docs/HUONG_DAN_DEPLOY.md`.
 
 **Cấu hình Render:**
 
@@ -884,7 +884,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 
 ## 9.3. Hạn chế
 
-1. Link demo là Quick Tunnel, phụ thuộc máy cá nhân; nhóm chưa đăng ký tài khoản Render nên chưa có link cố định.
+1. Gói Free của Render ngủ sau khoảng 15 phút không truy cập; lần mở đầu chậm 30–60 giây.
 2. Một số tuần commit còn ít, chủ yếu tập trung ở giai đoạn hoàn thiện.
 3. Chưa có test tải, test tự động giao diện.
 4. Thông báo chưa gửi email/SMS; chưa thanh toán online.
