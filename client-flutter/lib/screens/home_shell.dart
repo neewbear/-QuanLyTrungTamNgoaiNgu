@@ -292,46 +292,51 @@ class _HomeTabState extends State<HomeTab> {
                     ],
                   ),
                   const SizedBox(height: 14),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: Image.network(
-                      '${Session.baseUrl}/banner-trung-tam.jpg',
-                      height: 118,
-                      width: double.infinity,
-                      fit: BoxFit.cover,
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        final total = progress.expectedTotalBytes;
-                        return Container(
-                          height: 118,
-                          color: const Color(0xFFE8F1FD),
-                          alignment: Alignment.center,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            value: total == null
-                                ? null
-                                : progress.cumulativeBytesLoaded / total,
-                          ),
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        height: 118,
-                        color: const Color(0xFFE8F1FD),
-                        alignment: Alignment.center,
-                        child: const Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.image_not_supported_outlined,
-                                color: AppTheme.primary, size: 30),
-                            SizedBox(height: 6),
-                            Text(
-                              'Không tải được ảnh minh họa trung tâm',
-                              style: TextStyle(
-                                color: AppTheme.textSecondary,
-                                fontSize: 12,
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 820),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: AspectRatio(
+                          aspectRatio: 3,
+                          child: Image.network(
+                            '${Session.baseUrl}/banner-trung-tam.jpg',
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, progress) {
+                              if (progress == null) return child;
+                              final total = progress.expectedTotalBytes;
+                              return Container(
+                                color: const Color(0xFFE8F1FD),
+                                alignment: Alignment.center,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  value: total == null
+                                      ? null
+                                      : progress.cumulativeBytesLoaded / total,
+                                ),
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: const Color(0xFFE8F1FD),
+                              alignment: Alignment.center,
+                              child: const Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.image_not_supported_outlined,
+                                      color: AppTheme.primary, size: 30),
+                                  SizedBox(height: 6),
+                                  Text(
+                                    'Không tải được ảnh minh họa trung tâm',
+                                    style: TextStyle(
+                                      color: AppTheme.textSecondary,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
