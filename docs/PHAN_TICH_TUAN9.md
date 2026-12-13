@@ -310,7 +310,7 @@ Bản chốt này khóa các nội dung sau để làm cơ sở cho thiết kế
 
 # Phụ lục B – Tài liệu tham chiếu
 
-- `docs/BAO_CAO.pdf` – báo cáo đầy đủ 9 mục của đồ án.
+- `docs/BAO_CAO.md` – báo cáo đầy đủ 9 mục của đồ án.
 - `trung_tam_ngoai_ngu_backend/api.md` – đặc tả API và ví dụ request/response.
 - `trung_tam_ngoai_ngu_backend/schema.sql` – 15 bảng, khóa ngoại, trigger và function nghiệp vụ.
 - `docs/PHAN_CONG.md` – phân công và tỷ lệ đóng góp.

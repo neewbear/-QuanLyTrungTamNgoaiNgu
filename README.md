@@ -21,8 +21,8 @@
 | **API + Health check** | **https://saola-trung-tam-ngoai-ngu.onrender.com/health** |
 | APK Admin (release, đã ký) | [`docs/dist/saola-admin-release.apk`](docs/dist/saola-admin-release.apk) |
 | APK Client (release, đã ký) | [`docs/dist/saola-client-release.apk`](docs/dist/saola-client-release.apk) |
-| Báo cáo | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) · [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) |
-| Chốt phân tích tuần 9 | [`docs/PHAN_TICH_TUAN9.pdf`](docs/PHAN_TICH_TUAN9.pdf) · [`docs/PHAN_TICH_TUAN9.md`](docs/PHAN_TICH_TUAN9.md) |
+| Báo cáo | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) |
+| Chốt phân tích tuần 9 | [`docs/PHAN_TICH_TUAN9.md`](docs/PHAN_TICH_TUAN9.md) |
 
 Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên có thể đăng nhập và thao tác trực tiếp trên trình duyệt. Bản demo chạy trên **Render (Singapore) + PGlite** (PostgreSQL chạy trong Node, tự nạp `schema.sql` + `seed.sql`). Khi chạy chính thức, backend dùng **Supabase PostgreSQL** qua `DATABASE_URL` như mô tả ở mục 6.
 
@@ -198,9 +198,8 @@ Kết quả thật: **44/44 test API PASS**, cộng 19 test UI (tổng 63). Bộ
 | Tài liệu | Nội dung |
 |---|---|
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
-| [`docs/BAO_CAO.pdf`](docs/BAO_CAO.pdf) | Bản PDF để nộp |
 | [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | 44 test API + 19 test UI, kết quả thật |
-| [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) · [`docs/PHAN_CONG.pdf`](docs/PHAN_CONG.pdf) | Phân công, tiến độ, chữ ký |
+| [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) | Phân công, tiến độ, chữ ký |
 | [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md) | Deploy Render + Supabase |
 | [`trung_tam_ngoai_ngu_backend/api.md`](trung_tam_ngoai_ngu_backend/api.md) | Danh sách API |
 
