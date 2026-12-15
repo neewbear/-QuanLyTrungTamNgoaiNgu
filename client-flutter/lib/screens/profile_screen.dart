@@ -92,7 +92,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 CircleAvatar(
                   radius: 40,
-                  backgroundColor: const Color(0xFFE3F2FD),
+                  backgroundColor: AppTheme.soft,
                   child: Text(
                     initial,
                     style: const TextStyle(
@@ -163,10 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 LabelValue(label: 'Máy chủ API', value: Session.baseUrl),
                 const LabelValue(label: 'Ứng dụng', value: '1.0.0'),
-                const LabelValue(
-                  label: 'Đồ án',
-                  value: 'INT4211 — Đề tài 20',
-                ),
+                const LabelValue(label: 'Đồ án', value: 'INT4211 — Đề tài 20'),
               ],
             ),
           ),

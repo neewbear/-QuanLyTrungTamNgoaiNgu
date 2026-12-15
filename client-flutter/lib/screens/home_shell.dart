@@ -184,13 +184,14 @@ class _HomeTabState extends State<HomeTab> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.message)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không hủy được đăng ký. Vui lòng thử lại.')),
+        const SnackBar(
+          content: Text('Không hủy được đăng ký. Vui lòng thử lại.'),
+        ),
       );
     }
   }
@@ -251,189 +252,199 @@ class _HomeTabState extends State<HomeTab> {
           else
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 980),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: StatCard(
-                          label: 'Lớp đang học',
-                          value: '${_classes.length}',
-                          icon: Icons.class_outlined,
-                          color: AppTheme.primary,
-                          background: const Color(0xFFE8F1FD),
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: StatCard(
+                              label: 'Lớp đang học',
+                              value: '${_classes.length}',
+                              icon: Icons.class_outlined,
+                              color: AppTheme.primary,
+                              background: AppTheme.soft,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StatCard(
+                              label: 'Chuyên cần',
+                              value: '${_attendanceRate.toStringAsFixed(0)}%',
+                              icon: Icons.fact_check_outlined,
+                              color: AppTheme.success,
+                              background: const Color(0xFFE8F7EE),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: StatCard(
+                              label: 'Còn nợ',
+                              value: formatCompactMoney(_totalDebt),
+                              icon: Icons.account_balance_wallet_outlined,
+                              color: _totalDebt > 0
+                                  ? AppTheme.warning
+                                  : AppTheme.success,
+                              background: _totalDebt > 0
+                                  ? const Color(0xFFFEF4E2)
+                                  : const Color(0xFFE8F7EE),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: StatCard(
-                          label: 'Chuyên cần',
-                          value: '${_attendanceRate.toStringAsFixed(0)}%',
-                          icon: Icons.fact_check_outlined,
-                          color: AppTheme.success,
-                          background: const Color(0xFFE8F7EE),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: StatCard(
-                          label: 'Còn nợ',
-                          value: formatCompactMoney(_totalDebt),
-                          icon: Icons.account_balance_wallet_outlined,
-                          color: _totalDebt > 0
-                              ? AppTheme.warning
-                              : AppTheme.success,
-                          background: _totalDebt > 0
-                              ? const Color(0xFFFEF4E2)
-                              : const Color(0xFFE8F7EE),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 14),
-                  Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 820),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
-                        child: AspectRatio(
-                          aspectRatio: 3,
-                          child: Image.network(
-                            '${Session.baseUrl}/banner-trung-tam.jpg',
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
-                              final total = progress.expectedTotalBytes;
-                              return Container(
-                                color: const Color(0xFFE8F1FD),
-                                alignment: Alignment.center,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  value: total == null
-                                      ? null
-                                      : progress.cumulativeBytesLoaded / total,
-                                ),
-                              );
-                            },
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: const Color(0xFFE8F1FD),
-                              alignment: Alignment.center,
-                              child: const Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.image_not_supported_outlined,
-                                      color: AppTheme.primary, size: 30),
-                                  SizedBox(height: 6),
-                                  Text(
-                                    'Không tải được ảnh minh họa trung tâm',
-                                    style: TextStyle(
-                                      color: AppTheme.textSecondary,
-                                      fontSize: 12,
+                      const SizedBox(height: 14),
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 820),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(16),
+                            child: AspectRatio(
+                              aspectRatio: 3,
+                              child: Image.network(
+                                '${Session.baseUrl}/banner-trung-tam.jpg',
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                loadingBuilder: (context, child, progress) {
+                                  if (progress == null) return child;
+                                  final total = progress.expectedTotalBytes;
+                                  return Container(
+                                    color: AppTheme.soft,
+                                    alignment: Alignment.center,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      value: total == null
+                                          ? null
+                                          : progress.cumulativeBytesLoaded /
+                                                total,
                                     ),
-                                  ),
-                                ],
+                                  );
+                                },
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Container(
+                                      color: AppTheme.soft,
+                                      alignment: Alignment.center,
+                                      child: const Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.image_not_supported_outlined,
+                                            color: AppTheme.primary,
+                                            size: 30,
+                                          ),
+                                          SizedBox(height: 6),
+                                          Text(
+                                            'Không tải được ảnh minh họa trung tâm',
+                                            style: TextStyle(
+                                              color: AppTheme.textSecondary,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  SectionTitle(
-                    'Lớp đang học',
-                    action: TextButton(
-                      onPressed: () => widget.onOpenTab(1),
-                      child: const Text('Lịch học'),
-                    ),
-                  ),
-                  if (_classes.isEmpty)
-                    const InfoCard(
-                      child: EmptyState(
-                        message: 'Bạn chưa ghi danh lớp học nào.',
-                        icon: Icons.school_outlined,
-                      ),
-                    )
-                  else
-                    SizedBox(
-                      height: 154,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: _classes.length,
-                        itemBuilder: (context, index) =>
-                            _buildClassCard(_classes[index]),
-                      ),
-                    ),
-                  const SectionTitle('Chức năng'),
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 1.55,
-                    children: [
-                      FeatureTile(
-                        icon: Icons.calendar_month_outlined,
-                        title: 'Lịch học',
-                        subtitle: 'Lịch cố định & buổi tới',
-                        color: AppTheme.primary,
-                        onTap: () => widget.onOpenTab(1),
-                      ),
-                      FeatureTile(
-                        icon: Icons.workspace_premium_outlined,
-                        title: 'Điểm số',
-                        subtitle: 'Điểm đã công bố',
-                        color: const Color(0xFF6D28D9),
-                        onTap: () => widget.onOpenTab(2),
-                      ),
-                      FeatureTile(
-                        icon: Icons.fact_check_outlined,
-                        title: 'Chuyên cần',
-                        subtitle: 'Tỷ lệ vắng theo lớp',
-                        color: AppTheme.success,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const AttendanceScreen(),
-                          ),
+                      SectionTitle(
+                        'Lớp đang học',
+                        action: TextButton(
+                          onPressed: () => widget.onOpenTab(1),
+                          child: const Text('Lịch học'),
                         ),
                       ),
-                      FeatureTile(
-                        icon: Icons.account_balance_wallet_outlined,
-                        title: 'Học phí',
-                        subtitle: 'Công nợ & thanh toán',
-                        color: AppTheme.warning,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const TuitionScreen(),
+                      if (_classes.isEmpty)
+                        const InfoCard(
+                          child: EmptyState(
+                            message: 'Bạn chưa ghi danh lớp học nào.',
+                            icon: Icons.school_outlined,
+                          ),
+                        )
+                      else
+                        SizedBox(
+                          height: 154,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: _classes.length,
+                            itemBuilder: (context, index) =>
+                                _buildClassCard(_classes[index]),
                           ),
                         ),
-                      ),
-                      FeatureTile(
-                        icon: Icons.notifications_none,
-                        title: 'Thông báo',
-                        subtitle: 'Tin từ lớp học',
-                        color: const Color(0xFF0891B2),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const NoticesScreen(),
+                      const SectionTitle('Chức năng'),
+                      GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 1.55,
+                        children: [
+                          FeatureTile(
+                            icon: Icons.calendar_month_outlined,
+                            title: 'Lịch học',
+                            subtitle: 'Lịch cố định & buổi tới',
+                            color: AppTheme.primary,
+                            onTap: () => widget.onOpenTab(1),
                           ),
-                        ),
-                      ),
-                      FeatureTile(
-                        icon: Icons.add_circle_outline,
-                        title: 'Đăng ký lớp',
-                        subtitle: 'Lớp còn chỗ',
-                        color: const Color(0xFFDB2777),
-                        onTap: _openRegisterClass,
+                          FeatureTile(
+                            icon: Icons.workspace_premium_outlined,
+                            title: 'Điểm số',
+                            subtitle: 'Điểm đã công bố',
+                            color: const Color(0xFF6D28D9),
+                            onTap: () => widget.onOpenTab(2),
+                          ),
+                          FeatureTile(
+                            icon: Icons.fact_check_outlined,
+                            title: 'Chuyên cần',
+                            subtitle: 'Tỷ lệ vắng theo lớp',
+                            color: AppTheme.success,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const AttendanceScreen(),
+                              ),
+                            ),
+                          ),
+                          FeatureTile(
+                            icon: Icons.account_balance_wallet_outlined,
+                            title: 'Học phí',
+                            subtitle: 'Công nợ & thanh toán',
+                            color: AppTheme.warning,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const TuitionScreen(),
+                              ),
+                            ),
+                          ),
+                          FeatureTile(
+                            icon: Icons.notifications_none,
+                            title: 'Thông báo',
+                            subtitle: 'Tin từ lớp học',
+                            color: const Color(0xFF0891B2),
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const NoticesScreen(),
+                              ),
+                            ),
+                          ),
+                          FeatureTile(
+                            icon: Icons.add_circle_outline,
+                            title: 'Đăng ký lớp',
+                            subtitle: 'Lớp còn chỗ',
+                            color: const Color(0xFFDB2777),
+                            onTap: _openRegisterClass,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
         ],
@@ -450,7 +461,7 @@ class _HomeTabState extends State<HomeTab> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppTheme.primaryDark, Color(0xFF1E88E5)],
+          colors: [AppTheme.primaryDark, AppTheme.primaryLight],
         ),
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(28),
@@ -459,15 +470,25 @@ class _HomeTabState extends State<HomeTab> {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 26,
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            child: Text(
-              initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 21,
-                fontWeight: FontWeight.w700,
+          Container(
+            padding: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppTheme.accent.withValues(alpha: 0.9),
+                width: 1.6,
+              ),
+            ),
+            child: CircleAvatar(
+              radius: 24,
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              child: Text(
+                initial,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ),
@@ -493,7 +514,10 @@ class _HomeTabState extends State<HomeTab> {
                 const SizedBox(height: 2),
                 Text(
                   '${user?.roleLabel ?? 'Học viên'} • @${user?.tenDangNhap ?? ''}',
-                  style: const TextStyle(color: Color(0xCCFFFFFF), fontSize: 12),
+                  style: const TextStyle(
+                    color: Color(0xCCFFFFFF),
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -548,8 +572,11 @@ class _HomeTabState extends State<HomeTab> {
                       value: 'cancel',
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline,
-                              size: 18, color: AppTheme.danger),
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: AppTheme.danger,
+                          ),
                           SizedBox(width: 8),
                           Text('Hủy đăng ký'),
                         ],
@@ -574,12 +601,18 @@ class _HomeTabState extends State<HomeTab> {
               'GV: ${item.tenGiaoVien}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppTheme.textSecondary,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
               'Phòng: ${item.tenPhong}',
-              style: const TextStyle(fontSize: 11.5, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 11.5,
+                color: AppTheme.textSecondary,
+              ),
             ),
             const SizedBox(height: 8),
             ClipRRect(
@@ -594,7 +627,10 @@ class _HomeTabState extends State<HomeTab> {
             const SizedBox(height: 4),
             Text(
               'Đã học ${item.coMat}/${item.tongBuoi} buổi ($percent%)',
-              style: const TextStyle(fontSize: 10.5, color: AppTheme.textSecondary),
+              style: const TextStyle(
+                fontSize: 10.5,
+                color: AppTheme.textSecondary,
+              ),
             ),
           ],
         ),

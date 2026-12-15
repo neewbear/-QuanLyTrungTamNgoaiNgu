@@ -101,7 +101,7 @@ class _RegisterAccountScreenState extends State<RegisterAccountScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [AppTheme.primaryDark, Color(0xFF1E88E5)],
+                    colors: [AppTheme.primaryDark, AppTheme.primaryLight],
                   ),
                   borderRadius: BorderRadius.circular(16),
                 ),

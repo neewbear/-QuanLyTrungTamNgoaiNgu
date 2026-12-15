@@ -118,13 +118,17 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Widget _buildSessionCard(SessionItem item) {
     final date = item.ngay;
-    final day = date != null && date.length >= 10 ? date.substring(8, 10) : '--';
-    final month = date != null && date.length >= 10 ? date.substring(5, 7) : '--';
+    final day = date != null && date.length >= 10
+        ? date.substring(8, 10)
+        : '--';
+    final month = date != null && date.length >= 10
+        ? date.substring(5, 7)
+        : '--';
     final color = item.trangThai == 'Huy'
         ? AppTheme.danger
         : item.trangThai == 'DaHoanThanh'
-            ? AppTheme.success
-            : AppTheme.primary;
+        ? AppTheme.success
+        : AppTheme.primary;
 
     return InfoCard(
       margin: const EdgeInsets.only(bottom: 8),
@@ -216,7 +220,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             width: 92,
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFE8F1FD),
+              color: AppTheme.soft,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
