@@ -463,7 +463,7 @@ Backend cộng/trừ 1 khi đọc/ghi `LichLop.ThuTrongTuan`. Quy ước này đ
 
 ## 5.1. Nguyên tắc thiết kế
 
-- **Nhất quán:** màu chủ đạo xanh navy, thẻ trắng, bo góc 12–16dp.
+- **Nhất quán:** màu chủ đạo teal đậm, thẻ trắng, bo góc 12–16dp.
 - **Rõ trạng thái:** mọi màn hình có loading, empty, error; thao tác thành công có Toast/SnackBar.
 - **An toàn:** hành động xóa/hủy đều có dialog xác nhận.
 - **Tiếng Việt:** nhãn, thông báo lỗi, định dạng tiền `1.000.000 đ`, ngày `dd/MM/yyyy`.
