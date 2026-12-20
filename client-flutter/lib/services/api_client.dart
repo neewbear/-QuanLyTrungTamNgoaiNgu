@@ -37,7 +37,8 @@ class ApiClient {
       'Accept': 'application/json',
       'Content-Type': 'application/json; charset=utf-8',
     };
-    if (Session.token != null && Session.token!.isNotEmpty) {
+    final hadAuth = Session.token != null && Session.token!.isNotEmpty;
+    if (hadAuth) {
       headers['Authorization'] = 'Bearer ${Session.token}';
     }
 
@@ -76,6 +77,9 @@ class ApiClient {
       }
     } catch (_) {
       // Giữ thông báo mặc định nếu body không phải JSON.
+    }
+    if (response.statusCode == 401 && hadAuth) {
+      await Session.expireSession();
     }
     throw ApiException(message, response.statusCode);
   }
