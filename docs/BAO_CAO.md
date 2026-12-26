@@ -292,7 +292,7 @@ Các ràng buộc `CHECK`:
 | `BaoCaoThuLaoGiaoVien()` | Function | Số buổi, số tiết, thù lao dự kiến |
 | `CanhBaoVangQua20(lop)` | Function | Danh sách vắng trên 20% |
 
-Hai trigger là "hàng rào cuối" ở tầng CSDL, bảo vệ cả khi có thao tác trực tiếp bằng SQL hoặc hai request đồng thời.
+Ba trigger là "hàng rào cuối" ở tầng CSDL, bảo vệ cả khi có thao tác trực tiếp bằng SQL hoặc hai request đồng thời.
 
 ## 3.5. Từ điển dữ liệu tiêu biểu
 
@@ -365,14 +365,14 @@ Hai trigger là "hàng rào cuối" ở tầng CSDL, bảo vệ cả khi có tha
 | Điểm danh | 2.110 |
 | Đầu điểm | 18 |
 | Điểm số | 264 |
-| Phiếu thu | 241 |
+| Phiếu thu | 247 |
 | Thông báo lớp | 54 |
 | Yêu cầu hủy đăng ký | 2 (1 chờ duyệt, 1 bị từ chối) |
 | Tài liệu / Bài tập / Bài làm | 80 / 80 / 303 |
 | Tin tức / Yêu cầu hỗ trợ | 8 / 6 |
 | Đơn giá thù lao | 12 |
 
-Mã lớp mẫu theo quy ước mới: `ENG1-01-2026`…`ENG1-04-2026` (Anh), `IT1-01-2026`…`IT1-04-2026` (Tin), `JP1-01-2026`…`JP1-03-2027` (Nhật), `KR1-01-2026`…`KR1-03-2027` (Hàn), `CN1-01-2026`…`CN1-03-2026` (Trung), `FR1-01-2027`…`FR1-03-2026` (Pháp). Seed neo theo ngày build (bản cuối rebuild ngày 26/12/2026; bước 9d tự đồng bộ năm trong mã lớp theo năm khai giảng thực tế nếu buổi đầu rơi sang năm mới). Học viên demo `hocvien001` đang học `ENG1-04-2026` + `CN1-01-2026` (chưa thanh toán học phí) và có lịch sử `JP1-02-2026` (đã thu đủ); `CN1-01-2026` là lớp sắp khai giảng gần nhất để thử luồng thu phí → hoàn phí. Dữ liệu được sinh có kiểm soát: mỗi lớp 20 buổi, mỗi buổi điểm danh cho học viên của lớp, điểm số chỉ tạo cho 10 lớp để tránh trùng với yêu cầu "đủ điểm cho 10 lớp".
+Mã lớp mẫu theo quy ước mới: `ENG1-01-2026`…`ENG1-04-2026` (Anh), `IT1-01-2026`…`IT1-04-2026` (Tin), `JP1-01-2026`…`JP1-03-2027` (Nhật), `KR1-01-2026`…`KR1-03-2027` (Hàn), `CN1-01-2026`…`CN1-03-2026` (Trung), `FR1-01-2027`…`FR1-03-2026` (Pháp). Seed neo theo ngày build (bản cuối rebuild ngày 26/12/2026; bước 9d tự đồng bộ năm trong mã lớp theo năm khai giảng thực tế nếu buổi đầu rơi sang năm mới). Học viên demo `hocvien001` đang học `ENG1-04-2026` (đã đóng đủ học phí), có lịch sử `JP1-02-2026` (đã kết thúc, đã đóng đủ) và đăng ký `CN1-01-2026` (sắp khai giảng 27/12/2026, chưa thanh toán học phí — dùng để thử luồng thu phí → hoàn phí trước khai giảng). Dữ liệu được sinh có kiểm soát: mỗi lớp 20 buổi, mỗi buổi điểm danh cho học viên của lớp, điểm số chỉ tạo cho 9 lớp (đủ ngưỡng yêu cầu tối thiểu về số lớp có điểm).
 
 ---
 
@@ -395,6 +395,7 @@ Mã lớp mẫu theo quy ước mới: `ENG1-01-2026`…`ENG1-04-2026` (Anh), `I
 | Xác thực | `/auth` | 4 | Công khai / đã đăng nhập |
 | Môn học | `/mon-hoc` | 4 | ADMIN, đọc: mọi vai trò |
 | Khóa học | `/khoa-hoc` | 6 | ADMIN, đọc: mọi vai trò |
+| Phòng học | `/phong-hoc` | 4 | ADMIN (ghi), đọc: mọi vai trò |
 | Giáo viên | `/giao-vien` | 10 | ADMIN (gồm lịch dạy, thù lao, đơn giá thù lao) |
 | Học viên | `/hoc-vien` | 10 | ADMIN, GIAO_VIEN |
 | Lớp học | `/lop-hoc` | 6 | ADMIN, đọc: mọi vai trò |
@@ -412,7 +413,7 @@ Mã lớp mẫu theo quy ước mới: `ENG1-01-2026`…`ENG1-04-2026` (Anh), `I
 | Tin tức | `/tin-tuc` | 4 | ADMIN |
 | Client | `/client` | 29 | HOC_VIEN, PHU_HUYNH (ADMIN xem được khi truyền `hoc_vien_id`) |
 | Dashboard | `/dashboard` | 1 | ADMIN, GIAO_VIEN |
-| **Tổng** | | **118** | |
+| **Tổng** | | **119** | |
 
 > Các route cũ được giữ nguyên đường dẫn; bổ sung route mới cho hủy đăng ký, tài liệu, bài tập, thông báo đã đọc, hỗ trợ, tin tức. Yêu cầu hủy trực tiếp `DELETE /client/dang-ky/:id` vẫn tồn tại nhưng trả 409 để hướng dẫn gửi yêu cầu kèm lý do. Các API quản trị nội dung lớp đều kiểm tra quyền lớp ở server: `GIAO_VIEN` chỉ thao tác trên lớp mình dạy (`LopHoc.GiaoVienId`), lớp khác trả 403; lớp đã hủy trả 409 khi thêm/sửa nội dung; dữ liệu sai trả 400 kèm thông báo tiếng Việt.
 
@@ -614,7 +615,7 @@ Các thao tác ghi đều khóa nút trong lúc gọi API (tránh gửi trùng),
 
 ![Báo cáo](assets/admin-report.png)
 
-Doanh thu 518.300.000đ, biểu đồ theo khóa, chuyên cần 79,2%, điểm trung bình theo giáo viên.
+Doanh thu, biểu đồ theo khóa, chuyên cần, điểm trung bình theo giáo viên (ảnh chụp minh họa trước khi đổi giao diện teal và rebuild seed: 518.300.000đ, chuyên cần 79,2%; trên seed rebuild 26/12: doanh thu 752.700.000đ, chuyên cần 90,81%, 247 phiếu thu).
 
 ### Khóa học và giáo viên
 
@@ -686,7 +687,7 @@ Sáu màn hình tiêu biểu: đăng nhập, tổng quan, lịch học, điểm 
 │ Android / Web      │                                 ▼
 └────────────────────┘                      ┌─────────────────────┐
                                              │ PostgreSQL/Supabase │
-                                             │ 15 bảng, FK, trigger│
+                                             │ 23 bảng, FK, trigger│
                                              └─────────────────────┘
 ```
 
@@ -698,15 +699,15 @@ QuanLyTrungTamNgoaiNgu/
 │  ├─ src/
 │  │  ├─ config/db.js          # pg hoặc PGlite
 │  │  ├─ middleware/auth.js    # JWT, phân quyền
-│  │  ├─ routes/               # 16 nhóm route
+│  │  ├─ routes/               # 22 nhóm route (119 endpoint)
 │  │  └─ server.js             # Express, static web
-│  ├─ scripts/                 # migrate, seed, test, tạo user
+│  ├─ scripts/                 # migrate, check-seed, check-schedule, bộ test API
 │  ├─ schema.sql
 │  ├─ seed.sql
 │  └─ api.md
 ├─ admin-android/              # Java + XML
 ├─ client-flutter/             # Flutter
-├─ database/                   # Script CSDL theo chức năng
+├─ database/                   # Script CSDL (23 bảng, 10 function, 3 trigger)
 ├─ docs/                       # Báo cáo, ảnh, APK
 ├─ render.yaml
 └─ README.md
@@ -818,14 +819,25 @@ services:
     plan: free
     region: singapore
     rootDir: trung_tam_ngoai_ngu_backend
-    buildCommand: npm ci --omit=dev
+    buildCommand: npm ci --omit=dev && tar -xzf pglite-data.tar.gz && chmod -R u+w pglite-data
     startCommand: npm start
     healthCheckPath: /health
+    autoDeploy: true
     envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 20.19.5
       - key: USE_PGLITE
+        value: "true"
+      - key: PGLITE_DATA_DIR
+        value: ./pglite-data
+      - key: PGLITE_SKIP_INIT
         value: "true"
       - key: JWT_SECRET
         generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 8h
 ```
 
 ---
@@ -869,7 +881,7 @@ services:
 | 5 | TC05 | Đăng nhập PHỤ HUYNH | 200, `PHU_HUYNH` | 200, `PHU_HUYNH` | ✅ |
 | 6 | TC06 | Sai mật khẩu | 401 | 401 | ✅ |
 | 7 | TC07 | HV gọi API quản trị | 403 | 403 | ✅ |
-| 8 | TC08 | GV xem HV lớp mình | 200, đúng phạm vi | 200, 25 HV | ✅ |
+| 8 | TC08 | GV xem HV lớp mình | 200, đúng phạm vi | 200, 13 HV | ✅ |
 | 9 | TC09 | Admin xem dashboard | 200 | 200 | ✅ |
 | 10 | TC11 | HV xem dashboard | 403 | 403 | ✅ |
 | 11 | TC12 | Danh sách khóa học | 6 bản ghi | 6 khóa | ✅ |
@@ -913,10 +925,13 @@ services:
 | 15 | Thông báo mới khó thấy; nhập điểm lưu xong báo “X/Y điểm” mơ hồ; sửa điểm đã công bố không xác nhận | Thiếu khối nổi bật trên Tổng quan, câu thông báo ngắn | Thêm khối “Thông báo mới” trên Tổng quan; thông báo lưu điểm rõ ràng; hộp thoại xác nhận khi ADMIN cập nhật điểm đã công bố; CV giáo viên bấm mở được; lỗi trùng lịch hiện dialog rõ ràng |
 | 16 | Seed lệch năm trong mã lớp nếu buổi đầu rơi sang năm mới | Mã lớp tạo theo ngày dự kiến trước khi chốt ngày buổi đầu | Bước 9d đồng bộ năm trong `MaLop` theo `KhaiGiang` thực tế |
 | 17 | Học viên đăng ký được lớp trùng buổi với lớp đang học | Chưa so khớp `LichLop` khi ghi danh; Admin sửa lịch cũng chưa kiểm tra | Thêm `findEnrollmentConflict` cho `/client/dang-ky` & `/hoc-vien/ghi-danh`, `findClassUpdateConflict` khi sửa lớp, trigger `TriggerKiemTraTrungLichHocVien`, cờ `trung_lich_voi` ở `/client/lop-con-cho`, chip cảnh báo + khóa nút trên app, rule kiểm tra trong `check-seed` |
+| 18 | Toolbar Admin bị thanh trạng thái che trên Android 15–17 (targetSdk 37); menu “Lọc lớp” khó bấm | Chưa xử lý window insets khi hệ điều hành bắt buộc edge-to-edge | `QuanLyApp` cộng phần thanh trạng thái vào chiều cao + padding trên của `MaterialToolbar`; chip “Lọc lớp: …” chuyển xuống dưới phần mô tả ở 3 màn hình Thông báo / Tài liệu / Bài tập |
+| 19 | Học viên lớp đã khai giảng nhưng chưa hoàn tất học phí vẫn xem tài liệu, nộp bài, được điểm danh/nhập điểm; dữ liệu mẫu còn nợ rải rác ở lớp đang học | Chưa có ràng buộc điều kiện học theo học phí | Thêm `src/utils/tuition.js` + cờ `bi_khoa_hoc_phi`/`du_dieu_kien_hoc` (suy động từ phiếu thu, không đổi schema): chặn điểm danh/nhập điểm/nộp bài (409), ẩn tài liệu/bài tập của lớp bị khóa, vẫn cho xem lịch/thông báo/công nợ; Admin hiển thị nhãn/banner khóa học ở Học phí, Điểm danh, Nhập điểm; Flutter hiển thị banner/chip khóa và ẩn nội dung; thu đủ là mở khóa ngay; seed chuyển công nợ mẫu về lớp `SAP_KHAI_GIANG`, thêm rule `check-seed` |
 
 ## 7.5. Nhận xét
 
-- Các nghiệp vụ khó đều có test: trùng lịch, vượt sĩ số, phân quyền, công nợ, mã lớp, quy trình hủy đăng ký có duyệt.
+- Các nghiệp vụ khó đều có test: trùng lịch, vượt sĩ số, phân quyền, công nợ, mã lớp, quy trình hủy đăng ký có duyệt, quản trị nội dung lớp, khóa học khi chưa hoàn tất học phí.
+- Log chạy lại ngày 26/12/2026 của `test-25-cases.js` (44/44), `test-admin-content.js` (49/49), `test-tuition-gate.js` (38/38), `check-seed` và `check-schedule` được lưu tại `docs/test-results.txt`.
 - Đã kiểm thử end-to-end trên emulator: thu học phí → app học viên chuyển “Đã hoàn tất học phí”; gửi yêu cầu hủy kèm lý do → ADMIN duyệt (hoàn 3.000.000đ, xóa ghi danh) / từ chối (lưu phản hồi, giữ ghi danh).
 - Chưa có test tải và test UI tự động; đây là hạn chế được ghi ở chương 9.
 - Bộ test chạy trên bản sao PGlite tạm (không sửa `pglite-data` gốc); mã lớp test dùng đúng quy ước mới và được dọn/không ảnh hưởng dữ liệu mẫu.
@@ -941,7 +956,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 | Tuần | Công việc | Kết quả |
 |---|---|---|
 | 1 | Khảo sát, use case | Yêu cầu, sơ đồ use case |
-| 2 | Thiết kế CSDL | 15 bảng, ERD |
+| 2 | Thiết kế CSDL | 23 bảng (15 bảng lõi + 8 bảng mở rộng), ERD 15 bảng lõi |
 | 3 | Backend lõi, auth, seed | `/health`, đăng nhập |
 | 4 | CRUD khóa/lớp/lịch | 20 lớp + lịch |
 | 5 | Ghi danh, điểm danh, điểm | Chặn sĩ số, 4 trạng thái |
@@ -949,19 +964,19 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 | 7 | Android Admin | 21 màn hình (bổ sung 26/12: thông báo lớp, hỗ trợ, tài liệu, bài tập + chấm bài, tin tức) |
 | 8 | Flutter Client | 19 màn hình |
 | 9 | Kiểm thử, sửa lỗi | 607 lượt kiểm tra (API tự động, test-25-cases, test-admin-content, test-tuition-gate, giao diện thủ công); check-seed, check-schedule đạt |
-| 10 | Báo cáo, APK, deploy, video | PDF, APK, link |
+| 10 | Báo cáo, APK, deploy, video | PDF, APK, link; bổ sung 25–26/12: quản trị nội dung lớp, khóa học phí, 607/607 (video đã có kịch bản, chưa quay) |
 
 ## 8.3. GitHub
 
 - Repo: `https://github.com/neewbear/-QuanLyTrungTamNgoaiNgu`
 - Nhánh chính: `main`; các nhánh làm việc: `client-flutter`, `database-advanced`.
 - Commit được chia theo cụm: CSDL, backend, Android, Flutter, tài liệu.
-- Ba thành viên đóng góp: Hòa (`hoanguyencong15-ops`), Lâm (`neewbear`), Tấn (`Huynhtanthanh03`).
-- Ảnh chụp mục Contributors: `docs/assets/github-contributors.png`.
+- Ba thành viên đóng góp (trên `main`, tính đến 26/12/2026 trước đợt cập nhật tài liệu này): Hòa (`hoanguyencong15-ops`) – 40 commit, Tấn (`Huynhtanthanh03`) – 28 commit, Lâm (`neewbear`) – 23 commit; cả 3 đều đạt ≥ 15 commit.
+- Ảnh chụp mục Contributors: `docs/assets/github-contributors.png` (chụp ngày 26/12/2026, hiển thị 40 / 28 / 23 commit).
 
 ![GitHub Contributors](assets/github-contributors.png)
 
-*Hình 8.1 – Trang Contributors của repo (chụp ngày 10/12/2026).*
+*Hình 8.1 – Trang Contributors của repo (chụp ngày 26/12/2026; 40 commit Hòa, 28 commit Tấn, 23 commit Lâm).*
 
 ## 8.4. Đánh giá tiến độ
 
@@ -979,13 +994,13 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 |---|---|---|
 | Backend Node 20 + Express 4, JWT, bcrypt | `package.json`, `middleware/auth.js` | ✅ |
 | Phân quyền server-side | Ma trận quyền, TC07–TC11 | ✅ |
-| PostgreSQL, ≥8 bảng, FK thật | 15 bảng, ERD | ✅ |
+| PostgreSQL, ≥8 bảng, FK thật | 23 bảng (15 bảng lõi + 8 bảng mở rộng), ERD 15 bảng lõi | ✅ |
 | Dữ liệu mẫu đúng đề | 6 khóa, 20 lớp, 10 GV, 8 phòng, 250 HV, 400 buổi | ✅ |
 | Xếp lịch chặn trùng phòng/GV | TC17, TC18, trigger | ✅ |
 | Ghi danh chặn vượt sĩ số | TC24, trigger | ✅ |
 | Điểm danh 4 trạng thái | Màn hình + API | ✅ |
 | Nhập điểm + tổng kết | Function, màn hình | ✅ |
-| Học phí/công nợ | 241 phiếu thu mẫu, công nợ, báo cáo; chỉ hoàn tất khi ADMIN thu | ✅ |
+| Học phí/công nợ | 247 phiếu thu mẫu, công nợ, báo cáo; chỉ hoàn tất khi ADMIN thu | ✅ |
 | Đóng học phí trước khai giảng mới đủ điều kiện học | `src/utils/tuition.js`; ẩn tài liệu/bài tập, chặn điểm danh/nhập điểm/nộp bài khi lớp đã bắt đầu mà chưa đủ phí; thu đủ mở khóa ngay; 38 kiểm tra `test-tuition-gate.js` + UI34–UI39 | ✅ |
 | Mã lớp theo quy ước + ràng buộc | `ENG1-01-2026`…, CHECK + validate môn/bậc/năm, gợi ý mã ở Admin | ✅ |
 | Hủy đăng ký có duyệt | Yêu cầu kèm lý do trong Đăng ký học phần; ADMIN duyệt/từ chối; hoàn 100% trước khai giảng | ✅ |
@@ -1005,14 +1020,14 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 | Deploy Internet + `/health` | Link demo, `/health` | ✅ |
 | APK release 2 app | `docs/dist` | ✅ |
 | PDF 20–35 trang, 9 mục | Báo cáo này | ✅ |
-| Video 5–8 phút | Quay demo 3 phần | ⏳ |
-| Bộ test kết quả thật | 414 lượt API + 44 test-25-cases + check-seed/check-schedule | ✅ |
-| ≥15 commit/người | Cả 3 thành viên đều có từ 15 commit | ✅ |
+| Video 5–8 phút | Chưa quay; đã có kịch bản demo 3 phần (Admin, Flutter, API) | ⏳ |
+| Bộ test kết quả thật | 607/607: 284 API client + 130 API admin + 44 test-25-cases + 49 test-admin-content + 38 test-tuition-gate + 10 tính năng mới + 11 trùng lịch + 39 UI + check-seed/check-schedule; log `docs/test-results.txt` | ✅ |
+| ≥15 commit/người | Cả 3 thành viên đều ≥ 15 commit (Hòa 40, Tấn 28, Lâm 23 tính đến 26/12/2026 trước đợt tài liệu) | ✅ |
 
 ## 9.2. Điểm mạnh
 
 1. **Nghiệp vụ chính:** chặn trùng lịch và vượt sĩ số ở cả API lẫn CSDL, có transaction và khóa; mã lớp theo quy ước dễ nhận biết và được ràng buộc chặt ở cả form, API và CHECK.
-2. **Dữ liệu mẫu:** 23 bảng chuẩn hóa, 2.110 điểm danh, 264 điểm, 241 phiếu thu, báo cáo tính bằng SQL.
+2. **Dữ liệu mẫu:** 23 bảng chuẩn hóa, 2.110 điểm danh, 264 điểm, 247 phiếu thu, báo cáo tính bằng SQL.
 3. **Đa nền tảng và đồng bộ:** cùng một API phục vụ Android Java, Flutter Android và Flutter Web; thu học phí và duyệt/từ chối hủy đăng ký bên Admin cập nhật ngay trạng thái bên app học viên.
 4. **Dễ chạy:** chế độ PGlite cho phép chấm bài không cần Supabase; có `render.yaml` để deploy.
 5. **Có minh chứng:** báo cáo kèm ảnh chụp, link demo và kết quả kiểm thử.
@@ -1036,7 +1051,7 @@ Bảng chi tiết theo hạng mục và chữ ký ở `docs/PHAN_CONG.md`.
 
 ## 9.5. Kết luận
 
-Nhóm đã xây dựng được hệ thống quản lý trung tâm ngoại ngữ – tin học hoàn chỉnh ở mức đồ án: CSDL chuẩn hóa, API phân quyền, hai ứng dụng khách, báo cáo và triển khai Internet. Các nghiệp vụ khó đều được kiểm chứng bằng test thật; lịch sử Git có đủ minh chứng cho cả ba thành viên thực hiện. Nhóm ý thức được hạn chế về link demo tạm và mật độ commit chưa đều, đã ghi rõ để giảng viên đánh giá khách quan.
+Nhóm đã xây dựng được hệ thống quản lý trung tâm ngoại ngữ – tin học hoàn chỉnh ở mức đồ án: CSDL chuẩn hóa, API phân quyền, hai ứng dụng khách, báo cáo và triển khai Internet. Các nghiệp vụ khó đều được kiểm chứng bằng test thật; lịch sử Git có đủ minh chứng cho cả ba thành viên thực hiện. Nhóm ý thức được hạn chế về thời gian khởi động của gói Free Render và mật độ commit chưa đều, đã ghi rõ để giảng viên đánh giá khách quan.
 
 ---
 
@@ -1057,8 +1072,12 @@ cd trung_tam_ngoai_ngu_backend
 npm install
 $env:USE_PGLITE="true"; $env:PORT="3000"; npm start
 
-# Kiểm thử
+# Kiểm thử (chạy trên bản sao PGlite tạm; xem docs/KIEM_THU.md)
 node scripts/test-25-cases.js
+node scripts/test-admin-content.js
+node scripts/test-tuition-gate.js
+npm run check-seed
+npm run check-schedule
 
 # Flutter
 cd ../client-flutter
