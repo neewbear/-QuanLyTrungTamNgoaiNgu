@@ -341,8 +341,8 @@ Backend kiểm tra trùng giáo viên/phòng theo thời gian và ngày khai gi�
 
 | Method | Path | Quyền | Mô tả |
 |---|---|---|---|
-| POST | `/diem` | ADMIN, GIAO_VIEN | Nhập/cập nhật điểm |
-| PATCH | `/diem/cong-bo` | ADMIN, GIAO_VIEN | Công bố điểm theo lớp/đầu điểm; tự tạo thông báo lớp khi có điểm mới được công bố |
+| POST | `/diem` | ADMIN, GIAO_VIEN | Nhập/cập nhật điểm (theo quy tắc thời điểm bên dưới) |
+| PATCH | `/diem/cong-bo` | ADMIN, GIAO_VIEN | Công bố điểm theo lớp/đầu điểm; tự tạo thông báo lớp khi có điểm mới được công bố (lớp `SAP_KHAI_GIANG`/`HUY` bị chặn 409) |
 | GET | `/diem/hoc-vien/:id/bang-diem?lop=1` | Staff hoặc chính học viên/phụ huynh | Bảng điểm + tổng kết |
 | GET | `/diem/lop/:id/bang-diem` | ADMIN, GIAO_VIEN | Bảng điểm cả lớp; mỗi dòng kèm `hoc_phi`, `con_no`, `bi_khoa_hoc_phi`, `du_dieu_kien_hoc` |
 
@@ -367,6 +367,12 @@ Công bố:
 > Điểm tổng kết = `Σ(Điểm × Hệ số) / Σ(Hệ số)`. DB có function `TinhDiemTongKet` yêu cầu tổng hệ số = 1.
 >
 > `POST /diem` trả **409** (`bi_khoa_hoc_phi: true`) nếu học viên thuộc lớp đã tới ngày khai giảng nhưng chưa hoàn tất học phí — chưa đủ điều kiện nhập điểm cho tới khi ADMIN thu đủ.
+>
+> **Quy tắc thời điểm nhập điểm** (khớp `seed.sql` / `check-seed`):
+> - Lớp `SAP_KHAI_GIANG` hoặc `HUY`: **chưa thể nhập/công bố điểm** (409).
+> - `Chuyên cần`, `Giữa kỳ`: chỉ mở sau **buổi 10 + 3 ngày** (hoặc khi lớp đã kết thúc); trước thời điểm đó trả **409** kèm ngày mở dự kiến.
+> - `Cuối kỳ`: chỉ mở khi lớp đã kết thúc (`DA_KET_THUC` hoặc đã qua buổi cuối); trước đó trả **409**.
+> - Đầu điểm khác (nếu ADMIN tự cấu hình): mở với lớp `DANG_HOC` / `DA_KET_THUC`.
 
 ---
 

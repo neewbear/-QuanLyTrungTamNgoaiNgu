@@ -34,7 +34,19 @@ function parsePositiveInt(value) {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
+function formatVnDate(value) {
+  const text = value == null ? '' : String(value).slice(0, 10);
+  const parts = text.split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : text;
+}
+
+const MIDTERM_ASSESSMENTS = ['Chuyên cần', 'Giữa kỳ'];
+
 // Nhập / cập nhật điểm: chỉ cho học viên thuộc lớp, đầu điểm thuộc khóa của lớp.
+// Quy tắc thời điểm (khớp seed/check-seed):
+// - Lớp SAP_KHAI_GIANG / HUY: chưa thể nhập điểm.
+// - Chuyên cần / Giữa kỳ: chỉ sau buổi 10 + 3 ngày (hoặc lớp đã kết thúc).
+// - Cuối kỳ: chỉ khi lớp đã kết thúc.
 // Điểm 0 là điểm hợp lệ (không được tự quy về "chưa nhập").
 router.post('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(async (req, res) => {
   const hocVienId = parsePositiveInt(req.body.hoc_vien_id);
@@ -54,8 +66,23 @@ router.post('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asy
 
   const info = await db.query(`
     SELECT l."KhoaHocId" AS khoa_hoc_id, l."TrangThai" AS trang_thai_lop,
+           l."MaLop" AS ma_lop,
            dd."KhoaHocId" AS khoa_hoc_dau_diem, dd."Ten" AS ten_dau_diem,
            (l."TrangThai" = 'DA_KET_THUC' OR ${END_CLASS_SQL('l')} <= ${VN_NOW}) AS da_ket_thuc,
+           (
+             SELECT MAX(b."Ngay") + 3
+             FROM "BuoiHoc" b
+             WHERE b."LopHocId" = l."LopHocId"
+               AND b."SoThuTu" = 10
+               AND b."TrangThai" <> 'Huy'
+           ) AS ngay_mo_giua_ky,
+           (
+             SELECT (MAX(b."Ngay") + 3) <= (${VN_NOW})::date
+             FROM "BuoiHoc" b
+             WHERE b."LopHocId" = l."LopHocId"
+               AND b."SoThuTu" = 10
+               AND b."TrangThai" <> 'Huy'
+           ) AS du_dieu_kien_giua_ky,
            EXISTS (
              SELECT 1 FROM "Diem" x
              WHERE x."HocVienId"=$1 AND x."LopHocId"=$2 AND x."DauDiemId"=$3
@@ -71,6 +98,12 @@ router.post('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asy
   const row = info.rows[0];
   if (Number(row.khoa_hoc_id) !== Number(row.khoa_hoc_dau_diem)) {
     return res.status(400).json({ message: 'Đầu điểm không thuộc khóa học của lớp' });
+  }
+  if (row.trang_thai_lop === 'HUY') {
+    return res.status(409).json({ message: `Lớp ${row.ma_lop} đã bị hủy, không thể nhập điểm` });
+  }
+  if (row.trang_thai_lop === 'SAP_KHAI_GIANG') {
+    return res.status(409).json({ message: `Lớp ${row.ma_lop} chưa khai giảng, chưa thể nhập điểm` });
   }
   const enrolled = await db.query(`
     SELECT hv."HoTen" AS ho_ten, l."MaLop" AS ma_lop,
@@ -88,6 +121,12 @@ router.post('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asy
     return res.status(409).json({
       message: `Học viên ${enrolled.rows[0].ho_ten} (${enrolled.rows[0].ma_lop}) chưa hoàn tất học phí nên chưa đủ điều kiện nhập điểm. Vui lòng thu học phí trước.`,
       bi_khoa_hoc_phi: true
+    });
+  }
+  if (MIDTERM_ASSESSMENTS.includes(row.ten_dau_diem) && row.da_ket_thuc !== true && row.du_dieu_kien_giua_ky !== true) {
+    const moTu = row.ngay_mo_giua_ky ? ` (từ ngày ${formatVnDate(row.ngay_mo_giua_ky)})` : '';
+    return res.status(409).json({
+      message: `Lớp ${row.ma_lop} chưa đến thời điểm nhập điểm "${row.ten_dau_diem}". Chuyên cần/Giữa kỳ chỉ được nhập sau buổi 10 + 3 ngày${moTu}.`
     });
   }
   if (row.ten_dau_diem === 'Cuối kỳ' && row.da_ket_thuc !== true) {
@@ -113,10 +152,16 @@ router.patch('/cong-bo', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHan
   const lopId = parsePositiveInt(req.body.lop_id);
   if (!lopId) return res.status(400).json({ message: 'Thiếu lop_id' });
   const cls = await db.query(
-    `SELECT l."KhoaHocId", l."MaLop" AS ma_lop, k."Ten" AS ten_khoa_hoc
+    `SELECT l."KhoaHocId", l."MaLop" AS ma_lop, l."TrangThai" AS trang_thai_lop, k."Ten" AS ten_khoa_hoc
      FROM "LopHoc" l JOIN "KhoaHoc" k ON k."KhoaHocId" = l."KhoaHocId"
      WHERE l."LopHocId"=$1`, [lopId]);
   if (!cls.rowCount) return res.status(404).json({ message: 'Không tìm thấy lớp học' });
+  if (cls.rows[0].trang_thai_lop === 'HUY') {
+    return res.status(409).json({ message: `Lớp ${cls.rows[0].ma_lop} đã bị hủy, không thể công bố điểm` });
+  }
+  if (cls.rows[0].trang_thai_lop === 'SAP_KHAI_GIANG') {
+    return res.status(409).json({ message: `Lớp ${cls.rows[0].ma_lop} chưa khai giảng, chưa thể công bố điểm` });
+  }
 
   const params = [lopId];
   let filter = '';
