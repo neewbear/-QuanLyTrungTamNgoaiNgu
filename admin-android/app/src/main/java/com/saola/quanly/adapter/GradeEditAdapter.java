@@ -3,6 +3,7 @@ package com.saola.quanly.adapter;
 import android.text.Editable;
 import android.text.InputFilter;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -13,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.saola.quanly.R;
 import com.saola.quanly.model.DiemRow;
 
@@ -43,7 +45,9 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
         DiemRow item = data.get(position);
-        holder.tvTen.setText(item.hoTen);
+        holder.tvTen.setText(item.biKhoaHocPhi
+                ? item.hoTen + " (chưa hoàn tất học phí)"
+                : item.hoTen);
 
         if (holder.watcher != null) {
             holder.edtDiem.removeTextChangedListener(holder.watcher);
@@ -53,6 +57,18 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
         holder.edtDiem.setText(initial);
         holder.edtDiem.setSelection(holder.edtDiem.getText() == null ? 0 : holder.edtDiem.getText().length());
 
+        boolean chuaNhap = item.diemSo == null || TextUtils.isEmpty(item.diemSo.trim());
+        if (item.biKhoaHocPhi) {
+            holder.tilDiem.setHint("Chưa ĐK");
+        } else if (item.chiDoc) {
+            holder.tilDiem.setHint(chuaNhap ? "Chưa nhập" : "Đã công bố");
+        } else {
+            holder.tilDiem.setHint(chuaNhap ? "Chưa nhập" : "Điểm");
+        }
+        holder.edtDiem.setEnabled(!item.chiDoc);
+        holder.edtDiem.setFocusable(!item.chiDoc);
+        holder.edtDiem.setAlpha(item.chiDoc ? 0.65f : 1f);
+
         holder.watcher = new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -60,6 +76,7 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (item.chiDoc) return;
                 item.input = s == null ? "" : s.toString().trim();
             }
 
@@ -77,12 +94,14 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
 
     static class VH extends RecyclerView.ViewHolder {
         final TextView tvTen;
+        final TextInputLayout tilDiem;
         final TextInputEditText edtDiem;
         TextWatcher watcher;
 
         VH(@NonNull View itemView) {
             super(itemView);
             tvTen = itemView.findViewById(R.id.tvTen);
+            tilDiem = itemView.findViewById(R.id.tilDiem);
             edtDiem = itemView.findViewById(R.id.edtDiem);
             edtDiem.setFilters(new InputFilter[]{new ScoreFilter()});
         }
@@ -97,7 +116,7 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
                     + source.subSequence(start, end).toString()
                     + dest.subSequence(dend, dest.length()).toString();
             if (candidate.isEmpty()) return null;
-            if (candidate.length() > 4) return "";
+            if (candidate.length() > 5) return "";
             if (!candidate.matches("\\d{0,2}([.,]\\d{0,2})?")) return "";
             try {
                 double value = Double.parseDouble(candidate.replace(',', '.'));

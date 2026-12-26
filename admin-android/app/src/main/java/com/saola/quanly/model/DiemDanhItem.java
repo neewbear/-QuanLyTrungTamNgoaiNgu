@@ -9,4 +9,8 @@ public class DiemDanhItem {
     @SerializedName("ho_ten") public String hoTen;
     @SerializedName("trang_thai") public String trangThai;
     @SerializedName("ghi_chu") public String ghiChu;
+
+    /** Gắn từ ClassStudent khi dựng danh sách điểm danh (không lấy trực tiếp từ JSON). */
+    public transient boolean biKhoaHocPhi;
+    public transient String conNo;
 }

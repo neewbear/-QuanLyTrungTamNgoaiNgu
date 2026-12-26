@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.saola.quanly.R;
@@ -18,6 +19,8 @@ import java.util.List;
 public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.VH> {
     public interface Listener {
         void onClick(CongNo item);
+
+        void onLongClick(CongNo item);
     }
 
     private final List<CongNo> data = new ArrayList<>();
@@ -48,10 +51,29 @@ public class DebtAdapter extends RecyclerView.Adapter<DebtAdapter.VH> {
         holder.tvLop.setText(item.maLop + " • " + item.tenKhoaHoc);
         holder.tvSoTien.setText("Còn nợ: " + FormatUtils.money(item.conNo)
                 + " / " + FormatUtils.money(item.hocPhi));
-        holder.tvHan.setText("Đã đóng: " + FormatUtils.money(item.daDong)
-                + " • Hạn: " + FormatUtils.date(item.hanThanhToan));
-        holder.tvQuaHan.setVisibility(item.quaHan ? View.VISIBLE : View.GONE);
+        holder.tvHan.setText("Đã thu: " + FormatUtils.money(item.daDong)
+                + " • Hạn (khai giảng): " + FormatUtils.date(item.hanThanhToan)
+                + (item.biKhoaHocPhi ? " • Lớp đã bắt đầu" : ""));
+        if (item.biKhoaHocPhi) {
+            holder.tvQuaHan.setText("Chưa đủ điều kiện học");
+            holder.tvQuaHan.setBackgroundResource(R.drawable.bg_stat_red);
+            holder.tvQuaHan.setTextColor(ContextCompat.getColor(
+                    holder.itemView.getContext(), R.color.danger));
+            holder.tvQuaHan.setVisibility(View.VISIBLE);
+        } else if (item.quaHan) {
+            holder.tvQuaHan.setText("Quá hạn");
+            holder.tvQuaHan.setBackgroundResource(R.drawable.bg_stat_amber);
+            holder.tvQuaHan.setTextColor(ContextCompat.getColor(
+                    holder.itemView.getContext(), R.color.warning));
+            holder.tvQuaHan.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvQuaHan.setVisibility(View.GONE);
+        }
         holder.itemView.setOnClickListener(v -> listener.onClick(item));
+        holder.itemView.setOnLongClickListener(v -> {
+            listener.onLongClick(item);
+            return true;
+        });
     }
 
     @Override

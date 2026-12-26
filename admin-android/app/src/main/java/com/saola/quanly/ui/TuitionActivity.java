@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
@@ -27,10 +28,12 @@ import com.saola.quanly.adapter.DebtAdapter;
 import com.saola.quanly.api.ApiClient;
 import com.saola.quanly.api.ApiUtils;
 import com.saola.quanly.model.CongNo;
+import com.saola.quanly.model.PaymentHistory;
 import com.saola.quanly.model.User;
 import com.saola.quanly.util.FormatUtils;
 import com.saola.quanly.util.SessionManager;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +50,8 @@ public class TuitionActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefresh;
     private ProgressBar progressBar;
     private TextView tvEmpty, tvSubtitle;
+    private final List<CongNo> allDebts = new ArrayList<>();
+    private int filterMode = 0; // 0 = tất cả, 1 = quá hạn, 2 = chưa quá hạn
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,14 +68,14 @@ public class TuitionActivity extends AppCompatActivity {
             return;
         }
 
-        setContentView(R.layout.activity_manage_list);
+        setContentView(R.layout.activity_tuition);
         Log.d(TAG, "Mở màn hình học phí và công nợ");
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setTitle("Học phí & công nợ");
         toolbar.setNavigationOnClickListener(v -> finish());
         tvSubtitle = findViewById(R.id.tvSubtitle);
-        tvSubtitle.setText("Chạm vào một dòng để ghi nhận phiếu thu");
+        tvSubtitle.setText("Chạm vào một dòng để thu học phí • Thu một phần hoặc đủ 100%");
 
         swipeRefresh = findViewById(R.id.swipeRefresh);
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
@@ -79,7 +84,31 @@ public class TuitionActivity extends AppCompatActivity {
         ExtendedFloatingActionButton fabAdd = findViewById(R.id.fabAdd);
         fabAdd.setVisibility(View.GONE);
 
-        adapter = new DebtAdapter(this::showPaymentDialog);
+        ChipGroup chipGroup = findViewById(R.id.chipGroup);
+        chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds == null || checkedIds.isEmpty()) return;
+            int id = checkedIds.get(0);
+            if (id == R.id.chipOverdue) {
+                filterMode = 1;
+            } else if (id == R.id.chipNotOverdue) {
+                filterMode = 2;
+            } else {
+                filterMode = 0;
+            }
+            applyFilter();
+        });
+
+        adapter = new DebtAdapter(new DebtAdapter.Listener() {
+            @Override
+            public void onClick(CongNo item) {
+                showPaymentDialog(item);
+            }
+
+            @Override
+            public void onLongClick(CongNo item) {
+                showPaymentDialog(item);
+            }
+        });
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(adapter);
         swipeRefresh.setOnRefreshListener(this::loadDebts);
@@ -95,13 +124,9 @@ public class TuitionActivity extends AppCompatActivity {
                 progressBar.setVisibility(View.GONE);
                 swipeRefresh.setRefreshing(false);
                 if (response.isSuccessful() && response.body() != null) {
-                    adapter.setData(response.body());
-                    double total = 0;
-                    for (CongNo item : response.body()) total += FormatUtils.parseDouble(item.conNo);
-                    tvSubtitle.setText(response.body().size() + " khoản nợ • Tổng còn nợ "
-                            + FormatUtils.money(total) + " • Chạm để thu tiền");
-                    tvEmpty.setText("Không còn khoản nợ nào");
-                    tvEmpty.setVisibility(response.body().isEmpty() ? View.VISIBLE : View.GONE);
+                    allDebts.clear();
+                    allDebts.addAll(response.body());
+                    applyFilter();
                     Log.d(TAG, "Tải " + response.body().size() + " khoản công nợ");
                 } else if (response.code() == 401) {
                     session.logout();
@@ -120,6 +145,39 @@ public class TuitionActivity extends AppCompatActivity {
         });
     }
 
+    /** Lọc danh sách công nợ theo chip Tất cả / Quá hạn / Chưa quá hạn. */
+    private void applyFilter() {
+        List<CongNo> filtered = new ArrayList<>();
+        for (CongNo item : allDebts) {
+            if (filterMode == 1 && !item.quaHan) continue;
+            if (filterMode == 2 && item.quaHan) continue;
+            filtered.add(item);
+        }
+        adapter.setData(filtered);
+        double total = 0;
+        int lockedCount = 0;
+        for (CongNo item : filtered) {
+            total += FormatUtils.parseDouble(item.conNo);
+            if (item.biKhoaHocPhi) lockedCount++;
+        }
+        String scope = filterMode == 1
+                ? " khoản quá hạn"
+                : filterMode == 2 ? " khoản chưa quá hạn" : " khoản nợ";
+        tvSubtitle.setText(filtered.size() + scope + " • Tổng còn nợ "
+                + FormatUtils.money(total) + " • Chạm để thu tiền"
+                + (lockedCount > 0 ? " • " + lockedCount + " chưa đủ điều kiện học" : ""));
+        if (allDebts.isEmpty()) {
+            tvEmpty.setText("Không còn khoản nợ nào");
+        } else if (filterMode == 1) {
+            tvEmpty.setText("Không có khoản nợ quá hạn");
+        } else if (filterMode == 2) {
+            tvEmpty.setText("Không có khoản nợ chưa quá hạn");
+        } else {
+            tvEmpty.setText("Không còn khoản nợ nào");
+        }
+        tvEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
     private void showError(String message) {
         tvSubtitle.setText("Lỗi tải dữ liệu");
         tvEmpty.setText("Lỗi tải dữ liệu\n" + message);
@@ -130,21 +188,35 @@ public class TuitionActivity extends AppCompatActivity {
     private void showPaymentDialog(CongNo item) {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_payment, null, false);
         TextView tvInfo = view.findViewById(R.id.tvInfo);
+        TextView tvHistory = view.findViewById(R.id.tvHistory);
         TextInputLayout tilSoTien = view.findViewById(R.id.tilSoTien);
         TextInputEditText edtSoTien = view.findViewById(R.id.edtSoTien);
         MaterialAutoCompleteTextView actHinhThuc = view.findViewById(R.id.actHinhThuc);
 
-        tvInfo.setText(item.hoTen + "\n" + item.maLop + " • " + item.tenKhoaHoc
-                + "\nCòn nợ: " + FormatUtils.money(item.conNo));
+        StringBuilder info = new StringBuilder();
+        info.append(item.hoTen).append("\n")
+                .append(item.maLop).append(" • ").append(item.tenKhoaHoc).append("\n")
+                .append("Học phí: ").append(FormatUtils.money(item.hocPhi))
+                .append(" • Đã thu: ").append(FormatUtils.money(item.daDong)).append("\n")
+                .append("Còn nợ: ").append(FormatUtils.money(item.conNo)).append("\n")
+                .append("Hạn thanh toán (khai giảng): ").append(FormatUtils.date(item.hanThanhToan))
+                .append(item.biKhoaHocPhi ? " • CHƯA ĐỦ ĐIỀU KIỆN HỌC" : (item.quaHan ? " • QUÁ HẠN" : ""));
+        if (item.biKhoaHocPhi) {
+            info.append("\nLớp đã bắt đầu nhưng học phí chưa đủ: học viên chưa được điểm danh, nhập điểm, "
+                    + "xem tài liệu và nộp bài tập cho tới khi hoàn tất học phí.");
+        }
+        tvInfo.setText(info.toString());
         String[] labels = {"Tiền mặt", "Chuyển khoản", "Thẻ"};
         String[] values = {"TIEN_MAT", "CHUYEN_KHOAN", "THE"};
         actHinhThuc.setAdapter(new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, labels));
         actHinhThuc.setText(labels[0], false);
-        edtSoTien.setText(item.conNo);
+        edtSoTien.setText(FormatUtils.plainMoney(item.conNo));
         final int[] method = {0};
         final boolean[] submitting = {false};
         actHinhThuc.setOnItemClickListener((parent, v, position, id) -> method[0] = position);
+
+        loadPaymentHistory(tvHistory, item.hocVienId);
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Thu học phí")
@@ -158,26 +230,27 @@ public class TuitionActivity extends AppCompatActivity {
                     if (submitting[0]) return;
                     tilSoTien.setError(null);
                     String raw = edtSoTien.getText() == null ? "" : edtSoTien.getText().toString().trim();
-                    double amount;
-                    try {
-                        amount = Double.parseDouble(raw);
-                    } catch (NumberFormatException e) {
+                    if (raw.isEmpty()) {
+                        tilSoTien.setError("Nhập số tiền thu");
+                        return;
+                    }
+                    double amount = FormatUtils.parseMoney(raw);
+                    if (!Double.isFinite(amount) || amount <= 0) {
                         tilSoTien.setError("Số tiền không hợp lệ");
                         return;
                     }
-                    if (amount <= 0) {
-                        tilSoTien.setError("Số tiền phải > 0");
+                    double conNo = FormatUtils.parseDouble(item.conNo);
+                    if (amount > conNo + 0.001) {
+                        tilSoTien.setError("Số tiền vượt quá công nợ còn lại (" + FormatUtils.money(conNo) + ")");
                         return;
                     }
-                    if (amount > FormatUtils.parseDouble(item.conNo)) {
-                        tilSoTien.setError("Số tiền vượt quá công nợ còn lại");
-                        return;
-                    }
+                    amount = Math.round(amount * 100) / 100.0;
+                    final double finalAmount = amount;
                     submitting[0] = true;
                     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
                     Map<String, Object> body = new HashMap<>();
                     body.put("ghi_danh_id", item.ghiDanhId);
-                    body.put("so_tien", amount);
+                    body.put("so_tien", finalAmount);
                     body.put("hinh_thuc", values[method[0]]);
 
                     ApiClient.getService().createReceipt(body).enqueue(new Callback<Object>() {
@@ -187,9 +260,16 @@ public class TuitionActivity extends AppCompatActivity {
                             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                             if (response.isSuccessful()) {
                                 dialog.dismiss();
-                                Toast.makeText(TuitionActivity.this,
-                                        "Đã thu " + FormatUtils.money(amount) + " của " + item.hoTen,
-                                        Toast.LENGTH_LONG).show();
+                                boolean daDu = finalAmount >= conNo - 0.001;
+                                String msg = "Đã thu " + FormatUtils.money(finalAmount) + " của " + item.hoTen;
+                                if (daDu) {
+                                    msg += item.biKhoaHocPhi
+                                            ? " • Đã hoàn tất học phí — học viên được mở khóa học"
+                                            : " • Đã hoàn tất học phí";
+                                } else {
+                                    msg += " • Còn nợ " + FormatUtils.money(conNo - finalAmount);
+                                }
+                                Toast.makeText(TuitionActivity.this, msg, Toast.LENGTH_LONG).show();
                                 Log.d(TAG, "Tạo phiếu thu cho ghi danh " + item.ghiDanhId);
                                 loadDebts();
                             } else {
@@ -208,6 +288,46 @@ public class TuitionActivity extends AppCompatActivity {
                     });
                 }));
         dialog.show();
+    }
+
+    private void loadPaymentHistory(TextView tvHistory, int hocVienId) {
+        tvHistory.setText("Lịch sử đóng tiền: đang tải...");
+        ApiClient.getService().getStudentPayments(hocVienId).enqueue(new Callback<List<PaymentHistory>>() {
+            @Override
+            public void onResponse(Call<List<PaymentHistory>> call, Response<List<PaymentHistory>> response) {
+                if (isFinishing() || isDestroyed()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    tvHistory.setText(buildHistoryText(response.body()));
+                } else {
+                    tvHistory.setText("Lịch sử đóng tiền: không tải được ("
+                            + ApiUtils.errorMessage(response) + ")");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<PaymentHistory>> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) return;
+                tvHistory.setText("Lịch sử đóng tiền: không tải được ("
+                        + ApiUtils.networkMessage(t) + ")");
+            }
+        });
+    }
+
+    private String buildHistoryText(List<PaymentHistory> list) {
+        if (list == null || list.isEmpty()) return "Lịch sử đóng tiền: chưa có phiếu thu nào.";
+        StringBuilder sb = new StringBuilder("Lịch sử đóng tiền (").append(list.size()).append(" phiếu):");
+        int limit = Math.min(list.size(), 5);
+        for (int i = 0; i < limit; i++) {
+            PaymentHistory p = list.get(i);
+            sb.append("\n• ").append(FormatUtils.dateTime(p.thoiDiem))
+                    .append(" • ").append(FormatUtils.money(p.soTien))
+                    .append(" • ").append(FormatUtils.paymentMethodLabel(p.hinhThuc));
+            if (!TextUtils.isEmpty(p.maLop)) sb.append(" • ").append(p.maLop);
+        }
+        if (list.size() > limit) {
+            sb.append("\n… và ").append(list.size() - limit).append(" phiếu khác");
+        }
+        return sb.toString();
     }
 
     @Override

@@ -13,4 +13,6 @@ public class CongNo {
     @SerializedName("con_no") public String conNo;
     @SerializedName("han_thanh_toan") public String hanThanhToan;
     @SerializedName("qua_han") public boolean quaHan;
+    @SerializedName("bi_khoa_hoc_phi") public boolean biKhoaHocPhi;
+    @SerializedName("du_dieu_kien_hoc") public boolean duDieuKienHoc;
 }

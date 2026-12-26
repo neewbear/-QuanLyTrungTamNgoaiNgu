@@ -26,9 +26,11 @@ import com.saola.quanly.model.DiemDanhItem;
 import com.saola.quanly.model.LopHoc;
 import com.saola.quanly.model.User;
 import com.saola.quanly.util.FormatUtils;
+import com.saola.quanly.util.ScheduleUtils;
 import com.saola.quanly.util.SessionManager;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -45,11 +47,12 @@ public class AttendanceActivity extends AppCompatActivity {
     private MaterialAutoCompleteTextView actLop, actBuoi;
     private TextView tvInfo, tvEmpty;
     private ProgressBar progressBar;
-    private MaterialButton btnSave;
+    private MaterialButton btnSave, btnAllPresent;
     private AttendanceEditAdapter adapter;
 
     private final List<LopHoc> classes = new ArrayList<>();
     private final List<BuoiHoc> sessions = new ArrayList<>();
+    private final List<String> sessionLabels = new ArrayList<>();
     private LopHoc currentClass;
     private BuoiHoc currentSession;
     private int presetClassId;
@@ -76,6 +79,7 @@ public class AttendanceActivity extends AppCompatActivity {
         tvEmpty = findViewById(R.id.tvEmpty);
         progressBar = findViewById(R.id.progressBar);
         btnSave = findViewById(R.id.btnSave);
+        btnAllPresent = findViewById(R.id.btnAllPresent);
 
         RecyclerView recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -85,13 +89,14 @@ public class AttendanceActivity extends AppCompatActivity {
         actBuoi.setOnItemClickListener((parent, view, position, id) -> {
             if (position >= 0 && position < sessions.size()) {
                 currentSession = sessions.get(position);
-                tvInfo.setText(currentSession.maLop + " • " + currentSession.ngay
-                        + " • " + currentSession.tenPhong);
+                if (position < sessionLabels.size()) {
+                    actBuoi.setText(sessionLabels.get(position), false);
+                }
+                updateLockState();
                 loadAttendance();
             }
         });
 
-        MaterialButton btnAllPresent = findViewById(R.id.btnAllPresent);
         btnAllPresent.setOnClickListener(v -> markAllPresent());
         btnSave.setOnClickListener(v -> saveAttendance());
         loadClasses();
@@ -165,6 +170,7 @@ public class AttendanceActivity extends AppCompatActivity {
         if (currentClass == null) return;
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
+        currentSession = null;
         adapter.setData(new ArrayList<>());
         ApiClient.getService().getSessions(currentClass.id).enqueue(new Callback<List<BuoiHoc>>() {
             @Override
@@ -173,9 +179,12 @@ public class AttendanceActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     sessions.clear();
                     sessions.addAll(response.body());
+                    sessionLabels.clear();
                     List<String> labels = new ArrayList<>();
                     for (BuoiHoc b : sessions) {
-                        labels.add(b.label() + " • " + FormatUtils.statusLabel(b.trangThai));
+                        String label = b.label() + " • " + FormatUtils.statusLabel(b.trangThai);
+                        labels.add(label);
+                        sessionLabels.add(label);
                     }
                     actBuoi.setAdapter(new ArrayAdapter<>(AttendanceActivity.this,
                             android.R.layout.simple_dropdown_item_1line, labels));
@@ -183,12 +192,13 @@ public class AttendanceActivity extends AppCompatActivity {
                         tvEmpty.setText("Lớp chưa có buổi học. Hãy sinh buổi học trước.");
                         tvEmpty.setVisibility(View.VISIBLE);
                         tvInfo.setText("Chưa có buổi học");
+                        updateLockState();
                         return;
                     }
-                    currentSession = sessions.get(0);
-                    actBuoi.setText(labels.get(0), false);
-                    tvInfo.setText(currentSession.maLop + " • " + currentSession.ngay
-                            + " • " + currentSession.tenPhong);
+                    int index = pickDefaultSessionIndex();
+                    currentSession = sessions.get(index);
+                    actBuoi.setText(sessionLabels.get(index), false);
+                    updateLockState();
                     loadAttendance();
                 } else if (response.code() == 401) {
                     session.logout();
@@ -204,6 +214,26 @@ public class AttendanceActivity extends AppCompatActivity {
                 showError(ApiUtils.networkMessage(t));
             }
         });
+    }
+
+    private boolean isSessionFinished(BuoiHoc b) {
+        if (b == null) return false;
+        if (b.daKetThuc != null) return b.daKetThuc;
+        return ScheduleUtils.isSessionFinished(currentClass, b, ScheduleUtils.now());
+    }
+
+    /** Ưu tiên buổi gần nhất đã qua giờ kết thúc và chưa hủy; nếu chưa có thì chọn buổi đầu tiên. */
+    private int pickDefaultSessionIndex() {
+        for (int i = sessions.size() - 1; i >= 0; i--) {
+            BuoiHoc b = sessions.get(i);
+            if (!"Huy".equals(b.trangThai) && isSessionFinished(b)) {
+                return i;
+            }
+        }
+        for (int i = 0; i < sessions.size(); i++) {
+            if (!"Huy".equals(sessions.get(i).trangThai)) return i;
+        }
+        return 0;
     }
 
     private void loadAttendance() {
@@ -251,14 +281,18 @@ public class AttendanceActivity extends AppCompatActivity {
                             row.buoiHocId = currentSession.id;
                             row.hocVienId = student.hocVienId;
                             row.hoTen = student.hoTen;
-                            row.trangThai = statuses.getOrDefault(student.hocVienId, "CoMat");
+                            row.biKhoaHocPhi = student.biKhoaHocPhi;
+                            row.conNo = student.conNo;
+                            // Không điền sẵn trạng thái: giữ đúng dữ liệu server (chưa điểm danh = null).
+                            // Học viên chưa hoàn tất học phí ở lớp đã khai giảng không được điểm danh.
+                            row.trangThai = student.biKhoaHocPhi
+                                    ? null : statuses.get(student.hocVienId);
                             rows.add(row);
                         }
                         adapter.setData(rows);
                         tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
                         tvEmpty.setText("Lớp chưa có học viên đang học");
-                        tvInfo.setText(currentSession.maLop + " • " + currentSession.ngay
-                                + " • " + rows.size() + " học viên");
+                        updateLockState();
                         Log.d(TAG, "Điểm danh buổi " + currentSession.id + ": " + rows.size() + " học viên");
                     }
 
@@ -270,27 +304,92 @@ public class AttendanceActivity extends AppCompatActivity {
                 });
     }
 
+    private String sessionLockReason() {
+        if (currentClass == null || currentSession == null) return "Chưa chọn buổi học";
+        if ("Huy".equals(currentSession.trangThai)) {
+            return "Buổi học đã bị hủy, không thể điểm danh";
+        }
+        if (!isSessionFinished(currentSession)) {
+            String endLabel = currentSession.gioKetThuc != null && currentSession.ngay != null
+                    ? FormatUtils.date(currentSession.ngay) + " " + FormatUtils.time(currentSession.gioKetThuc)
+                    : ScheduleUtils.sessionEndLabel(currentClass, currentSession);
+            return "Buổi học chưa kết thúc (dự kiến " + endLabel + "), chưa thể điểm danh";
+        }
+        return null;
+    }
+
+    private void updateLockState() {
+        String reason = sessionLockReason();
+        boolean locked = reason != null;
+        adapter.setLocked(locked);
+        btnSave.setEnabled(!locked);
+        btnAllPresent.setEnabled(!locked);
+        if (currentSession == null) return;
+        StringBuilder info = new StringBuilder();
+        info.append(currentSession.maLop).append(" • ").append(currentSession.ngay);
+        if (currentSession.tenPhong != null && !currentSession.tenPhong.isEmpty()) {
+            info.append(" • ").append(currentSession.tenPhong);
+        }
+        int count = adapter.getData().size();
+        int lockedTuition = 0;
+        for (DiemDanhItem item : adapter.getData()) {
+            if (item.biKhoaHocPhi) lockedTuition++;
+        }
+        if (count > 0) info.append(" • ").append(count).append(" học viên");
+        if (lockedTuition > 0) {
+            info.append("\n").append(lockedTuition)
+                    .append(" học viên chưa hoàn tất học phí — chưa đủ điều kiện điểm danh (thu học phí để mở khóa).");
+        }
+        if (locked) info.append("\n").append(reason);
+        tvInfo.setText(info.toString());
+    }
+
     private void markAllPresent() {
-        if (currentSession == null || adapter.getData().isEmpty()) {
+        String reason = sessionLockReason();
+        if (reason != null) {
+            Toast.makeText(this, reason, Toast.LENGTH_LONG).show();
+            return;
+        }
+        if (adapter.getData().isEmpty()) {
             Toast.makeText(this, "Chưa có dữ liệu điểm danh", Toast.LENGTH_SHORT).show();
             return;
         }
+        int eligible = adapter.eligibleCount();
+        if (eligible == 0) {
+            Toast.makeText(this,
+                    "Không có học viên đủ điều kiện điểm danh (tất cả đang chưa hoàn tất học phí)",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         adapter.setAllStatus("CoMat");
-        Toast.makeText(this, "Đã đánh dấu " + adapter.getData().size()
-                + " học viên có mặt. Bấm Lưu điểm danh để hoàn tất.", Toast.LENGTH_LONG).show();
+        int lockedCount = adapter.getData().size() - eligible;
+        Toast.makeText(this, "Đã đánh dấu " + eligible + " học viên có mặt"
+                + (lockedCount > 0 ? " (bỏ qua " + lockedCount + " học viên chưa hoàn tất học phí)" : "")
+                + ". Bấm Lưu điểm danh để hoàn tất.", Toast.LENGTH_LONG).show();
     }
 
     private void saveAttendance() {
+        String reason = sessionLockReason();
+        if (reason != null) {
+            Toast.makeText(this, reason, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (currentSession == null || adapter.getData().isEmpty()) {
             Toast.makeText(this, "Chưa có dữ liệu để lưu", Toast.LENGTH_SHORT).show();
             return;
         }
         List<Map<String, Object>> danhSach = new ArrayList<>();
         for (DiemDanhItem item : adapter.getData()) {
+            if (item.biKhoaHocPhi) continue;
+            if (item.trangThai == null || item.trangThai.isEmpty()) continue;
             Map<String, Object> row = new HashMap<>();
             row.put("hoc_vien_id", item.hocVienId);
             row.put("trang_thai", item.trangThai);
             danhSach.add(row);
+        }
+        if (danhSach.isEmpty()) {
+            Toast.makeText(this, "Chưa chọn trạng thái điểm danh cho học viên nào", Toast.LENGTH_LONG).show();
+            return;
         }
         Map<String, Object> body = new HashMap<>();
         body.put("buoi_hoc_id", currentSession.id);
@@ -298,6 +397,7 @@ public class AttendanceActivity extends AppCompatActivity {
 
         progressBar.setVisibility(View.VISIBLE);
         btnSave.setEnabled(false);
+        final int soLuong = danhSach.size();
         ApiClient.getService().saveAttendance(body).enqueue(new Callback<Object>() {
             @Override
             public void onResponse(Call<Object> call, Response<Object> response) {
@@ -305,9 +405,11 @@ public class AttendanceActivity extends AppCompatActivity {
                 btnSave.setEnabled(true);
                 if (response.isSuccessful()) {
                     Toast.makeText(AttendanceActivity.this,
-                            "Đã lưu điểm danh " + danhSach.size() + " học viên", Toast.LENGTH_SHORT).show();
+                            "Đã lưu điểm danh " + soLuong + " học viên", Toast.LENGTH_SHORT).show();
                     Log.d(TAG, "Lưu điểm danh buổi " + currentSession.id);
+                    loadAttendance();
                 } else {
+                    updateLockState();
                     Toast.makeText(AttendanceActivity.this,
                             ApiUtils.errorMessage(response), Toast.LENGTH_LONG).show();
                 }
@@ -317,6 +419,7 @@ public class AttendanceActivity extends AppCompatActivity {
             public void onFailure(Call<Object> call, Throwable t) {
                 progressBar.setVisibility(View.GONE);
                 btnSave.setEnabled(true);
+                updateLockState();
                 Toast.makeText(AttendanceActivity.this,
                         ApiUtils.networkMessage(t), Toast.LENGTH_LONG).show();
             }

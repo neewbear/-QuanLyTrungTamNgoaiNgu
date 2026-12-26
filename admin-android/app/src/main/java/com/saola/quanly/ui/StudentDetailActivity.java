@@ -2,6 +2,7 @@ package com.saola.quanly.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -16,9 +17,12 @@ import com.saola.quanly.R;
 import com.saola.quanly.adapter.EnrollmentAdapter;
 import com.saola.quanly.api.ApiClient;
 import com.saola.quanly.api.ApiUtils;
+import com.saola.quanly.model.PaymentHistory;
 import com.saola.quanly.model.StudentDetail;
 import com.saola.quanly.util.FormatUtils;
 import com.saola.quanly.util.SessionManager;
+
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -37,6 +41,7 @@ public class StudentDetailActivity extends AppCompatActivity {
     private TextView tvTrangThai;
     private TextView tvSoLop;
     private TextView tvEmptyEnrollments;
+    private TextView tvSoPhieu, tvPaymentHistory;
     private ProgressBar progressBar;
     private EnrollmentAdapter adapter;
 
@@ -68,6 +73,8 @@ public class StudentDetailActivity extends AppCompatActivity {
         tvTrangThai = findViewById(R.id.tvTrangThai);
         tvSoLop = findViewById(R.id.tvSoLop);
         tvEmptyEnrollments = findViewById(R.id.tvEmptyEnrollments);
+        tvSoPhieu = findViewById(R.id.tvSoPhieu);
+        tvPaymentHistory = findViewById(R.id.tvPaymentHistory);
         progressBar = findViewById(R.id.progressBar);
 
         RecyclerView recyclerView = findViewById(R.id.rvEnrollments);
@@ -76,6 +83,57 @@ public class StudentDetailActivity extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         load();
+        loadPayments();
+    }
+
+    /** Lịch sử đóng tiền của từng học viên (mã lớp, thời điểm, số tiền, hình thức, người thu). */
+    private void loadPayments() {
+        tvPaymentHistory.setText("Đang tải lịch sử đóng tiền...");
+        ApiClient.getService().getStudentPayments(studentId).enqueue(new Callback<List<PaymentHistory>>() {
+            @Override
+            public void onResponse(Call<List<PaymentHistory>> call, Response<List<PaymentHistory>> response) {
+                if (isFinishing() || isDestroyed()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    List<PaymentHistory> list = response.body();
+                    tvSoPhieu.setText(list.size() + " phiếu");
+                    if (list.isEmpty()) {
+                        tvPaymentHistory.setText("Học viên chưa có phiếu thu nào.");
+                        return;
+                    }
+                    StringBuilder sb = new StringBuilder();
+                    int limit = Math.min(list.size(), 20);
+                    for (int i = 0; i < limit; i++) {
+                        PaymentHistory p = list.get(i);
+                        if (i > 0) sb.append("\n");
+                        sb.append("• ").append(FormatUtils.dateTime(p.thoiDiem))
+                                .append(" • ").append(FormatUtils.money(p.soTien))
+                                .append(" • ").append(FormatUtils.paymentMethodLabel(p.hinhThuc))
+                                .append("\n   ").append(TextUtils.isEmpty(p.maLop) ? "--" : p.maLop)
+                                .append(" – ").append(TextUtils.isEmpty(p.tenKhoaHoc) ? "--" : p.tenKhoaHoc);
+                        if (!TextUtils.isEmpty(p.nguoiThu)) {
+                            sb.append(" • Người thu: ").append(p.nguoiThu);
+                        }
+                    }
+                    if (list.size() > limit) {
+                        sb.append("\n… và ").append(list.size() - limit).append(" phiếu thu khác");
+                    }
+                    tvPaymentHistory.setText(sb.toString());
+                } else if (response.code() == 401) {
+                    session.logout();
+                    goLogin();
+                } else {
+                    tvPaymentHistory.setText("Không tải được lịch sử đóng tiền: "
+                            + ApiUtils.errorMessage(response));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<PaymentHistory>> call, Throwable t) {
+                if (isFinishing() || isDestroyed()) return;
+                tvPaymentHistory.setText("Không tải được lịch sử đóng tiền: "
+                        + ApiUtils.networkMessage(t));
+            }
+        });
     }
 
     private void load() {
