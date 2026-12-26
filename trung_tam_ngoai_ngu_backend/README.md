@@ -131,8 +131,13 @@ Các nhóm chính:
 | Buổi học | `/buoi-hoc` |
 | Điểm danh | `/diem-danh` |
 | Điểm | `/diem` |
-| Học phí | `/phieu-thu`, `/cong-no` |
-| Thông báo | `/thong-bao` |
+| Học phí | `/phieu-thu`, `/cong-no` — học phí phải hoàn tất trước ngày khai giảng; lớp đã bắt đầu mà còn nợ thì học viên bị khóa học (`bi_khoa_hoc_phi`) cho tới khi thu đủ (`src/utils/tuition.js`) |
+| Yêu cầu hủy đăng ký | `/yeu-cau-huy` |
+| Thông báo lớp | `/thong-bao` (ADMIN, GIAO_VIEN — lớp mình dạy) |
+| Hỗ trợ học viên | `/ho-tro` (ADMIN) |
+| Tài liệu lớp | `/tai-lieu` (ADMIN, GIAO_VIEN — lớp mình dạy) |
+| Bài tập & chấm bài | `/bai-tap` (ADMIN, GIAO_VIEN — lớp mình dạy) |
+| Tin tức | `/tin-tuc` (ADMIN) |
 | Báo cáo | `/bao-cao` |
 | Client | `/client` |
 
@@ -141,7 +146,7 @@ Các nhóm chính:
 Backend kiểm tra JWT và vai trò ở server, không tin client:
 
 - `ADMIN`: toàn quyền
-- `GIAO_VIEN`: xem lớp/học viên, điểm danh, nhập điểm, thông báo, báo cáo chuyên cần
+- `GIAO_VIEN`: xem lớp/học viên, điểm danh, nhập điểm, báo cáo chuyên cần; quản lý thông báo / tài liệu / bài tập & chấm bài **chỉ với lớp mình được phân công** (`LopHoc.GiaoVienId`), lớp khác trả 403
 - `HOC_VIEN` / `PHU_HUYNH`: chỉ xem dữ liệu của mình qua `/client/*`; không xem điểm chưa công bố
 
 Alias `STAFF/TEACHER/STUDENT/PARENT` được map về vai trò DB tương ứng.
