@@ -24,7 +24,7 @@
 | Báo cáo | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) |
 | Chốt phân tích tuần 9 | [`docs/PHAN_TICH_TUAN9.md`](docs/PHAN_TICH_TUAN9.md) |
 
-Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên có thể đăng nhập và thao tác trực tiếp trên trình duyệt. Bản demo chạy trên **Render (Singapore) + PGlite** (PostgreSQL chạy trong Node, tự nạp `schema.sql` + `seed.sql`). Khi chạy chính thức, backend dùng **Supabase PostgreSQL** qua `DATABASE_URL` như mô tả ở mục 6.
+Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên có thể đăng nhập và thao tác trực tiếp trên trình duyệt. Bản demo chạy trên **Render (Singapore) + PGlite** (PostgreSQL chạy trong Node; trên Render mở bộ dữ liệu đóng gói sẵn `pglite-data` được giải nén lúc build, còn khi chạy local lần đầu sẽ tự nạp `schema.sql` + `seed.sql`). Khi chạy chính thức, backend dùng **Supabase PostgreSQL** qua `DATABASE_URL` như mô tả ở mục 6.
 
 > Render gói Free sẽ ngủ sau khoảng 15 phút không truy cập. Lần mở đầu tiên có thể chậm 30–60 giây, sau đó bình thường. Quy trình deploy ở [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md).
 
@@ -34,7 +34,7 @@ Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên c�
 |---|---|---|---|
 | Quản trị viên | `admin` | `Admin@123` | Toàn quyền |
 | Giáo viên | `giaovien01` | `GiaoVien@123` | GiaoVienId = 1, có lớp dạy |
-| Học viên | `hocvien001` | `HocVien@123` | HocVienId = 1 (Nguyễn Minh Anh), có lớp đang học + lớp chưa thanh toán |
+| Học viên | `hocvien001` | `HocVien@123` | HocVienId = 1 (Nguyễn Minh Anh), có lớp đang học đã đóng đủ + lớp sắp khai giảng chưa thanh toán |
 | Phụ huynh | `phuhuynh1` | `PhuHuynh@123` | Xem dữ liệu của học viên liên kết |
 
 ---
@@ -71,7 +71,7 @@ Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên c�
 ### 2.3 Backend
 
 - Node.js 20 + Express 4, JWT, bcrypt, `pg` SQL thuần.
-- 22 nhóm route (gồm `/health`), 118 endpoint; phân quyền server-side; API quản trị nội dung lớp (`/thong-bao`, `/ho-tro`, `/tai-lieu`, `/bai-tap`, `/tin-tuc`) kiểm tra quyền theo lớp cho GIÁO VIÊN và validate chặt dữ liệu.
+- 22 nhóm route (gồm `/health`), 119 endpoint; phân quyền server-side; API quản trị nội dung lớp (`/thong-bao`, `/ho-tro`, `/tai-lieu`, `/bai-tap`, `/tin-tuc`) kiểm tra quyền theo lớp cho GIÁO VIÊN và validate chặt dữ liệu.
 - Transaction cho ghi danh/điểm danh/xếp lịch/hủy đăng ký; `pg_advisory_xact_lock` chống xếp lịch đồng thời.
 - Mã lớp có quy ước + CHECK `CK_LopHoc_MaLop`; yêu cầu hủy lưu ở `YeuCauHuyDangKy` (bắt buộc lý do, tối đa 1 yêu cầu chờ duyệt/ghi danh).
 - Chặn học viên đăng ký/được ghi danh lớp trùng thứ + giờ + khoảng ngày với lớp đang học/bảo lưu ở cả API lẫn trigger `TriggerKiemTraTrungLichHocVien`; Admin sửa lịch lớp cũng bị chặn nếu làm trùng lịch học viên.
@@ -85,14 +85,14 @@ Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên c�
 ```text
 QuanLyTrungTamNgoaiNgu/
 ├─ trung_tam_ngoai_ngu_backend/   # Node/Express API + schema.sql + seed.sql
-│  ├─ src/routes/                 # 16 nhóm route
+│  ├─ src/routes/                 # 22 nhóm route (119 endpoint)
 │  ├─ src/config/db.js            # PostgreSQL (Supabase) hoặc PGlite demo
-│  ├─ scripts/                    # migrate, check-db, tạo tài khoản demo
+│  ├─ scripts/                    # migrate, check-seed, check-schedule, bộ test API
 │  ├─ schema.sql / seed.sql       # Dùng cho CSDL mới
 │  └─ api.md / postman_collection.json
 ├─ admin-android/                 # Android Admin (Java + XML)
 ├─ client-flutter/                # Flutter client (HV/phụ huynh)
-├─ database/                      # Bộ script CSDL chia theo chức năng
+├─ database/                      # Bộ script CSDL (23 bảng, 10 function, 3 trigger)
 ├─ docs/                          # Báo cáo, kiểm thử, phân công, ảnh, APK
 │  ├─ assets/                     # Ảnh chụp màn hình
 │  └─ dist/                       # APK release đã ký
@@ -199,7 +199,7 @@ npm run check-seed
 npm run check-schedule
 ```
 
-Kết quả thật: **44/44 test `test-25-cases.js`**, **49/49 kiểm tra `test-admin-content.js`**, **38/38 kiểm tra `test-tuition-gate.js`** (chạy lại trên seed rebuild 26/12/2026 lần 2), **284/284 kiểm tra API client** và **130/130 kiểm tra API admin** (chạy trên seed 25/12/2026), `check-seed` + `check-schedule` đạt, 39 mục kiểm thử giao diện thủ công trên emulator (UI01–UI39), 10 kiểm tra tính năng mới 26/12 và 11 kiểm tra ràng buộc trùng lịch học viên 26/12 đều đạt — tổng **607/607**. Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, mã lớp, thu học phí, khóa học khi chưa hoàn tất học phí, hủy đăng ký có duyệt, chống trùng lịch học viên, quản trị thông báo/hỗ trợ/tài liệu/bài tập/tin tức: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md).
+Kết quả thật: **44/44 test `test-25-cases.js`**, **49/49 kiểm tra `test-admin-content.js`**, **38/38 kiểm tra `test-tuition-gate.js`** (chạy lại trên seed rebuild 26/12/2026 lần 2), **284/284 kiểm tra API client** và **130/130 kiểm tra API admin** (chạy trên seed 25/12/2026), `check-seed` + `check-schedule` đạt, 39 mục kiểm thử giao diện thủ công trên emulator (UI01–UI39), 10 kiểm tra tính năng mới 26/12 và 11 kiểm tra ràng buộc trùng lịch học viên 26/12 đều đạt — tổng **607/607**. Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, mã lớp, thu học phí, khóa học khi chưa hoàn tất học phí, hủy đăng ký có duyệt, chống trùng lịch học viên, quản trị thông báo/hỗ trợ/tài liệu/bài tập/tin tức: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md). Log chạy lại các bộ test ngày 26/12/2026 (44 + 49 + 38 kiểm tra API, `check-seed`, `check-schedule`) lưu tại [`docs/test-results.txt`](docs/test-results.txt).
 
 ---
 
@@ -209,6 +209,7 @@ Kết quả thật: **44/44 test `test-25-cases.js`**, **49/49 kiểm tra `test-
 |---|---|
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
 | [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | Kết quả kiểm thử API (284 + 130 + 44 + 49 + 38) và giao diện thủ công (UI01–UI39) |
+| [`docs/test-results.txt`](docs/test-results.txt) | Log chạy lại bộ test ngày 26/12/2026 (44 + 49 + 38, check-seed, check-schedule) |
 | [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) | Phân công, tiến độ, chữ ký |
 | [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md) | Deploy Render + Supabase |
 | [`trung_tam_ngoai_ngu_backend/api.md`](trung_tam_ngoai_ngu_backend/api.md) | Danh sách API |
