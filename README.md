@@ -49,10 +49,11 @@ Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên c�
 - Xếp lịch lớp 2 slot/tuần; **server chặn trùng phòng và trùng giáo viên** theo khoảng thời gian giao nhau.
 - Ghi danh học viên, **chặn vượt sĩ số**.
 - Điểm danh 4 trạng thái: Có mặt / Đi muộn / Vắng có phép / Vắng không phép.
-- Nhập điểm theo đầu điểm, tự tính tổng kết, công bố điểm.
+- Nhập điểm theo đầu điểm, tự tính tổng kết, công bố điểm; **chỉ nhập cho lớp đang học/đã kết thúc** (lớp sắp khai giảng hoặc đã hủy bị khóa — nút Nhập điểm ở Chi tiết lớp đổi thành “Chưa mở”): Chuyên cần/Giữa kỳ mở sau **buổi 10 + 3 ngày**, Cuối kỳ mở khi lớp kết thúc; danh sách học viên xếp **alphabetic tiếng Việt** + ô **tìm theo tên (không dấu vẫn tìm được)**, lọc không làm mất điểm đang nhập.
 - Học phí, công nợ (lọc **Tất cả / Quá hạn / Chưa quá hạn**), thu tiền một phần/đủ 100%, lịch sử thu, **giao dịch gần đây ở Dashboard**, **lịch sử đóng tiền theo từng học viên**; **duyệt/từ chối yêu cầu hủy đăng ký kèm lý do của học viên** (duyệt sẽ hoàn 100% học phí đã thu nếu trước khai giảng).
 - **Quy ước “đóng học phí rồi mới được học”**: học phí phải hoàn tất trước ngày khai giảng; từ ngày khai giảng mà còn nợ thì học viên bị khóa học — màn Học phí gắn nhãn đỏ **“Chưa đủ điều kiện học”** + cảnh báo trong hộp thoại thu tiền, **Điểm danh** khóa dòng học viên (tên đỏ, ghi chú chưa đủ điều kiện), **Nhập điểm** khóa ô điểm (“Chưa ĐK”); ADMIN thu đủ là mở khóa ngay (toast “Đã hoàn tất học phí — học viên được mở khóa học”).
 - **Quản trị nội dung lớp** (ADMIN toàn quyền; GIÁO VIÊN chỉ lớp mình dạy): đăng/xóa **thông báo lớp**, xem và phản hồi **yêu cầu hỗ trợ** của học viên/phụ huynh (Mới → Đang xử lý → Đã xử lý, bắt buộc phản hồi khi hoàn tất), thêm/sửa/xóa **tài liệu lớp**, tạo/sửa/xóa **bài tập** và **chấm điểm bài làm** (0–10 và không vượt điểm tối đa, có xác nhận khi sửa điểm đã chấm, chặn xóa bài đã có bài nộp), đăng/sửa/xóa/**ghim tin tức** (chỉ ADMIN).
+- **Lớp học chia khối ngôn ngữ** (Tiếng Anh, Trung, Nhật, Hàn, Pháp, Tin học): mặc định thu gọn từng khối kèm số lớp, **chạm vào khối để mở/thu danh sách lớp**; tìm kiếm không dấu tự mở đúng khối có kết quả; lớp trong khối xếp theo mã lớp. Các ô chọn lớp ở Điểm danh/Nhập điểm cũng xếp theo khối ngôn ngữ.
 - Báo cáo chuyên cần, điểm trung bình theo lớp/giáo viên, doanh thu.
 - 21 màn hình, 13 adapter RecyclerView, xử lý loading/empty/error, giữ trạng thái khi xoay màn hình; toolbar tự né thanh trạng thái trên Android 15–17 (`QuanLyApp`).
 
@@ -75,6 +76,7 @@ Link web ở trên phục vụ **cùng origin** cho Flutter Web và API, nên c�
 - Transaction cho ghi danh/điểm danh/xếp lịch/hủy đăng ký; `pg_advisory_xact_lock` chống xếp lịch đồng thời.
 - Mã lớp có quy ước + CHECK `CK_LopHoc_MaLop`; yêu cầu hủy lưu ở `YeuCauHuyDangKy` (bắt buộc lý do, tối đa 1 yêu cầu chờ duyệt/ghi danh).
 - Chặn học viên đăng ký/được ghi danh lớp trùng thứ + giờ + khoảng ngày với lớp đang học/bảo lưu ở cả API lẫn trigger `TriggerKiemTraTrungLichHocVien`; Admin sửa lịch lớp cũng bị chặn nếu làm trùng lịch học viên.
+- Quy tắc thời điểm nhập điểm ở server (`POST /diem`, `PATCH /diem/cong-bo`): chặn lớp `SAP_KHAI_GIANG`/`HUY` (409); Chuyên cần/Giữa kỳ chỉ sau buổi 10 + 3 ngày; Cuối kỳ chỉ khi lớp kết thúc; kết hợp khóa học phí trước khai giảng.
 - Quy ước học phí (`src/utils/tuition.js`): lớp đã tới ngày khai giảng mà chưa hoàn tất học phí thì `bi_khoa_hoc_phi = true` — chặn `POST /diem-danh`, `POST /diem`, nộp bài tập (409); ẩn tài liệu/bài tập khỏi `/client/tai-lieu`, `/client/bai-tap`, `/client/lop/:id`, `/client/tong-quan`; vẫn cho xem lịch, thông báo, công nợ; `POST /phieu-thu` thu đủ mở khóa ngay.
 - `GET /health` kiểm tra kết nối CSDL.
 
@@ -195,11 +197,12 @@ cd trung_tam_ngoai_ngu_backend
 node scripts/test-25-cases.js     # 44 test API, cần backend đang chạy + DB mẫu mới
 node scripts/test-admin-content.js # 49 kiểm tra quản trị nội dung lớp (nên chạy trên bản sao PGlite tạm)
 node scripts/test-tuition-gate.js  # 38 kiểm tra quy ước học phí trước khai giảng (chạy trên bản sao PGlite tạm)
+node scripts/test-grade-rules.js  # 9 kiểm tra quy tắc thời điểm nhập điểm (chạy trên bản sao PGlite tạm)
 npm run check-seed
 npm run check-schedule
 ```
 
-Kết quả thật: **44/44 test `test-25-cases.js`**, **49/49 kiểm tra `test-admin-content.js`**, **38/38 kiểm tra `test-tuition-gate.js`** (chạy lại trên seed rebuild 26/12/2026 lần 2), **284/284 kiểm tra API client** và **130/130 kiểm tra API admin** (chạy trên seed 25/12/2026), `check-seed` + `check-schedule` đạt, 39 mục kiểm thử giao diện thủ công trên emulator (UI01–UI39), 10 kiểm tra tính năng mới 26/12 và 11 kiểm tra ràng buộc trùng lịch học viên 26/12 đều đạt — tổng **607/607**. Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, mã lớp, thu học phí, khóa học khi chưa hoàn tất học phí, hủy đăng ký có duyệt, chống trùng lịch học viên, quản trị thông báo/hỗ trợ/tài liệu/bài tập/tin tức: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md). Log chạy lại các bộ test ngày 26/12/2026 (44 + 49 + 38 kiểm tra API, `check-seed`, `check-schedule`) lưu tại [`docs/test-results.txt`](docs/test-results.txt).
+Kết quả thật: **44/44 test `test-25-cases.js`**, **49/49 kiểm tra `test-admin-content.js`**, **38/38 kiểm tra `test-tuition-gate.js`**, **9/9 kiểm tra `test-grade-rules.js`** (chạy lại trên seed rebuild 26/12/2026 lần 2), **284/284 kiểm tra API client** và **130/130 kiểm tra API admin** (chạy trên seed 25/12/2026), `check-seed` + `check-schedule` đạt, 44 mục kiểm thử giao diện thủ công trên emulator (UI01–UI44), 10 kiểm tra tính năng mới 26/12 và 11 kiểm tra ràng buộc trùng lịch học viên 26/12 đều đạt — tổng **621/621**. Bộ test bao phủ CRUD, phân quyền, chặn trùng lịch, chặn vượt sĩ số, mã lớp, thu học phí, khóa học khi chưa hoàn tất học phí, quy tắc thời điểm nhập điểm, chia khối ngôn ngữ/tìm kiếm không dấu, hủy đăng ký có duyệt, chống trùng lịch học viên, quản trị thông báo/hỗ trợ/tài liệu/bài tập/tin tức: xem [`docs/KIEM_THU.md`](docs/KIEM_THU.md). Log chạy lại các bộ test ngày 26/12/2026 (44 + 49 + 38 + 9 kiểm tra API, `check-seed`, `check-schedule`) lưu tại [`docs/test-results.txt`](docs/test-results.txt).
 
 ---
 
@@ -208,8 +211,8 @@ Kết quả thật: **44/44 test `test-25-cases.js`**, **49/49 kiểm tra `test-
 | Tài liệu | Nội dung |
 |---|---|
 | [`docs/BAO_CAO.md`](docs/BAO_CAO.md) | Báo cáo đầy đủ 9 mục |
-| [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | Kết quả kiểm thử API (284 + 130 + 44 + 49 + 38) và giao diện thủ công (UI01–UI39) |
-| [`docs/test-results.txt`](docs/test-results.txt) | Log chạy lại bộ test ngày 26/12/2026 (44 + 49 + 38, check-seed, check-schedule) |
+| [`docs/KIEM_THU.md`](docs/KIEM_THU.md) | Kết quả kiểm thử API (284 + 130 + 44 + 49 + 38 + 9) và giao diện thủ công (UI01–UI44) |
+| [`docs/test-results.txt`](docs/test-results.txt) | Log chạy lại bộ test ngày 26/12/2026 (44 + 49 + 38 + 9, check-seed, check-schedule) |
 | [`docs/PHAN_CONG.md`](docs/PHAN_CONG.md) | Phân công, tiến độ, chữ ký |
 | [`docs/HUONG_DAN_DEPLOY.md`](docs/HUONG_DAN_DEPLOY.md) | Deploy Render + Supabase |
 | [`trung_tam_ngoai_ngu_backend/api.md`](trung_tam_ngoai_ngu_backend/api.md) | Danh sách API |
