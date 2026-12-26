@@ -2,6 +2,7 @@ package com.saola.quanly.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
@@ -17,8 +18,12 @@ import com.saola.quanly.api.ApiClient;
 import com.saola.quanly.api.ApiUtils;
 import com.saola.quanly.model.Dashboard;
 import com.saola.quanly.model.DoanhThu;
+import com.saola.quanly.model.PaymentHistory;
+import com.saola.quanly.model.SupportRequest;
 import com.saola.quanly.model.User;
+import com.saola.quanly.model.YeuCauHuyDangKy;
 import com.saola.quanly.util.FormatUtils;
+import com.saola.quanly.util.LocalNetworkPermission;
 import com.saola.quanly.util.SessionManager;
 import com.saola.quanly.view.SimpleBarChart;
 
@@ -42,8 +47,10 @@ public class DashboardActivity extends AppCompatActivity {
     private TextView tvClasses;
     private TextView tvRevenue;
     private TextView tvAttendance;
+    private TextView tvRecentPayments;
     private SimpleBarChart chartRevenue;
     private SwipeRefreshLayout swipeRefresh;
+    private boolean firstResume = true;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -54,6 +61,7 @@ public class DashboardActivity extends AppCompatActivity {
             return;
         }
         setContentView(R.layout.activity_dashboard);
+        LocalNetworkPermission.ensure(this);
 
         tvHello = findViewById(R.id.tvHello);
         tvRole = findViewById(R.id.tvRole);
@@ -63,6 +71,7 @@ public class DashboardActivity extends AppCompatActivity {
         tvClasses = findViewById(R.id.tvClasses);
         tvRevenue = findViewById(R.id.tvRevenue);
         tvAttendance = findViewById(R.id.tvAttendance);
+        tvRecentPayments = findViewById(R.id.tvRecentPayments);
         chartRevenue = findViewById(R.id.chartRevenue);
         swipeRefresh = findViewById(R.id.swipeRefresh);
 
@@ -84,6 +93,12 @@ public class DashboardActivity extends AppCompatActivity {
         MaterialButton btnAttendance = findViewById(R.id.btnAttendance);
         MaterialButton btnGrades = findViewById(R.id.btnGrades);
         MaterialButton btnTuition = findViewById(R.id.btnTuition);
+        MaterialButton btnCancelRequests = findViewById(R.id.btnCancelRequests);
+        MaterialButton btnNotices = findViewById(R.id.btnNotices);
+        MaterialButton btnMaterials = findViewById(R.id.btnMaterials);
+        MaterialButton btnAssignments = findViewById(R.id.btnAssignments);
+        MaterialButton btnNews = findViewById(R.id.btnNews);
+        MaterialButton btnSupport = findViewById(R.id.btnSupport);
 
         btnClasses.setOnClickListener(v -> startActivity(new Intent(this, ClassListActivity.class)));
         btnStudents.setOnClickListener(v -> startActivity(new Intent(this, StudentListActivity.class)));
@@ -94,16 +109,139 @@ public class DashboardActivity extends AppCompatActivity {
         btnAttendance.setOnClickListener(v -> startActivity(new Intent(this, AttendanceActivity.class)));
         btnGrades.setOnClickListener(v -> startActivity(new Intent(this, GradeEntryActivity.class)));
         btnTuition.setOnClickListener(v -> startActivity(new Intent(this, TuitionActivity.class)));
+        btnCancelRequests.setOnClickListener(v -> startActivity(new Intent(this, CancelRequestsActivity.class)));
+        btnNotices.setOnClickListener(v -> startActivity(new Intent(this, NoticeManageActivity.class)));
+        btnMaterials.setOnClickListener(v -> startActivity(new Intent(this, MaterialManageActivity.class)));
+        btnAssignments.setOnClickListener(v -> startActivity(new Intent(this, AssignmentManageActivity.class)));
+        btnNews.setOnClickListener(v -> startActivity(new Intent(this, NewsManageActivity.class)));
+        btnSupport.setOnClickListener(v -> startActivity(new Intent(this, SupportRequestsActivity.class)));
 
         // Giáo viên chỉ thấy chức năng nghiệp vụ của mình, không thấy quản lý khóa học/giáo viên/học phí.
         findViewById(R.id.rowAdmin1).setVisibility(admin ? View.VISIBLE : View.GONE);
         btnTuition.setVisibility(admin ? View.VISIBLE : View.GONE);
+        btnCancelRequests.setVisibility(admin ? View.VISIBLE : View.GONE);
+
+        // Nội dung lớp: ADMIN quản lý mọi lớp; GIÁO VIÊN quản lý lớp mình dạy.
+        // Hỗ trợ học viên & Tin tức chỉ dành cho ADMIN.
+        boolean teacher = user != null && "GIAO_VIEN".equals(user.vaiTro);
+        boolean canManageContent = admin || teacher;
+        findViewById(R.id.tvContentSection).setVisibility(canManageContent ? View.VISIBLE : View.GONE);
+        findViewById(R.id.rowContent1).setVisibility(canManageContent ? View.VISIBLE : View.GONE);
+        findViewById(R.id.rowContent2).setVisibility(canManageContent ? View.VISIBLE : View.GONE);
+        btnNews.setVisibility(admin ? View.VISIBLE : View.GONE);
+        btnSupport.setVisibility(admin ? View.VISIBLE : View.GONE);
 
         loadDashboard();
         loadRevenue();
+        loadRecentPayments();
+        if (admin) {
+            loadPendingCancelRequests();
+            loadPendingSupport();
+        }
         swipeRefresh.setOnRefreshListener(() -> {
             loadDashboard();
             loadRevenue();
+            loadRecentPayments();
+            if (admin) {
+                loadPendingCancelRequests();
+                loadPendingSupport();
+            }
+        });
+    }
+
+    private void loadPendingSupport() {
+        MaterialButton btnSupport = findViewById(R.id.btnSupport);
+        ApiClient.getService().getSupportRequests("moi", null)
+                .enqueue(new Callback<List<SupportRequest>>() {
+                    @Override
+                    public void onResponse(Call<List<SupportRequest>> call,
+                                           Response<List<SupportRequest>> response) {
+                        swipeRefresh.setRefreshing(false);
+                        if (isFinishing() || isDestroyed()) return;
+                        if (response.isSuccessful() && response.body() != null) {
+                            int pending = response.body().size();
+                            btnSupport.setText(pending > 0
+                                    ? "Hỗ trợ học viên (" + pending + " mới)"
+                                    : "Hỗ trợ học viên");
+                        } else if (response.code() == 401) {
+                            session.logout();
+                            goLogin();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<SupportRequest>> call, Throwable t) {
+                        swipeRefresh.setRefreshing(false);
+                        // Không chặn dashboard nếu tải yêu cầu hỗ trợ lỗi.
+                    }
+                });
+    }
+
+    private void loadRecentPayments() {
+        ApiClient.getService().getReceipts(null).enqueue(new Callback<List<PaymentHistory>>() {
+            @Override
+            public void onResponse(Call<List<PaymentHistory>> call, Response<List<PaymentHistory>> response) {
+                swipeRefresh.setRefreshing(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    bindRecentPayments(response.body());
+                } else if (response.code() == 401) {
+                    session.logout();
+                    goLogin();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<PaymentHistory>> call, Throwable t) {
+                swipeRefresh.setRefreshing(false);
+            }
+        });
+    }
+
+    private void bindRecentPayments(List<PaymentHistory> list) {
+        if (list == null || list.isEmpty()) {
+            tvRecentPayments.setText("Chưa có giao dịch thu học phí nào.");
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        int limit = Math.min(list.size(), 5);
+        for (int i = 0; i < limit; i++) {
+            PaymentHistory p = list.get(i);
+            if (i > 0) sb.append("\n");
+            sb.append("• ").append(FormatUtils.dateTime(p.thoiDiem))
+                    .append(" • ").append(FormatUtils.money(p.soTien))
+                    .append(" • ").append(FormatUtils.paymentMethodLabel(p.hinhThuc))
+                    .append("\n   ").append(TextUtils.isEmpty(p.hoTen) ? "--" : p.hoTen)
+                    .append(" • ").append(TextUtils.isEmpty(p.maLop) ? "--" : p.maLop)
+                    .append(" – ").append(TextUtils.isEmpty(p.tenKhoaHoc) ? "--" : p.tenKhoaHoc);
+        }
+        if (list.size() > limit) {
+            sb.append("\n… và ").append(list.size() - limit).append(" giao dịch khác");
+        }
+        tvRecentPayments.setText(sb.toString());
+    }
+
+    private void loadPendingCancelRequests() {
+        MaterialButton btnCancelRequests = findViewById(R.id.btnCancelRequests);
+        ApiClient.getService().getCancelRequests("cho_duyet").enqueue(new Callback<List<YeuCauHuyDangKy>>() {
+            @Override
+            public void onResponse(Call<List<YeuCauHuyDangKy>> call, Response<List<YeuCauHuyDangKy>> response) {
+                swipeRefresh.setRefreshing(false);
+                if (response.isSuccessful() && response.body() != null) {
+                    int pending = response.body().size();
+                    btnCancelRequests.setText(pending > 0
+                            ? "Yêu cầu hủy đăng ký (" + pending + " chờ duyệt)"
+                            : "Yêu cầu hủy đăng ký");
+                } else if (response.code() == 401) {
+                    session.logout();
+                    goLogin();
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<YeuCauHuyDangKy>> call, Throwable t) {
+                swipeRefresh.setRefreshing(false);
+                // Không chặn dashboard nếu tải yêu cầu hủy lỗi.
+            }
         });
     }
 
@@ -172,8 +310,24 @@ public class DashboardActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (session != null && !session.isLoggedIn()) {
+        if (session == null) return;
+        if (!session.isLoggedIn()) {
             goLogin();
+            return;
+        }
+        if (firstResume) {
+            firstResume = false;
+            return;
+        }
+        // Quay lại từ màn duyệt hủy / học phí: làm mới số liệu và số yêu cầu chờ duyệt.
+        User user = session.getUser();
+        boolean admin = user != null && "ADMIN".equals(user.vaiTro);
+        loadDashboard();
+        loadRevenue();
+        loadRecentPayments();
+        if (admin) {
+            loadPendingCancelRequests();
+            loadPendingSupport();
         }
     }
 }
