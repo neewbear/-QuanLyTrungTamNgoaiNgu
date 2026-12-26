@@ -1,3 +1,11 @@
+KIỂM THỬ HỆ THỐNG SAO LA – KẾT QUẢ CHẠY LẠI NGÀY 26/12/2026
+Phiên bản: commit 00eb2dc (seed rebuild 26/12/2026 lần 2; pglite-data.tar.gz 5.132.695 bytes)
+Môi trường: Windows 11, Node.js 20.19.5, backend Express (NODE_ENV=test), CSDL PGlite sao chép từ pglite-data sang thư mục tạm
+Ghi chú: cả 5 bộ chạy trên bản sao PGlite tạm, không sửa pglite-data gốc; mỗi bộ API dùng một bản sao mới.
+
+================================================================================
+[1/5] node scripts/test-25-cases.js  (API_URL=http://127.0.0.1:3011, exit 0)
+================================================================================
 PASS  TC01 GET /health trả 200  [HTTP 200]
 PASS  TC02 Đăng nhập ADMIN  [HTTP 200]
 PASS  TC03 Đăng nhập GIÁO VIÊN  [HTTP 200]
@@ -5,7 +13,7 @@ PASS  TC04 Đăng nhập HỌC VIÊN  [HTTP 200]
 PASS  TC05 Đăng nhập PHỤ HUYNH  [HTTP 200]
 PASS  TC06 Sai mật khẩu bị từ chối 401  [HTTP 401]
 PASS  TC07 HỌC VIÊN gọi API quản trị bị chặn 403  [HTTP 403]
-PASS  TC08 GIÁO VIÊN xem được học viên lớp mình  [HTTP 200, 25 học viên]
+PASS  TC08 GIÁO VIÊN xem được học viên lớp mình  [HTTP 200, 13 học viên]
 PASS  TC09 ADMIN xem dashboard  [HTTP 200]
 PASS  TC10 GIÁO VIÊN xem dashboard  [HTTP 200]
 PASS  TC11 HỌC VIÊN không được xem dashboard 403  [HTTP 403]
@@ -20,28 +28,224 @@ PASS  TC19 Tạo lớp mới với 2 slot lịch  [HTTP 201, id=21]
 PASS  TC20 Sửa lớp học  [HTTP 200]
 PASS  TC21 Xóa lớp học vừa tạo  [HTTP 200]
 PASS  TC22 Tạo lớp sĩ số tối đa = 1  [HTTP 201, id=22]
-PASS  TC23 Ghi danh học viên thứ nhất  [HTTP 201, ghiDanhId=251]
+PASS  TC23 Ghi danh học viên thứ nhất  [HTTP 201, ghiDanhId=253]
 PASS  TC24 Chặn ghi danh vượt sĩ số  [HTTP 409, Lớp đã đủ sĩ số tối đa]
 PASS  TC25 Chặn ghi danh trùng học viên/lớp  [HTTP 409]
-PASS  TC26 Tạo phiếu thu học phí  [HTTP 201, id=251]
+PASS  TC26 Tạo phiếu thu học phí  [HTTP 201, id=248]
 PASS  TC27 Chặn xóa ghi danh đã có phiếu thu  [HTTP 409]
 PASS  TC28 Công nợ cập nhật sau khi thu tiền  [HTTP 200, 1 dòng]
 PASS  TC29 Lưu điểm danh 1 học viên  [HTTP 200]
-PASS  TC30 Đọc lại điểm danh vừa lưu  [HTTP 200, 13 dòng]
+PASS  TC30 Đọc lại điểm danh vừa lưu  [HTTP 200, 12 dòng]
 PASS  TC31 Nhập điểm và công bố  [HTTP 201, điểm=8.50]
 PASS  TC32 Bảng điểm lớp có dữ liệu  [HTTP 200]
 PASS  TC33 Báo cáo chuyên cần  [HTTP 200, 20 dòng]
 PASS  TC34 Báo cáo điểm trung bình  [HTTP 200]
 PASS  TC35 Báo cáo doanh thu  [HTTP 200]
 PASS  TC36 Đăng ký tài khoản học viên mới  [HTTP 201]
-PASS  TC37 Danh sách lớp còn chỗ  [HTTP 200, 20 lớp]
-PASS  TC38 Học viên tự đăng ký lớp  [HTTP 201, id=252]
+PASS  TC37 Danh sách lớp còn chỗ  [HTTP 200, 9 lớp]
+PASS  TC38 Học viên tự đăng ký lớp  [HTTP 201, id=254]
 PASS  TC39 Chặn đăng ký trùng lớp  [HTTP 409]
-PASS  TC40 Hủy đăng ký (Hoàn tác)  [HTTP 200]
+PASS  TC40 Gửi yêu cầu hủy đăng ký kèm lý do (chờ trung tâm duyệt)  [HTTP 201, id=3]
 PASS  TC41 Chặn đăng ký trùng tên đăng nhập  [HTTP 409]
-PASS  TC42 Chặn hủy lớp đã đóng học phí  [HTTP 409, Da co phieu thu, khong the huy dang ky]
+PASS  TC42 Hủy trực tiếp trả 409 — bắt buộc gửi yêu cầu kèm lý do để trung tâm duyệt  [HTTP 409, Không thể hủy trực tiếp. Vui lòng gửi yêu cầu hủy kèm lý do trong mục Đăng ký học phần để trung tâm duyệt.]
 PASS  TC43 Client xem công nợ  [HTTP 200]
-PASS  TC44 Client xem lịch sử đóng tiền  [HTTP 200, 1 phiếu]
+PASS  TC44 Client xem lịch sử đóng tiền  [HTTP 200, 3 phiếu]
 
 ================ KẾT QUẢ ================
 Tổng: 44 test  |  PASS: 44  |  FAIL: 0
+
+================================================================================
+[2/5] node scripts/test-admin-content.js  (API_URL=http://127.0.0.1:3012, exit 0)
+================================================================================
+PASS  thong-bao: validate tiêu đề/nội dung/lớp sai -> 400/404
+PASS  thong-bao: admin đăng lớp 19 -> 201
+PASS  thong-bao: giáo viên đăng lớp mình dạy -> 201
+PASS  thong-bao: giáo viên đăng lớp không dạy -> 403
+PASS  thong-bao: giáo viên chỉ thấy thông báo lớp mình dạy (L01, L19)
+PASS  thong-bao: học viên đăng -> 403
+PASS  thong-bao: học viên lớp 19 thấy thông báo mới
+PASS  thong-bao: giáo viên xóa thông báo lớp mình dạy -> 200
+PASS  thong-bao: xóa lại -> 404
+PASS  thong-bao: admin xóa thông báo -> 200
+PASS  ho-tro: học viên gửi hợp lệ -> 201
+PASS  ho-tro: admin lọc mới thấy yêu cầu
+PASS  ho-tro: học viên gọi API admin -> 403
+PASS  ho-tro: trạng thái sai -> 400; DaXuLy thiếu phản hồi -> 400
+PASS  ho-tro: chuyển DangXuLy kèm phản hồi -> 200
+PASS  ho-tro: DaXuLy kèm phản hồi -> 200
+PASS  ho-tro: học viên thấy phản hồi & trạng thái DaXuLy
+PASS  ho-tro: id không tồn tại -> 404
+PASS  tai-lieu: loại sai / tiêu đề trống -> 400
+PASS  tai-lieu: giáo viên lớp 19 thêm tài liệu -> 201
+PASS  tai-lieu: giáo viên thêm lớp không dạy -> 403
+PASS  tai-lieu: admin sửa tài liệu -> 200
+PASS  tai-lieu: học viên lớp 19 thấy tài liệu mới
+PASS  tai-lieu: học viên thêm -> 403
+PASS  tai-lieu: xóa -> 200, xóa lại -> 404
+PASS  bai-tap: hạn quá khứ khi đang mở / điểm tối đa sai / loại sai / hạn sai -> 400
+PASS  bai-tap: giáo viên tạo bài tập lớp 19 -> 201
+PASS  bai-tap: giáo viên tạo lớp không dạy -> 403
+PASS  bai-tap: danh sách có số học viên / bài nộp / đã chấm
+PASS  bai-tap: học viên lớp 19 nộp bài -> 201
+PASS  bai-tap: danh sách chấm bài có học viên đã nộp
+PASS  cham-bai: điểm 11 / thiếu điểm / nhận xét > 500 -> 400
+PASS  cham-bai: chấm 8.5 + nhận xét -> 200 DaCham
+PASS  cham-bai: học viên thấy điểm 8.5 + nhận xét + DaCham
+PASS  bai-tap: giảm điểm tối đa dưới điểm đã chấm (8 < 8.5) -> 400
+PASS  bai-tap: đổi lớp khi đã có bài nộp -> 409
+PASS  bai-tap: xóa bài tập đã có bài nộp -> 409
+PASS  bai-tap: tạo bài tập 2 (điểm tối đa 5) -> 201
+PASS  cham-bai: điểm 6 > điểm tối đa 5 -> 400
+PASS  bai-tap: chuyển DaDong -> 200
+PASS  bai-tap: nộp bài khi bài tập đã đóng -> 409
+PASS  bai-tap client: bài đã đóng có trang_thai DaDong, co_the_nop=false
+PASS  bai-tap: xóa bài tập chưa có bài nộp -> 200
+PASS  tin-tuc: tiêu đề ngắn / nội dung ngắn / danh mục dài -> 400
+PASS  tin-tuc: admin đăng tin -> 201
+PASS  tin-tuc: admin sửa tin -> 200
+PASS  tin-tuc: học viên thấy tin mới
+PASS  tin-tuc: học viên đăng / giáo viên gọi API quản lý tin -> 403
+PASS  tin-tuc: xóa -> 200, xóa lại -> 404
+
+Kết quả: 49 PASS / 0 FAIL
+
+================================================================================
+[3/5] node scripts/test-tuition-gate.js  (API_URL=http://127.0.0.1:3013, exit 0)
+================================================================================
+PASS  seed: /cong-no trả 200 và có khoản nợ mẫu
+PASS  seed: mọi khoản nợ mẫu đều ở lớp chưa khai giảng nên chưa bị khóa học
+PASS  hocvien001: ENG1-04-2026 đã đóng đủ, không bị khóa học
+PASS  hocvien001: CN1-01-2026 còn nợ, chỉ bị khóa khi đã tới ngày khai giảng
+PASS  hocvien001: /client/cong-no CN1-01-2026 nhất quán bi_khoa_hoc_phi / qua_han / du_dieu_kien_hoc
+PASS  hocvien001: lớp đã đóng đủ (ENG1-04-2026) vẫn xem được tài liệu và bài tập
+PASS  hocvien001: lớp chưa khai giảng (CN1-01-2026) chưa bị khóa (bi_khoa_hoc_phi=false)
+PASS  tìm được lớp đang học còn chỗ và có buổi đã kết thúc để kiểm thử
+PASS  đăng ký tài khoản học viên mới để kiểm thử (201)
+PASS  tạo tài liệu + bài tập kiểm thử cho lớp đang học (201)
+PASS  ADMIN ghi danh học viên mới vào lớp đang học (chưa đóng học phí) -> 201
+PASS  học viên mới trong lớp đang học bị đánh dấu bi_khoa_hoc_phi=true, du_dieu_kien_hoc=false, còn nợ đủ học phí
+PASS  các học viên khác của lớp (đã đóng đủ) không bị khóa
+PASS  ADMIN /cong-no gắn nhãn bi_khoa_hoc_phi=true, qua_han=true cho khoản nợ lớp đã khai giảng
+PASS  /client/lop-cua-toi: lớp bị khóa học (bi_khoa_hoc_phi=true, du_dieu_kien_hoc=false)
+PASS  /client/tong-quan: đếm so_lop_cho_hoc_phi=1, ẩn bài tập lớp bị khóa khỏi thống kê
+PASS  /client/tai-lieu và /client/bai-tap: ẩn tài liệu & bài tập của lớp bị khóa
+PASS  /client/bai-tap/:id lớp bị khóa -> 409 kèm hướng dẫn hoàn tất học phí
+PASS  /client/bai-tap/:id/nop lớp bị khóa -> 409 (chưa đủ điều kiện nộp bài)
+PASS  /client/lop/:id lớp bị khóa: ẩn tài liệu & bài tập nhưng vẫn xem được lịch học
+PASS  /client/chuyen-can: lớp bị khóa có bi_khoa_hoc_phi=true, du_dieu_kien_hoc=false
+PASS  /client/lich-tuan: học viên vẫn xem được lịch lớp dù đang bị khóa học phí
+PASS  POST /diem-danh học viên chưa hoàn tất học phí -> 409 (chưa đủ điều kiện điểm danh)
+PASS  GET /diem/lop/:id/bang-diem gắn cờ bi_khoa_hoc_phi cho học viên chưa đủ điều kiện
+PASS  GET /diem/lop/:id/bang-diem không gắn cờ khóa cho học viên đã đóng đủ
+PASS  POST /diem học viên chưa hoàn tất học phí -> 409 (chưa đủ điều kiện nhập điểm)
+PASS  thu một phần: phiếu thu 201, da_dong_du=false, vẫn bi_khoa_hoc_phi=true
+PASS  thu một phần vẫn đang bị khóa học (tài liệu vẫn ẩn, bài tập vẫn 409)
+PASS  thu đủ học phí: 201, da_dong_du=true, bi_khoa_hoc_phi=false, du_dieu_kien_hoc=true, báo mở khóa
+PASS  sau thu đủ: /lop-hoc/:id/hoc-vien chuyển bi_khoa_hoc_phi=false, du_dieu_kien_hoc=true, da_dong_du=true
+PASS  sau thu đủ: /client/lop-cua-toi chuyển bi_khoa_hoc_phi=false, du_dieu_kien_hoc=true, da_dong_du=true
+PASS  sau thu đủ: học viên thấy lại tài liệu & bài tập của lớp
+PASS  sau thu đủ: /client/bai-tap/:id và /client/lop/:id mở lại bình thường
+PASS  sau thu đủ: /client/tong-quan so_lop_cho_hoc_phi=0, có bài tập đang mở
+PASS  sau thu đủ: /client/chuyen-can chuyển bi_khoa_hoc_phi=false
+PASS  sau thu đủ: học viên nộp bài tập được (201)
+PASS  sau thu đủ: ADMIN điểm danh được học viên (200)
+PASS  sau thu đủ: ADMIN nhập điểm được cho học viên (201)
+
+Kết quả: 38 PASS / 0 FAIL
+
+================================================================================
+[4/5] npm run check-seed  (PGLITE_DATA_DIR = bản sao tạm, exit 0)
+================================================================================
+=== Kiem tra so luong du lieu mau ===
+Bang               Thuc te   Toi thieu  Ket qua
+NguoiDung              262         262  OK
+MonHoc                   6           6  OK
+KhoaHoc                  6           6  OK
+PhongHoc                 8           8  OK
+GiaoVien                10          10  OK
+HocVien                250         250  OK
+LopHoc                  20          20  OK
+LichLop                 40          40  OK
+GhiDanh                252         250  OK
+BuoiHoc                400         400  OK
+DiemDanh              2110        1500  OK
+DauDiem                 18          18  OK
+Diem                   264         200  OK
+PhieuThu               247         230  OK
+ThongBaoLop             54          50  OK
+TaiLieu                 80          80  OK
+BaiTap                  80          80  OK
+BaiLam                 303         200  OK
+TinTuc                   8           8  OK
+YeuCauHoTro              6           6  OK
+ThongBaoDaDoc          191         100  OK
+DonGiaThuLao            12          12  OK
+YeuCauHuyDangKy          2           2  OK
+
+=== Kiem tra nghiep vu / thoi gian (gio Viet Nam) ===
+Du 4 trang thai diem danh                                 : 4/4 OK
+So lop da co diem                                         : 9 OK
+Diem danh chi cho buoi da hoc xong                        : 0 OK
+Diem danh chi cho ghi danh hop le, sau ngay ghi danh      : 0 OK
+Buoi hoc DaHoanThanh da qua gio ket thuc (gio VN)         : 0 OK
+Buoi hoc DaLenLich chua qua gio ket thuc (gio VN)         : 0 OK
+LopHoc.BeGiang = ngay buoi hoc cuoi cung                  : 0 OK
+LopHoc.TrangThai khop thoi diem khai giang / ket thuc (gio VN): 0 OK
+GhiDanh co ngay ghi danh khong o tuong lai                : 0 OK
+GhiDanh.TrangThai khop LopHoc.TrangThai                   : 0 OK
+Diem Cuoi ky chi co o lop da ket thuc                     : 0 OK
+Diem Chuyen can / Giua ky chi nhap sau buoi 10 + 3 ngay   : 0 OK
+Phieu thu khong o tuong lai va khong truoc ngay ghi danh  : 0 OK
+Hoc vien lop da/ dang hoc (DANG_HOC, DA_KET_THUC) da hoan tat hoc phi (du dieu kien hoc): 0 OK
+Phieu thu chi cho ghi danh hop le va khong vuot hoc phi   : 0 OK
+Yeu cau huy dang ky hop le, khong o tuong lai             : 0 OK
+Moi ghi danh co toi da 1 yeu cau huy dang cho duyet       : 0 OK
+Ma lop theo quy uoc <MA NGON NGU><BAC>-<STT>-<NAM KHAI GIANG> (vd ENG1-01-2026, CN1-01-2026): 0 OK
+Ma lop du 20 lop, khong trung, du 6 ngon ngu (ENG 4, IT 4, JP/KR/CN/FR moi ngon ngu 3): 0 OK
+Khong co hoc vien nao dang hoc / bao luu 2 lop trung thu + gio + khoang ngay: 0 OK
+ThongBaoDaDoc chi cua thong bao hop le, khong o tuong lai : 0 OK
+Thong bao lop / tai lieu / tin tuc khong o tuong lai      : 0 OK
+Bai tap: NgayTao <= now, NgayTao <= HanNop, TrangThai khop HanNop: 0 OK
+Bai lam chi nop cho bai da het han, dung khoang thoi gian : 0 OK
+Yeu cau ho tro: NgayTao <= NgayCapNhat <= now             : 0 OK
+He so kho lop hoc trong khoang (0, 3]                     : 0 OK
+Don gia thu lao: mon hoc ton tai, trinh do hop le, don gia > 0: 0 OK
+Giao vien co ho so trinh do khop don gia thu lao cua mon dang day: 0 OK
+Bao cao thu lao: so buoi len lich khop so buoi khong huy  : 0 OK
+hocvien001 co lop dang hoc                                : OK
+hocvien001 co lop da ket thuc (lich su)                   : OK
+hocvien001 co lop sap khai giang                          : OK
+Co buoi hoc bi huy de minh hoa                            : OK
+Co du 3 trang thai lop (sap khai giang / dang hoc / ket thuc): OK
+hocvien001 co ca thong bao da doc va chua doc             : OK
+hocvien001: ENG1-04-2026 + JP1-02-2026 da thu du, CN1-01-2026 chua thanh toan: OK
+Co yeu cau huy mau cho duyet va bi tu choi                : OK
+
+Du lieu mau dat yeu cau.
+
+================================================================================
+[5/5] npm run check-schedule  (PGLITE_DATA_DIR = bản sao tạm, exit 0)
+================================================================================
+=== Kiem tra lich hoc va si so ===
+Trung phong hoc:        OK
+Trung giao vien:        OK
+Lop vuot si so:         OK
+Buoi hoc ngoai khoang:  OK
+Lop khong co buoi hoc:  OK
+Buoi hoc sai thu:       OK
+Ma lop dung quy uoc:    OK
+BeGiang != buoi cuoi:   OK
+
+Tong quan: 20 lop, 40 lich, 400 buoi, 252 ghi danh
+Du lieu mau khong vi pham quy tac lich hoc / si so.
+
+================================================================================
+TỔNG HỢP
+================================================================================
+
+test-25-cases.js      : 44 PASS / 0 FAIL
+test-admin-content.js : 49 PASS / 0 FAIL
+test-tuition-gate.js  : 38 PASS / 0 FAIL
+check-seed            : đạt (exit 0)
+check-schedule        : đạt (exit 0)
+Tổng 3 bộ API tự động : 131/131 PASS (44 + 49 + 38)

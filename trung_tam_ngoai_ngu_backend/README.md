@@ -33,15 +33,19 @@ DB_SSL=true
 
 ### 3.1 DB thật đang có dữ liệu (Supabase)
 
-**Không chạy `schema.sql` / `seed.sql`** trên DB này. Chỉ chạy migration bổ sung 2 cột:
+**Không chạy `schema.sql` / `seed.sql`** trên DB này. Chỉ chạy migration bổ sung (idempotent, không xóa/tạo lại bảng):
 
 ```bash
 npm run migrate
 ```
 
-Migration thêm:
-- `"Diem"."CongBo"` (boolean, mặc định `false`; dữ liệu điểm cũ được đánh dấu `TRUE`)
-- `"HocVien"."PhuHuynhNguoiDungId"` (integer, FK tới `"NguoiDung"`)
+Migration thêm/cập nhật:
+- `"Diem"."CongBo"` (boolean, mặc định `false`; dữ liệu điểm cũ được đánh dấu `TRUE`), `"HocVien"."PhuHuynhNguoiDungId"` + FK, `"NguoiDung"."HoTen"`, `"KhoaHoc"."MoTa"`.
+- 7 bảng mới: `TaiLieu`, `BaiTap`, `BaiLam`, `TinTuc`, `YeuCauHoTro`, `ThongBaoDaDoc`, `YeuCauHuyDangKy` (kèm FK, index, RLS).
+- Hồ sơ giáo viên (`TrinhDo`, `BangCap`, `CvUrl`, `LichLamViec`, `HopDong`), `LopHoc.HeSoKho` + CHECK, bảng `DonGiaThuLao`.
+- Function/trigger mới: `KiemTraTrungLichHocVien` + `TriggerKiemTraTrungLichHocVien`; cập nhật `KiemTraSiSoGhiDanh`, `KiemTraTrungLich`, `BaoCaoThuLaoGiaoVien`.
+- Quy ước mã lớp `<MA NGON NGU><BAC>-<STT>-<NAM KHAI GIANG>` + CHECK `CK_LopHoc_MaLop` (tự chuyển mã cũ).
+- Không tự tạo phiếu thu khi ghi danh: học phí chỉ ghi nhận khi ADMIN thu (`POST /phieu-thu`); quy ước khóa học phí trước khai giảng ở `src/utils/tuition.js`.
 
 Kiểm tra dữ liệu:
 
@@ -57,6 +61,9 @@ Kiểm thử tự động (cần API đang chạy):
 ```bash
 npm run test-auth    # đăng nhập, token, phân quyền 401/403
 npm run test-health  # /health, 404, CORS
+node scripts/test-25-cases.js      # 44 test API tổng hợp
+node scripts/test-admin-content.js # 49 kiểm tra quản trị nội dung lớp (nên chạy trên bản sao PGlite tạm)
+node scripts/test-tuition-gate.js  # 38 kiểm tra quy ước học phí trước khai giảng (bản sao PGlite tạm)
 ```
 
 Tạo/cập nhật tài khoản demo (chỉ chạy khi cần):
@@ -69,8 +76,8 @@ npm run create-demo-users
 
 Trong Supabase SQL Editor, chạy lần lượt:
 
-1. `schema.sql` — 15 bảng PascalCase + khóa + function + trigger + RLS + 2 cột bổ sung
-2. `seed.sql` — 6 khóa học, 20 lớp, 10 giáo viên, 8 phòng, 250 học viên, 400 buổi học, điểm cho 10 lớp
+1. `schema.sql` — 23 bảng PascalCase (15 bảng lõi + 8 bảng mở rộng) + khóa + 10 function + 3 trigger + chỉ mục + RLS + 2 cột bổ sung
+2. `seed.sql` — 6 khóa học, 20 lớp, 10 giáo viên, 8 phòng, 250 học viên, 400 buổi học, 2.110 điểm danh, 264 điểm (9 lớp), 247 phiếu thu, 80 tài liệu, 80 bài tập, 303 bài làm, 8 tin tức, 6 yêu cầu hỗ trợ
 
 `seed.sql` chỉ dành cho CSDL mới, không chạy trên DB đang có dữ liệu.
 
@@ -187,19 +194,29 @@ trung_tam_ngoai_ngu_backend/
 ├── postman_environment.json
 ├── schema.sql
 ├── seed.sql
+├── pglite-data / pglite-data.tar.gz
+├── public/                  # Flutter Web build + tai-lieu/
 ├── scripts/
+│   ├── build-pglite-data.js
 │   ├── check-db.js
 │   ├── check-seed.js
 │   ├── check-constraints.js
 │   ├── check-schedule.js
+│   ├── check-public.js
+│   ├── gen-diagrams.js
 │   ├── test-auth.js
 │   ├── test-health.js
+│   ├── test-25-cases.js
+│   ├── test-admin-content.js
+│   ├── test-tuition-gate.js
+│   ├── test-new-endpoints.js
 │   ├── create-admin.js
 │   ├── create-demo-users.js
 │   └── migrate-db.js
 └── src/
     ├── config/db.js
     ├── config/env.js
+    ├── config/demoUsers.js
     ├── middleware/auth.js
     ├── middleware/loginRateLimit.js
     ├── middleware/requestLogger.js
@@ -218,8 +235,18 @@ trung_tam_ngoai_ngu_backend/
     │   ├── daudiem.routes.js
     │   ├── hocphi.routes.js
     │   ├── thongbao.routes.js
+    │   ├── hotro.routes.js
+    │   ├── tailieu.routes.js
+    │   ├── baitap.routes.js
+    │   ├── tintuc.routes.js
     │   ├── baocao.routes.js
-    │   └── client.routes.js
+    │   ├── client.routes.js
+    │   └── yeucauhuy.routes.js
     ├── server.js
-    └── utils/asyncHandler.js
+    └── utils/
+        ├── access.js
+        ├── asyncHandler.js
+        ├── classCode.js
+        ├── scheduleConflict.js
+        └── tuition.js
 ```
