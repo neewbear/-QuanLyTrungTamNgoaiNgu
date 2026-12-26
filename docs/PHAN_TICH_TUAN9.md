@@ -12,6 +12,8 @@
 | Trạng thái | **Chốt** – dùng làm cơ sở thiết kế CSDL, API và giao diện |
 | Phạm vi tài liệu | Tác nhân, yêu cầu chức năng, yêu cầu phi chức năng, use case và quy tắc nghiệp vụ |
 
+> **Cập nhật sau tuần 9 (25–26/12/2026):** tài liệu này được giữ nguyên làm mốc phân tích tuần 9. Các điều chỉnh nghiệp vụ đã triển khai trong bản cuối được mô tả tại `BAO_CAO.md` (chương 2): mã lớp theo quy ước `ENG1-01-2026`…; đăng ký lớp không tự tạo phiếu thu — ADMIN bấm thu thì học phí mới hoàn tất; hủy đăng ký phải gửi yêu cầu kèm lý do trong **Đăng ký học phần** và chờ ADMIN duyệt/từ chối (thay cho hủy trực tiếp + hoàn tác); chặn trùng lịch học viên khi đăng ký/ghi danh và khi ADMIN sửa lịch lớp. Bổ sung 26/12: Admin Android quản lý đủ **thông báo lớp, hỗ trợ học viên, tài liệu lớp, bài tập + chấm bài, tin tức** (6 màn hình mới, 5 nhóm API mới/siết chặt, phân quyền theo lớp cho GIÁO VIÊN). Quy ước học phí: **hoàn tất học phí trước ngày khai giảng mới đủ điều kiện học** — lớp đã bắt đầu mà còn nợ thì học viên bị khóa học (không điểm danh, không nhập điểm, tài liệu/bài tập tạm ẩn, không nộp bài); ADMIN thu đủ là mở khóa ngay; trước khai giảng vẫn giữ chỗ dù chưa đóng đủ.
+
 ## Thành viên thực hiện
 
 | Thành viên | MSSV | Vai trò | Tỷ lệ |
