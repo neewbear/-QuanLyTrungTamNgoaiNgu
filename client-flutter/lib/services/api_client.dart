@@ -25,7 +25,20 @@ class ApiClient {
   static Future<dynamic> post(String path, Map<String, dynamic> body) =>
       _send('POST', path, body: body);
 
+  static Future<dynamic> put(String path, Map<String, dynamic> body) =>
+      _send('PUT', path, body: body);
+
   static Future<dynamic> delete(String path) => _send('DELETE', path);
+
+  /// Gửi yêu cầu hủy đăng ký lớp kèm lý do (trung tâm duyệt mới thực sự hủy).
+  static Future<dynamic> yeuCauHuyDangKy(int ghiDanhId, String lyDo) =>
+      post('/client/dang-ky/$ghiDanhId/yeu-cau-huy', {'ly_do': lyDo});
+
+  /// Danh sách yêu cầu hủy đăng ký của học viên (chờ duyệt / đã duyệt / từ chối).
+  static Future<List<dynamic>> getYeuCauHuyDangKy() async {
+    final raw = await get('/client/yeu-cau-huy');
+    return raw is List ? raw : const [];
+  }
 
   static Future<dynamic> _send(
     String method,
@@ -47,6 +60,10 @@ class ApiClient {
       if (method == 'POST') {
         response = await http
             .post(uri, headers: headers, body: jsonEncode(body ?? {}))
+            .timeout(_timeout);
+      } else if (method == 'PUT') {
+        response = await http
+            .put(uri, headers: headers, body: jsonEncode(body ?? {}))
             .timeout(_timeout);
       } else if (method == 'DELETE') {
         response = await http.delete(uri, headers: headers).timeout(_timeout);

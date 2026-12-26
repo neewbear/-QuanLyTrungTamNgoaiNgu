@@ -94,6 +94,17 @@ class Session {
     await prefs.remove(_userKey);
   }
 
+  /// Ghép đường dẫn tương đối (ví dụ `/tai-lieu/...`) với địa chỉ máy chủ API.
+  static String resolveUrl(String? path) {
+    final raw = (path ?? '').trim();
+    if (raw.isEmpty) return '';
+    if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
+    final base = baseUrl.endsWith('/')
+        ? baseUrl.substring(0, baseUrl.length - 1)
+        : baseUrl;
+    return raw.startsWith('/') ? '$base$raw' : '$base/$raw';
+  }
+
   static Future<void> expireSession() async {
     if (_token == null && user == null) return;
     await logout();
