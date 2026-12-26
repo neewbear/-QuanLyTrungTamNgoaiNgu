@@ -47,7 +47,8 @@
                             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:hint="Mã lớp *">
+                            android:hint="Mã lớp *"
+                            app:helperText="Quy ước: ENG1-01-2026 • ENG Anh, CN Trung, JP Nhật, KR Hàn, FR Pháp, IT Tin học">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/edtMa"
@@ -115,6 +116,23 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:inputType="number" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/tilHeSoKho"
+                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:hint="Hệ số khóa (thù lao) *"
+                            app:helperText="Hệ số nhân thù lao theo độ khó khóa, trong (0; 3]. Mặc định 1.">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/edtHeSoKho"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="numberDecimal"
+                                android:maxLines="1" />
                         </com.google.android.material.textfield.TextInputLayout>
 
                         <LinearLayout

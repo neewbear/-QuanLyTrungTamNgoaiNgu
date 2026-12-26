@@ -24,6 +24,7 @@ import com.saola.quanly.api.ApiClient;
 import com.saola.quanly.api.ApiUtils;
 import com.saola.quanly.model.LoginRequest;
 import com.saola.quanly.model.LoginResponse;
+import com.saola.quanly.util.LocalNetworkPermission;
 import com.saola.quanly.util.SessionManager;
 
 import retrofit2.Call;
@@ -76,6 +77,7 @@ public class LoginActivity extends AppCompatActivity {
         btnLogin.setOnClickListener(v -> doLogin());
         tvServer.setOnClickListener(v -> showServerDialog());
         updateServerLabel();
+        LocalNetworkPermission.ensure(this);
     }
 
     private void updateServerLabel() {
@@ -113,6 +115,7 @@ public class LoginActivity extends AppCompatActivity {
                     session.setBaseUrl(url);
                     updateServerLabel();
                     Toast.makeText(this, "Đã lưu máy chủ: " + ApiClient.getBaseUrl(), Toast.LENGTH_SHORT).show();
+                    LocalNetworkPermission.ensure(this);
                 })
                 .setNegativeButton("Hủy", null)
                 .show();
@@ -122,6 +125,12 @@ public class LoginActivity extends AppCompatActivity {
         tilUsername.setError(null);
         tilPassword.setError(null);
         tvError.setVisibility(View.GONE);
+        if (!LocalNetworkPermission.ensure(this)) {
+            Toast.makeText(this,
+                    "Hãy cấp quyền “Mạng cục bộ” (Local network) để kết nối máy chủ nội bộ.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
 
         String username = text(edtUsername);
         String password = text(edtPassword);

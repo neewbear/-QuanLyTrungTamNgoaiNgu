@@ -300,7 +300,7 @@ public class ClassDetailActivity extends AppCompatActivity {
         new AlertDialog.Builder(this)
                 .setTitle("Xác nhận hủy ghi danh")
                 .setMessage("Hủy ghi danh của \"" + item.hoTen + "\" khỏi lớp?\n"
-                        + "Nếu đã có phiếu thu, hệ thống sẽ không cho xóa.")
+                        + "Chỉ áp dụng khi học viên chưa đóng học phí. Nếu học viên gửi yêu cầu hủy kèm lý do, hãy duyệt ở mục \"Yêu cầu hủy đăng ký\" để hoàn học phí và xóa ghi danh.")
                 .setPositiveButton("Hủy ghi danh", (dialog, which) ->
                         ApiClient.getService().deleteEnrollment(item.ghiDanhId)
                                 .enqueue(new Callback<Object>() {

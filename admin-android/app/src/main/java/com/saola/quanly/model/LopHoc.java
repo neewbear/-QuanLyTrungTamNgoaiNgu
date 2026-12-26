@@ -1,5 +1,7 @@
 package com.saola.quanly.model;
 
+import com.saola.quanly.util.FormatUtils;
+
 import com.google.gson.annotations.SerializedName;
 
 import java.util.ArrayList;
@@ -15,6 +17,7 @@ public class LopHoc {
     @SerializedName("khai_giang") public String khaiGiang;
     @SerializedName("be_giang") public String beGiang;
     @SerializedName("trang_thai") public String trangThai;
+    @SerializedName("he_so_kho") public double heSoKho = 1;
     @SerializedName("ten_khoa_hoc") public String tenKhoaHoc;
     @SerializedName("hoc_phi") public String hocPhi;
     @SerializedName("so_buoi") public int soBuoi;
@@ -24,6 +27,14 @@ public class LopHoc {
     @SerializedName("so_hoc_vien") public int soHocVien;
     @SerializedName("con_cho") public int conCho;
     @SerializedName("lich") public List<Lich> lich = new ArrayList<>();
+
+    public double heSoKhoValue() {
+        return heSoKho > 0 ? heSoKho : 1;
+    }
+
+    public String heSoKhoText() {
+        return FormatUtils.heSo(heSoKhoValue());
+    }
 
     public static class Lich {
         @SerializedName("id") public int id;

@@ -7,10 +7,13 @@ import androidx.core.content.ContextCompat;
 
 import com.saola.quanly.R;
 
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.Locale;
 
 public final class FormatUtils {
+    private static final Locale VI_VN = new Locale.Builder().setLanguage("vi").setRegion("VN").build();
+
     private FormatUtils() {
     }
 
@@ -23,14 +26,53 @@ public final class FormatUtils {
         }
     }
 
+    /** Đọc số tiền người dùng nhập (chấp nhận 1.500.000, 1500000, 1500000,5...). */
+    public static double parseMoney(String value) {
+        if (value == null) return 0;
+        String s = value.trim()
+                .replace("₫", "")
+                .replace("đ", "")
+                .replace("Đ", "")
+                .replace("VND", "")
+                .replace("vnd", "")
+                .replace(" ", "");
+        if (s.isEmpty()) return 0;
+        boolean hasComma = s.contains(",");
+        boolean hasDot = s.contains(".");
+        if (hasComma && hasDot) {
+            s = s.replace(".", "").replace(",", ".");
+        } else if (hasComma) {
+            s = s.replace(",", ".");
+        } else if (hasDot && s.matches("\\d{1,3}(\\.\\d{3})+")) {
+            s = s.replace(".", "");
+        }
+        try {
+            return Double.parseDouble(s);
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** Chuỗi số tiền không dấu phân cách để đưa vào ô nhập liệu. */
+    public static String plainMoney(String value) {
+        return plainMoney(parseMoney(value));
+    }
+
+    public static String plainMoney(double value) {
+        if (Math.abs(value - Math.rint(value)) < 1e-9) {
+            return String.valueOf((long) Math.rint(value));
+        }
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    }
+
     public static String money(String value) {
         return money(parseDouble(value));
     }
 
     public static String money(double value) {
-        NumberFormat format = NumberFormat.getInstance(new Locale("vi", "VN"));
+        NumberFormat format = NumberFormat.getInstance(VI_VN);
         format.setMaximumFractionDigits(0);
-        return format.format(value) + " đ";
+        return format.format(value) + " ₫";
     }
 
     public static String shortMoney(double value) {
@@ -46,6 +88,10 @@ public final class FormatUtils {
         return String.format(Locale.US, "%.0f", value);
     }
 
+    public static String heSo(double value) {
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+    }
+
     public static String date(String value) {
         if (value == null || value.length() < 10) return "--";
         String[] parts = value.substring(0, 10).split("-");
@@ -58,6 +104,29 @@ public final class FormatUtils {
         return value.length() >= 5 ? value.substring(0, 5) : value;
     }
 
+    public static String dateTime(String value) {
+        if (value == null || value.isEmpty()) return "--";
+        String v = value.replace('T', ' ');
+        if (v.length() >= 16) {
+            return date(v) + " " + v.substring(11, 16);
+        }
+        return date(v);
+    }
+
+    public static String paymentMethodLabel(String method) {
+        if (method == null) return "--";
+        switch (method) {
+            case "TIEN_MAT":
+                return "Tiền mặt";
+            case "CHUYEN_KHOAN":
+                return "Chuyển khoản";
+            case "THE":
+                return "Thẻ";
+            default:
+                return method;
+        }
+    }
+
     public static String dayName(int day) {
         switch (day) {
             case 1: return "T2";
@@ -67,6 +136,19 @@ public final class FormatUtils {
             case 5: return "T6";
             case 6: return "T7";
             case 7: return "CN";
+            default: return "?";
+        }
+    }
+
+    public static String dayNameFull(int day) {
+        switch (day) {
+            case 1: return "Thứ 2";
+            case 2: return "Thứ 3";
+            case 3: return "Thứ 4";
+            case 4: return "Thứ 5";
+            case 5: return "Thứ 6";
+            case 6: return "Thứ 7";
+            case 7: return "Chủ nhật";
             default: return "?";
         }
     }

@@ -13,6 +13,9 @@ public class BuoiHoc {
     @SerializedName("ten_khoa_hoc") public String tenKhoaHoc;
     @SerializedName("ten_phong") public String tenPhong;
     @SerializedName("ten_giao_vien") public String tenGiaoVien;
+    @SerializedName("gio_ket_thuc") public String gioKetThuc;
+    /** Server tính theo giờ VN; null nếu dữ liệu cũ chưa trả về. */
+    @SerializedName("da_ket_thuc") public Boolean daKetThuc;
 
     public String label() {
         return "Buổi " + soThuTu + " • " + ngay;

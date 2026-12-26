@@ -2,6 +2,7 @@ package com.saola.quanly.api;
 
 import com.google.gson.Gson;
 import com.saola.quanly.model.ApiError;
+import com.saola.quanly.util.FormatUtils;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
@@ -21,6 +22,31 @@ public final class ApiUtils {
                 String body = response.errorBody().string();
                 ApiError error = new Gson().fromJson(body, ApiError.class);
                 if (error != null && error.message != null && !error.message.isEmpty()) {
+                    if (error.conflict != null) {
+                        ApiError.Conflict c = error.conflict;
+                        StringBuilder detail = new StringBuilder();
+                        if (c.maLop != null) detail.append("Lớp ").append(c.maLop);
+                        if (c.giaoVien != null) {
+                            if (detail.length() > 0) detail.append(" - ");
+                            detail.append("GV ").append(c.giaoVien);
+                        }
+                        if (c.phong != null) {
+                            if (detail.length() > 0) detail.append(" - ");
+                            detail.append("Phòng ").append(c.phong);
+                        }
+                        if (c.thuTrongTuan != null && c.thuTrongTuan >= 2 && c.thuTrongTuan <= 8) {
+                            if (detail.length() > 0) detail.append(" - ");
+                            detail.append(FormatUtils.dayNameFull(c.thuTrongTuan - 1));
+                        }
+                        if (c.gioBatDau != null && c.gioKetThuc != null) {
+                            if (detail.length() > 0) detail.append(" ");
+                            detail.append(FormatUtils.time(c.gioBatDau)).append("-")
+                                    .append(FormatUtils.time(c.gioKetThuc));
+                        }
+                        if (detail.length() > 0) {
+                            return error.message + " (" + detail + ")";
+                        }
+                    }
                     return error.message;
                 }
             }

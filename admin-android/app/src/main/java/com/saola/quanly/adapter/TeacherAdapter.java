@@ -51,8 +51,9 @@ public class TeacherAdapter extends RecyclerView.Adapter<TeacherAdapter.VH> {
                 ? "Chưa cập nhật chuyên môn" : item.chuyenMon);
         holder.tvSoLop.setText(item.soLop + " lớp");
         holder.tvTaiKhoan.setText("Tài khoản: " + item.tenDangNhap
-                + (item.email == null || item.email.isEmpty() ? "" : " • " + item.email));
-        holder.tvThuLao.setText("Thù lao: " + FormatUtils.money(item.thuLaoMoiTiet) + "/tiết");
+                + (item.email == null || item.email.isEmpty() ? "" : " • " + item.email)
+                + (item.trinhDo == null || item.trinhDo.isEmpty() ? "" : "\nTrình độ: " + item.trinhDo));
+        holder.tvThuLao.setText("Thù lao cơ bản: " + FormatUtils.money(item.thuLaoMoiTiet) + "/tiết");
         holder.itemView.setOnClickListener(v -> listener.onClick(item));
         holder.itemView.setOnLongClickListener(v -> {
             listener.onLongClick(item);

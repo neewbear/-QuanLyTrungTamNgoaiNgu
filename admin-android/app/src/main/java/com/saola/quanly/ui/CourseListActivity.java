@@ -28,8 +28,10 @@ import com.saola.quanly.adapter.CourseAdapter;
 import com.saola.quanly.api.ApiClient;
 import com.saola.quanly.api.ApiUtils;
 import com.saola.quanly.model.KhoaHoc;
+import com.saola.quanly.model.LopHoc;
 import com.saola.quanly.model.MonHoc;
 import com.saola.quanly.model.User;
+import com.saola.quanly.util.FormatUtils;
 import com.saola.quanly.util.SessionManager;
 
 import java.util.ArrayList;
@@ -71,7 +73,7 @@ public class CourseListActivity extends AppCompatActivity {
         toolbar.setTitle("Quản lý khóa học");
         toolbar.setNavigationOnClickListener(v -> finish());
         ((TextView) findViewById(R.id.tvSubtitle))
-                .setText("Chạm để sửa • Giữ lâu để xóa • Dữ liệu từ API thật");
+                .setText("Chạm để xem lớp trong khóa & mô tả • Giữ lâu để xóa");
 
         swipeRefresh = findViewById(R.id.swipeRefresh);
         recyclerView = findViewById(R.id.recyclerView);
@@ -84,9 +86,7 @@ public class CourseListActivity extends AppCompatActivity {
         adapter = new CourseAdapter(new CourseAdapter.Listener() {
             @Override
             public void onClick(KhoaHoc item) {
-                if (admin) showCourseDialog(item);
-                else Toast.makeText(CourseListActivity.this,
-                        "Chỉ ADMIN được sửa khóa học", Toast.LENGTH_SHORT).show();
+                showCourseDetail(item);
             }
 
             @Override
@@ -158,6 +158,67 @@ public class CourseListActivity extends AppCompatActivity {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
     }
 
+    private String buildCourseSummary(KhoaHoc item) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Môn: ").append(item.tenMon == null ? "--" : item.tenMon);
+        if (!TextUtils.isEmpty(item.trinhDo)) sb.append(" • Trình độ: ").append(item.trinhDo);
+        sb.append("\nSố buổi: ").append(item.soBuoi)
+                .append(" • Học phí: ").append(FormatUtils.money(item.hocPhi))
+                .append("\nSố lớp: ").append(item.soLop);
+        if (!TextUtils.isEmpty(item.moTa)) sb.append("\nMô tả: ").append(item.moTa);
+        return sb.toString();
+    }
+
+    private String buildClassesText(List<LopHoc> classes) {
+        if (classes == null || classes.isEmpty()) return "LỚP TRONG KHÓA: chưa có lớp nào.";
+        StringBuilder sb = new StringBuilder("LỚP TRONG KHÓA (").append(classes.size()).append("):");
+        for (LopHoc lop : classes) {
+            sb.append("\n• ").append(lop.maLop)
+                    .append(" • ").append(lop.tenGiaoVien == null ? "--" : lop.tenGiaoVien)
+                    .append(" • ").append(FormatUtils.date(lop.khaiGiang))
+                    .append(" → ").append(FormatUtils.date(lop.beGiang))
+                    .append(" • ").append(FormatUtils.statusLabel(lop.trangThai))
+                    .append(" • ").append(lop.soHocVien).append("/").append(lop.siSoToiDa).append(" HV")
+                    .append(" • HS ").append(lop.heSoKhoText());
+        }
+        return sb.toString();
+    }
+
+    private void showCourseDetail(KhoaHoc item) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(item.ten)
+                .setMessage(buildCourseSummary(item) + "\n\nLỚP TRONG KHÓA: đang tải...")
+                .setNegativeButton("Đóng", null);
+        if (admin) {
+            builder.setPositiveButton("Sửa", (dialog, which) -> showCourseDialog(item));
+        }
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        ApiClient.getService().getCourseClasses(item.id).enqueue(new Callback<List<LopHoc>>() {
+            @Override
+            public void onResponse(Call<List<LopHoc>> call, Response<List<LopHoc>> response) {
+                if (!dialog.isShowing() || isFinishing() || isDestroyed()) return;
+                if (response.isSuccessful() && response.body() != null) {
+                    dialog.setMessage(buildCourseSummary(item) + "\n\n" + buildClassesText(response.body()));
+                } else if (response.code() == 401) {
+                    session.logout();
+                    dialog.dismiss();
+                    goLogin();
+                } else {
+                    dialog.setMessage(buildCourseSummary(item)
+                            + "\n\nKhông tải được danh sách lớp: " + ApiUtils.errorMessage(response));
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<LopHoc>> call, Throwable t) {
+                if (!dialog.isShowing() || isFinishing() || isDestroyed()) return;
+                dialog.setMessage(buildCourseSummary(item)
+                        + "\n\nKhông tải được danh sách lớp: " + ApiUtils.networkMessage(t));
+            }
+        });
+    }
+
     private void showCourseDialog(KhoaHoc editing) {
         if (subjects.isEmpty()) {
             Toast.makeText(this, "Đang tải danh sách môn học, thử lại sau", Toast.LENGTH_SHORT).show();
@@ -167,11 +228,13 @@ public class CourseListActivity extends AppCompatActivity {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_course, null, false);
         TextInputLayout tilTen = view.findViewById(R.id.tilTen);
         TextInputLayout tilMon = view.findViewById(R.id.tilMon);
+        TextInputLayout tilMoTa = view.findViewById(R.id.tilMoTa);
         TextInputLayout tilSoBuoi = view.findViewById(R.id.tilSoBuoi);
         TextInputLayout tilHocPhi = view.findViewById(R.id.tilHocPhi);
         TextInputEditText edtTen = view.findViewById(R.id.edtTen);
         MaterialAutoCompleteTextView actMon = view.findViewById(R.id.actMon);
         TextInputEditText edtTrinhDo = view.findViewById(R.id.edtTrinhDo);
+        TextInputEditText edtMoTa = view.findViewById(R.id.edtMoTa);
         TextInputEditText edtSoBuoi = view.findViewById(R.id.edtSoBuoi);
         TextInputEditText edtHocPhi = view.findViewById(R.id.edtHocPhi);
 
@@ -188,6 +251,7 @@ public class CourseListActivity extends AppCompatActivity {
         if (editing != null) {
             edtTen.setText(editing.ten);
             edtTrinhDo.setText(editing.trinhDo == null ? "" : editing.trinhDo);
+            edtMoTa.setText(editing.moTa == null ? "" : editing.moTa);
             edtSoBuoi.setText(String.valueOf(editing.soBuoi));
             edtHocPhi.setText(editing.hocPhi);
             selectedMonId[0] = editing.monId;
@@ -210,12 +274,14 @@ public class CourseListActivity extends AppCompatActivity {
                 .setOnClickListener(v -> {
                     tilTen.setError(null);
                     tilMon.setError(null);
+                    tilMoTa.setError(null);
                     tilSoBuoi.setError(null);
                     tilHocPhi.setError(null);
 
                     String ten = text(edtTen);
                     String soBuoiText = text(edtSoBuoi);
                     String hocPhiText = text(edtHocPhi);
+                    String moTa = text(edtMoTa);
                     boolean valid = true;
                     if (TextUtils.isEmpty(ten)) {
                         tilTen.setError("Nhập tên khóa học");
@@ -223,6 +289,10 @@ public class CourseListActivity extends AppCompatActivity {
                     }
                     if (TextUtils.isEmpty(actMon.getText())) {
                         tilMon.setError("Chọn môn học");
+                        valid = false;
+                    }
+                    if (moTa.length() > 500) {
+                        tilMoTa.setError("Mô tả tối đa 500 ký tự");
                         valid = false;
                     }
                     int soBuoi = 0;
@@ -247,6 +317,7 @@ public class CourseListActivity extends AppCompatActivity {
                     body.put("mon_id", selectedMonId[0]);
                     body.put("ten", ten);
                     body.put("trinh_do", text(edtTrinhDo));
+                    body.put("mo_ta", moTa);
                     body.put("so_buoi", soBuoi);
                     body.put("hoc_phi", hocPhi);
 

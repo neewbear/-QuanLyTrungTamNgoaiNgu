@@ -1,5 +1,6 @@
 package com.saola.quanly.adapter;
 
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -59,6 +60,12 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.VH> {
                 ? "" : " • " + item.trinhDo));
         holder.tvSoLop.setText(item.soLop + " lớp");
         holder.tvThongTin.setText(item.soBuoi + " buổi • Học phí " + FormatUtils.money(item.hocPhi));
+        if (TextUtils.isEmpty(item.moTa)) {
+            holder.tvMoTa.setVisibility(View.GONE);
+        } else {
+            holder.tvMoTa.setText(item.moTa);
+            holder.tvMoTa.setVisibility(View.VISIBLE);
+        }
         holder.itemView.setOnClickListener(v -> listener.onClick(item));
         holder.itemView.setOnLongClickListener(v -> {
             listener.onLongClick(item);
@@ -74,6 +81,7 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.VH> {
     static class VH extends RecyclerView.ViewHolder {
         final TextView tvTen;
         final TextView tvMon;
+        final TextView tvMoTa;
         final TextView tvSoLop;
         final TextView tvThongTin;
 
@@ -81,6 +89,7 @@ public class CourseAdapter extends RecyclerView.Adapter<CourseAdapter.VH> {
             super(itemView);
             tvTen = itemView.findViewById(R.id.tvTen);
             tvMon = itemView.findViewById(R.id.tvMon);
+            tvMoTa = itemView.findViewById(R.id.tvMoTa);
             tvSoLop = itemView.findViewById(R.id.tvSoLop);
             tvThongTin = itemView.findViewById(R.id.tvThongTin);
         }
