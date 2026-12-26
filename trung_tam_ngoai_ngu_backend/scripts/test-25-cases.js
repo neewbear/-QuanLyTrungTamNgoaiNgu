@@ -135,9 +135,18 @@ const login = (ten_dang_nhap, mat_khau) =>
 
   const base = classes.data[0];
   const slot = base.lich[0];
+  const SUBJECT_PREFIX = {
+    'Tiếng Anh': 'ENG', 'Tin học': 'IT', 'Tiếng Nhật': 'JP',
+    'Tiếng Hàn': 'KR', 'Tiếng Trung': 'CN', 'Tiếng Pháp': 'FR'
+  };
+  const basePrefix = SUBJECT_PREFIX[base.ten_mon] || 'ENG';
+  const baseYear = String(base.khai_giang).slice(0, 4);
+  const seqA = String((Number(suffix.slice(-2)) % 40) + 11).padStart(2, '0');
+  const seqB = String((Number(suffix.slice(-2)) % 40) + 52).padStart(2, '0');
+  const seqC = String((Number(suffix.slice(-1)) + 1) + (Number(suffix.slice(-2)) % 4) * 15).padStart(2, '0');
   const bodyBase = {
     khoa_hoc_id: base.khoa_hoc_id,
-    ma_lop: 'TEST-' + suffix,
+    ma_lop: `${basePrefix}1-${seqC}-${baseYear}`,
     giao_vien_id: base.giao_vien_id,
     phong_id: base.phong_id,
     si_so_toi_da: 30,
@@ -170,7 +179,7 @@ const login = (ten_dang_nhap, mat_khau) =>
     token: A,
     body: {
       khoa_hoc_id: 6,
-      ma_lop: 'TEST-OK-' + suffix,
+      ma_lop: `FR1-${seqA}-2028`,
       giao_vien_id: 2,
       phong_id: roomFree.id,
       si_so_toi_da: 30,
@@ -190,7 +199,7 @@ const login = (ten_dang_nhap, mat_khau) =>
     token: A,
     body: {
       khoa_hoc_id: 6,
-      ma_lop: 'TEST-OK-' + suffix,
+      ma_lop: `FR1-${seqA}-2028`,
       giao_vien_id: 2,
       phong_id: roomFree.id,
       si_so_toi_da: 28,
@@ -212,7 +221,7 @@ const login = (ten_dang_nhap, mat_khau) =>
     token: A,
     body: {
       khoa_hoc_id: 6,
-      ma_lop: 'CAP-' + suffix,
+      ma_lop: `FR1-${seqB}-2028`,
       giao_vien_id: 3,
       phong_id: roomFree.id,
       si_so_toi_da: 1,
@@ -260,11 +269,15 @@ const login = (ten_dang_nhap, mat_khau) =>
     debts.data.some((d) => Number(d.da_dong) === 500000),
     `HTTP ${debts.status}, ${debts.data.length} dòng`);
 
-  // 29-31: điểm danh
-  const classStudents = await request('GET', `/lop-hoc/${base.id}/hoc-vien`, { token: A });
+  // 29-31: điểm danh (chọn lớp đang học lâu nhất để có buổi đã kết thúc + ghi danh DangHoc + đủ điều kiện nhập điểm)
+  const activeClasses = classes.data
+    .filter((c) => c.trang_thai === 'DANG_HOC')
+    .sort((a, b) => String(a.khai_giang).localeCompare(String(b.khai_giang)));
+  const attendClass = activeClasses[0] || base;
+  const classStudents = await request('GET', `/lop-hoc/${attendClass.id}/hoc-vien`, { token: A });
   const firstStudent = classStudents.data && classStudents.data[0];
-  const sessions = await request('GET', `/buoi-hoc?lop=${base.id}`, { token: A });
-  const firstSession = sessions.data && sessions.data[0];
+  const sessions = await request('GET', `/buoi-hoc?lop=${attendClass.id}`, { token: A });
+  const firstSession = (sessions.data || []).find((s) => s.da_ket_thuc === true) || (sessions.data || [])[0];
   const attendance = await request('POST', '/diem-danh', {
     token: A,
     body: {
@@ -285,13 +298,13 @@ const login = (ten_dang_nhap, mat_khau) =>
     `HTTP ${attendanceList.status}, ${attendanceList.data.length} dòng`);
 
   // 31-33: điểm + báo cáo
-  const scoreTypes = await request('GET', `/dau-diem?khoaHoc=${base.khoa_hoc_id}`, { token: A });
+  const scoreTypes = await request('GET', `/dau-diem?khoaHoc=${attendClass.khoa_hoc_id}`, { token: A });
   const scoreType = scoreTypes.data && scoreTypes.data[0];
   const score = await request('POST', '/diem', {
     token: A,
     body: {
       hoc_vien_id: firstStudent && firstStudent.hoc_vien_id,
-      lop_id: base.id,
+      lop_id: attendClass.id,
       dau_diem_id: scoreType && scoreType.id,
       diem_so: 8.5,
       cong_bo: true
@@ -300,7 +313,7 @@ const login = (ten_dang_nhap, mat_khau) =>
   check('TC31 Nhập điểm và công bố', score.status === 201,
     `HTTP ${score.status}, điểm=${score.data && score.data.diem_so}`);
 
-  const scoreboard = await request('GET', `/diem/lop/${base.id}/bang-diem`, { token: A });
+  const scoreboard = await request('GET', `/diem/lop/${attendClass.id}/bang-diem`, { token: A });
   check('TC32 Bảng điểm lớp có dữ liệu', scoreboard.status === 200,
     `HTTP ${scoreboard.status}`);
 
@@ -349,8 +362,12 @@ const login = (ten_dang_nhap, mat_khau) =>
   });
   check('TC39 Chặn đăng ký trùng lớp', clientDup.status === 409, `HTTP ${clientDup.status}`);
 
-  const clientCancel = await request('DELETE', `/client/dang-ky/${clientEnrollId}`, { token: newToken });
-  check('TC40 Hủy đăng ký (Hoàn tác)', clientCancel.status === 200, `HTTP ${clientCancel.status}`);
+  const clientCancelRequest = await request('POST', `/client/dang-ky/${clientEnrollId}/yeu-cau-huy`, {
+    token: newToken, body: { ly_do: 'Lịch học trùng với thời khóa biểu ở trường nên tôi muốn hủy đăng ký.' }
+  });
+  check('TC40 Gửi yêu cầu hủy đăng ký kèm lý do (chờ trung tâm duyệt)', clientCancelRequest.status === 201 &&
+    clientCancelRequest.data && clientCancelRequest.data.trang_thai === 'ChoDuyet',
+    `HTTP ${clientCancelRequest.status}, id=${clientCancelRequest.data && clientCancelRequest.data.id}`);
 
   const dupAccount = await request('POST', '/auth/dang-ky', {
     body: {
@@ -365,7 +382,7 @@ const login = (ten_dang_nhap, mat_khau) =>
   const myClasses = await request('GET', '/client/lop-cua-toi', { token: S });
   const paid = myClasses.data && myClasses.data[0];
   const cancelPaid = await request('DELETE', `/client/dang-ky/${paid && paid.ghi_danh_id}`, { token: S });
-  check('TC42 Chặn hủy lớp đã đóng học phí', cancelPaid.status === 409,
+  check('TC42 Hủy trực tiếp trả 409 — bắt buộc gửi yêu cầu kèm lý do để trung tâm duyệt', cancelPaid.status === 409,
     `HTTP ${cancelPaid.status}, ${cancelPaid.data && cancelPaid.data.message}`);
 
   const clientDebt = await request('GET', '/client/cong-no', { token: S });

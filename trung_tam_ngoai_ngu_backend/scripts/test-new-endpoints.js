@@ -124,9 +124,12 @@ async function login(username, password) {
       `status=${duplicate.status}`);
 
     if (enrollmentId) {
-      const cancel = await request('DELETE', '/client/dang-ky/' + enrollmentId, { token: newToken });
-      check('Hủy đăng ký lớp vừa tạo (Hoàn tác)', cancel.status === 200,
-        `status=${cancel.status}`);
+      const cancel = await request('POST', '/client/dang-ky/' + enrollmentId + '/yeu-cau-huy', {
+        token: newToken,
+        body: { ly_do: 'Lịch học trùng với thời khóa biểu ở trường nên tôi muốn hủy đăng ký lớp này.' }
+      });
+      check('Gửi yêu cầu hủy đăng ký kèm lý do (chờ duyệt)', cancel.status === 201 && cancel.data && cancel.data.trang_thai === 'ChoDuyet',
+        `status=${cancel.status} message=${cancel.data && cancel.data.message}`);
     }
   }
 
@@ -139,7 +142,7 @@ async function login(username, password) {
     const cancelPaid = await request('DELETE', '/client/dang-ky/' + paidEnrollment.ghi_danh_id, {
       token: studentToken
     });
-    check('Chặn hủy đăng ký đã có phiếu thu (409)', cancelPaid.status === 409,
+    check('Không hủy trực tiếp được (409) — phải gửi yêu cầu kèm lý do để trung tâm duyệt', cancelPaid.status === 409,
       `status=${cancelPaid.status} message=${cancelPaid.data && cancelPaid.data.message}`);
   }
 

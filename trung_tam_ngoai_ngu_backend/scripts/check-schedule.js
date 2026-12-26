@@ -4,11 +4,19 @@
  *  - Khong trung giao vien (cung GV, cung thu, giao gio + khoang ngay).
  *  - Si so ghi danh khong vuot SiSoToiDa.
  *  - Moi lop co buoi hoc va buoi hoc nam trong khoang khai giang - be giang.
+ *  - Ma lop dung quy uoc <MA NGON NGU><BAC>-<STT>-<NAM KHAI GIANG> va dung nam khai giang.
  *
  * Chay: npm run check-schedule
  */
 require('dotenv').config();
 const db = require('../src/config/db');
+
+const CLASS_CODE_SQL = `
+  SELECT COUNT(*)::int AS n
+  FROM "LopHoc" l
+  WHERE l."MaLop" !~ '^(ENG|CN|JP|KR|FR|IT)([1-9][0-9]?)-(0[1-9]|[1-9][0-9])-([0-9]{4})$'
+     OR split_part(l."MaLop", '-', 3) <> to_char(l."KhaiGiang", 'YYYY')
+`;
 
 const OVERLAP_FILTER = `
   la."TrangThai" <> 'HUY' AND lb."TrangThai" <> 'HUY'
@@ -66,6 +74,24 @@ const EMPTY_CLASS_SQL = `
   HAVING COUNT(b."BuoiHocId") = 0
 `;
 
+const SESSION_WEEKDAY_SQL = `
+  SELECT COUNT(*)::int AS n
+  FROM "BuoiHoc" b
+  WHERE NOT EXISTS (
+    SELECT 1 FROM "LichLop" ll
+    WHERE ll."LopHocId" = b."LopHocId"
+      AND ll."ThuTrongTuan" = EXTRACT(ISODOW FROM b."Ngay")::int + 1
+  )
+`;
+
+const LAST_SESSION_MISMATCH_SQL = `
+  SELECT COUNT(*)::int AS n
+  FROM "LopHoc" l
+  JOIN (SELECT "LopHocId", MAX("Ngay") AS ngay_cuoi FROM "BuoiHoc" GROUP BY "LopHocId") x
+    ON x."LopHocId" = l."LopHocId"
+  WHERE l."BeGiang" <> x.ngay_cuoi
+`;
+
 (async () => {
   console.log('=== Kiem tra lich hoc va si so ===');
   let failed = 0;
@@ -98,6 +124,21 @@ const EMPTY_CLASS_SQL = `
   for (const row of emptyClasses.rows) {
     console.log(`  - ${row.MaLop}`);
   }
+
+  const sessionWeekday = await db.query(SESSION_WEEKDAY_SQL);
+  const weekdayCount = sessionWeekday.rows[0].n;
+  if (weekdayCount) failed++;
+  console.log(`Buoi hoc sai thu:       ${weekdayCount === 0 ? 'OK' : weekdayCount + ' buoi'}`);
+
+  const classCode = await db.query(CLASS_CODE_SQL);
+  const classCodeCount = classCode.rows[0].n;
+  if (classCodeCount) failed++;
+  console.log(`Ma lop dung quy uoc:    ${classCodeCount === 0 ? 'OK' : classCodeCount + ' lop sai quy uoc'}`);
+
+  const lastSession = await db.query(LAST_SESSION_MISMATCH_SQL);
+  const lastCount = lastSession.rows[0].n;
+  if (lastCount) failed++;
+  console.log(`BeGiang != buoi cuoi:   ${lastCount === 0 ? 'OK' : lastCount + ' lop'}`);
 
   const summary = await db.query(`
     SELECT
