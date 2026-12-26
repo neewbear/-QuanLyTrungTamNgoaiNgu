@@ -31,6 +31,17 @@
             android:textColor="@color/primary_dark"
             android:textSize="12sp" />
 
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipFilterClass"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="6dp"
+            android:checkable="false"
+            android:text="Lọc lớp: Tất cả"
+            android:visibility="gone" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilSearch"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
