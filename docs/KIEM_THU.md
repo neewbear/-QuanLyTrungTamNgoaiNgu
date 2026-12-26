@@ -42,6 +42,8 @@ npm run check-schedule
 Tổng: 44 test  |  PASS: 44  |  FAIL: 0
 ```
 
+> Log chạy lại đầy đủ ngày 26/12/2026 (trên bản sao tạm của `pglite-data`, seed rebuild lần 2): `test-25-cases.js` **44/44**, `test-admin-content.js` **49/49**, `test-tuition-gate.js` **38/38**, `check-seed` và `check-schedule` đạt — xem `docs/test-results.txt`.
+
 ## 2. Kiểm thử API – bộ `test-25-cases.js` (44 test case)
 
 ### 2.1. Nhóm 1: Health check và đăng nhập (TC01–TC06)
@@ -166,7 +168,7 @@ Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (l
 | UI04 | Pixel emulator | Admin – Chi tiết lớp | Chọn lớp FR1-01-2027 | Hiện lịch, sĩ số, GV, phòng | ✅ |
 | UI05 | Pixel emulator | Admin – Điểm danh | Mở buổi 01 | 13 HV, 4 trạng thái, lưu thành công | ✅ |
 | UI06 | Pixel emulator | Admin – Nhập điểm | Mở đầu điểm Giữa kỳ | Danh sách điểm 7.4–10.0 | ✅ |
-| UI07 | Pixel emulator | Admin – Báo cáo | Mở báo cáo | Doanh thu, biểu đồ, chuyên cần 79.2% | ✅ |
+| UI07 | Pixel emulator | Admin – Báo cáo | Mở báo cáo | Doanh thu, biểu đồ, chuyên cần 79.2% (ảnh chụp trước khi rebuild seed 26/12; seed rebuild 26/12: doanh thu 752.700.000đ, chuyên cần 90,81%) | ✅ |
 | UI08 | Pixel emulator | Flutter – Đăng nhập | `hocvien001/HocVien@123` | Vào trang chủ, hiện lớp/công nợ | ✅ |
 | UI09 | Pixel emulator | Admin – Đăng nhập | Tick "Ghi nhớ tên đăng nhập", đăng xuất rồi mở lại | Ô tên đăng nhập tự điền, không cần gõ lại | ✅ |
 | UI10 | Pixel emulator | Admin – Đổi máy chủ | Nhập `abc`, sau đó nhập `http://127.0.0.1:3000` | Báo lỗi URL, URL hợp lệ được tự thêm `/` | ✅ |
@@ -254,7 +256,7 @@ Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (l
 
 ## 5. Kết luận kiểm thử
 
-- Toàn bộ **284/284** kiểm tra API client, **130/130** kiểm tra API admin (chạy 25/12/2026), **44/44** test `test-25-cases.js`, **49/49** kiểm tra `test-admin-content.js`, **38/38** kiểm tra `test-tuition-gate.js`, `check-seed` và `check-schedule` (chạy lại 26/12/2026 trên seed rebuild lần 2), 10 kiểm tra tính năng mới 26/12 (chuyên cần, lớp còn chỗ, lịch sử thu, công bố điểm + thông báo), 11 kiểm tra trùng lịch và 39 mục kiểm thử giao diện thủ công (UI01–UI39) đều đạt — tổng **607/607**.
+- Toàn bộ **284/284** kiểm tra API client, **130/130** kiểm tra API admin (chạy 25/12/2026), **44/44** test `test-25-cases.js`, **49/49** kiểm tra `test-admin-content.js`, **38/38** kiểm tra `test-tuition-gate.js`, `check-seed` và `check-schedule` (chạy lại 26/12/2026 trên seed rebuild lần 2), 10 kiểm tra tính năng mới 26/12 (chuyên cần, lớp còn chỗ, lịch sử thu, công bố điểm + thông báo), 11 kiểm tra trùng lịch và 39 mục kiểm thử giao diện thủ công (UI01–UI39) đều đạt — tổng **607/607**. Log chạy lại các bộ test API/CSDL ngày 26/12/2026 được lưu tại `docs/test-results.txt`.
 - Bổ sung quy ước **“đóng học phí trước ngày khai giảng mới đủ điều kiện học”** (26/12): trước khai giảng học viên giữ chỗ dù chưa đóng đủ; từ ngày khai giảng nếu còn nợ thì bị khóa học (`bi_khoa_hoc_phi = true`) — không điểm danh, không nhập điểm, tài liệu & bài tập của lớp bị ẩn/không nộp được; ADMIN thu đủ học phí là mở khóa ngay. Seed rebuild lần 2: công nợ mẫu chỉ còn ở 5 lớp `SAP_KHAI_GIANG`, mọi ghi danh lớp `DANG_HOC`/`DA_KET_THUC` đã đóng đủ (rule mới trong `check-seed`); `pglite-data.tar.gz` đóng gói lại 26/12/2026.
 - Bổ sung đợt 26/12 (quản trị nội dung lớp trên Admin Android + backend): 5 nhóm API mới/siết chặt gồm Thông báo lớp (`/thong-bao` validate + phân quyền lớp), Hỗ trợ học viên (`/ho-tro`), Tài liệu lớp (`/tai-lieu`), Bài tập & chấm bài (`/bai-tap`, gồm `/bai-tap/:id/bai-lam` và `PATCH /bai-tap/bai-lam/:id/cham`), Tin tức (`/tin-tuc`); 6 màn hình Admin mới (Thông báo lớp, Hỗ trợ học viên, Tài liệu lớp, Bài tập & chấm bài, Chấm bài, Tin tức), nút/nhãn trên Dashboard (“Nội dung & hỗ trợ”, “Hỗ trợ học viên (N mới)”), ẩn đúng chức năng với GIÁO VIÊN; `QuanLyApp` xử lý toolbar dưới thanh trạng thái trên Android 17. Trạng thái bài tập đã đóng (`DaDong`) được phản ánh đúng ở `/client/bai-tap` (`trang_thai=DaDong`, `co_the_nop=false`).
 - Bổ sung sau đợt rà soát giao diện/nghiệp vụ: chuyên cần có kế hoạch/đã học/còn lại và trạng thái “Chưa có buổi học”; thông báo công bố điểm tự động; lọc công nợ quá hạn + lịch sử đóng tiền theo học viên + giao dịch gần đây ở Admin; thẻ đăng ký hiện số buổi/lịch/chỗ trống/mô tả; xác nhận khi ADMIN sửa điểm đã công bố; thông báo lưu điểm rõ ràng; tiền hiển thị không số lẻ; khối “Thông báo mới” trên Tổng quan.
