@@ -2,10 +2,11 @@
 -- HE THONG QUAN LY TRUNG TAM NGOAI NGU - TIN HOC
 -- FUNCTION HO TRO DIEM DANH VA TINH DIEM
 -- PostgreSQL / Supabase
--- File duoc tach tu schema dump hien tai; giu nguyen logic SQL.
+-- Dong bo tu trung_tam_ngoai_ngu_backend/schema.sql (ban chuan, 26/12/2026).
+-- DiemDanhNhieuHocVien, TinhDiemTongKet.
 -- ============================================================
 
-CREATE FUNCTION public."DiemDanhNhieuHocVien"(danhsach jsonb) RETURNS integer
+CREATE OR REPLACE FUNCTION public."DiemDanhNhieuHocVien"(danhsach jsonb) RETURNS integer
     LANGUAGE plpgsql
     AS $$
 DECLARE
@@ -40,7 +41,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public."TinhDiemTongKet"(p_hocvienid integer, p_lophocid integer) RETURNS numeric
+CREATE OR REPLACE FUNCTION public."TinhDiemTongKet"(p_hocvienid integer, p_lophocid integer) RETURNS numeric
     LANGUAGE plpgsql
     AS $$
 DECLARE

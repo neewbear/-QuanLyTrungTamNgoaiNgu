@@ -2,10 +2,11 @@
 -- HE THONG QUAN LY TRUNG TAM NGOAI NGU - TIN HOC
 -- FUNCTION BAO CAO VA CANH BAO
 -- PostgreSQL / Supabase
--- File duoc tach tu schema dump hien tai; giu nguyen logic SQL.
+-- Dong bo tu trung_tam_ngoai_ngu_backend/schema.sql (ban chuan, 26/12/2026).
+-- BaoCaoChuyenCan, BaoCaoCongNo, BaoCaoDoanhThu, BaoCaoThuLaoGiaoVien, CanhBaoVangQua20.
 -- ============================================================
 
-CREATE FUNCTION public."BaoCaoChuyenCan"(p_tu date DEFAULT NULL::date, p_den date DEFAULT NULL::date) RETURNS TABLE("LopHocId" integer, "MaLop" text, "TongLuotDiemDanh" bigint, "CoMat" bigint, "DiMuon" bigint, "VangCoPhep" bigint, "VangKhongPhep" bigint, "TyLeChuyenCan" numeric)
+CREATE OR REPLACE FUNCTION public."BaoCaoChuyenCan"(p_tu date DEFAULT NULL::date, p_den date DEFAULT NULL::date) RETURNS TABLE("LopHocId" integer, "MaLop" text, "TongLuotDiemDanh" bigint, "CoMat" bigint, "DiMuon" bigint, "VangCoPhep" bigint, "VangKhongPhep" bigint, "TyLeChuyenCan" numeric)
     LANGUAGE sql
     AS $$
     SELECT
@@ -41,7 +42,7 @@ CREATE FUNCTION public."BaoCaoChuyenCan"(p_tu date DEFAULT NULL::date, p_den dat
     ORDER BY LH."LopHocId";
 $$;
 
-CREATE FUNCTION public."BaoCaoCongNo"(p_lophocid integer DEFAULT NULL::integer) RETURNS TABLE("HocVienId" integer, "HoTen" text, "MaLop" text, "HocPhi" numeric, "DaDong" numeric, "ConNo" numeric)
+CREATE OR REPLACE FUNCTION public."BaoCaoCongNo"(p_lophocid integer DEFAULT NULL::integer) RETURNS TABLE("HocVienId" integer, "HoTen" text, "MaLop" text, "HocPhi" numeric, "DaDong" numeric, "ConNo" numeric)
     LANGUAGE plpgsql
     AS $$
 BEGIN
@@ -76,7 +77,7 @@ BEGIN
 END;
 $$;
 
-CREATE FUNCTION public."BaoCaoDoanhThu"() RETURNS TABLE("KhoaHocId" integer, "TenKhoaHoc" text, "SoLuotGhiDanh" bigint, "TongDoanhThu" numeric)
+CREATE OR REPLACE FUNCTION public."BaoCaoDoanhThu"() RETURNS TABLE("KhoaHocId" integer, "TenKhoaHoc" text, "SoLuotGhiDanh" bigint, "TongDoanhThu" numeric)
     LANGUAGE sql
     AS $$
     SELECT
@@ -95,44 +96,67 @@ CREATE FUNCTION public."BaoCaoDoanhThu"() RETURNS TABLE("KhoaHocId" integer, "Te
     ORDER BY KH."KhoaHocId";
 $$;
 
-CREATE FUNCTION public."BaoCaoThuLaoGiaoVien"() RETURNS TABLE("GiaoVienId" integer, "HoTen" text, "SoBuoiDaLenLich" bigint, "SoTietDuKien" bigint, "ThuLaoMoiTiet" numeric, "TongThuLaoDuKien" numeric)
+CREATE OR REPLACE FUNCTION public."BaoCaoThuLaoGiaoVien"() RETURNS TABLE("GiaoVienId" integer, "HoTen" text, "SoBuoiDaLenLich" bigint, "SoTietDuKien" bigint, "ThuLaoMoiTiet" numeric, "TongThuLaoDuKien" numeric)
     LANGUAGE sql
     AS $$
-    SELECT
-        GV."GiaoVienId",
-        GV."HoTen"::TEXT,
-        COUNT(BH."BuoiHocId")::BIGINT,
-        SUM(
+    WITH buoi_tiet AS (
+        SELECT
+            LH."GiaoVienId",
+            BH."BuoiHocId",
             CEIL(
                 EXTRACT(EPOCH FROM (LL."GioKetThuc" - LL."GioBatDau"))
                 / 60.0 / 45
-            )
-        )::BIGINT,
-        GV."ThuLaoMoiTiet"::NUMERIC,
-        (
-            SUM(
-                CEIL(
-                    EXTRACT(EPOCH FROM (LL."GioKetThuc" - LL."GioBatDau"))
-                    / 60.0 / 45
-                )
-            ) * GV."ThuLaoMoiTiet"
-        )::NUMERIC
-    FROM public."GiaoVien" GV
-    JOIN public."LopHoc" LH
-        ON LH."GiaoVienId" = GV."GiaoVienId"
-    JOIN public."LichLop" LL
-        ON LL."LopHocId" = LH."LopHocId"
-    JOIN public."BuoiHoc" BH
-        ON BH."LopHocId" = LH."LopHocId"
-    WHERE BH."TrangThai" = 'DaLenLich'
-    GROUP BY
+            )::NUMERIC AS so_tiet,
+            COALESCE(DG."DonGiaMoiTiet", GV."ThuLaoMoiTiet")::NUMERIC AS don_gia,
+            LH."HeSoKho"::NUMERIC AS he_so_kho
+        FROM public."LopHoc" LH
+        JOIN public."GiaoVien" GV
+            ON GV."GiaoVienId" = LH."GiaoVienId"
+        JOIN public."KhoaHoc" KH
+            ON KH."KhoaHocId" = LH."KhoaHocId"
+        JOIN public."BuoiHoc" BH
+            ON BH."LopHocId" = LH."LopHocId"
+        JOIN LATERAL (
+            SELECT X."GioBatDau", X."GioKetThuc"
+            FROM public."LichLop" X
+            WHERE X."LopHocId" = LH."LopHocId"
+              AND X."ThuTrongTuan" = EXTRACT(ISODOW FROM BH."Ngay")::INT + 1
+            ORDER BY X."GioBatDau"
+            LIMIT 1
+        ) LL ON TRUE
+        LEFT JOIN public."DonGiaThuLao" DG
+            ON DG."MonHocId" = KH."MonId"
+           AND DG."TrinhDo" = COALESCE(GV."TrinhDo", '')
+        WHERE LH."TrangThai" <> 'HUY'
+          AND BH."TrangThai" <> 'Huy'
+    ),
+    tong AS (
+        SELECT
+            BT."GiaoVienId",
+            COUNT(BT."BuoiHocId")::BIGINT AS so_buoi,
+            COALESCE(SUM(BT.so_tiet), 0)::NUMERIC AS so_tiet,
+            COALESCE(SUM(BT.so_tiet * BT.don_gia * BT.he_so_kho), 0)::NUMERIC AS tong_thu_lao
+        FROM buoi_tiet BT
+        GROUP BY BT."GiaoVienId"
+    )
+    SELECT
         GV."GiaoVienId",
-        GV."HoTen",
-        GV."ThuLaoMoiTiet"
+        GV."HoTen"::TEXT,
+        COALESCE(T.so_buoi, 0)::BIGINT,
+        COALESCE(T.so_tiet, 0)::BIGINT,
+        CASE
+            WHEN COALESCE(T.so_tiet, 0) > 0
+                THEN ROUND(T.tong_thu_lao / T.so_tiet, 2)
+            ELSE GV."ThuLaoMoiTiet"::NUMERIC
+        END,
+        ROUND(COALESCE(T.tong_thu_lao, 0), 2)::NUMERIC
+    FROM public."GiaoVien" GV
+    LEFT JOIN tong T
+        ON T."GiaoVienId" = GV."GiaoVienId"
     ORDER BY GV."GiaoVienId";
 $$;
 
-CREATE FUNCTION public."CanhBaoVangQua20"(p_lophocid integer DEFAULT NULL::integer) RETURNS TABLE("HocVienId" integer, "HoTen" text, "LopHocId" integer, "MaLop" text, "TongSoBuoi" bigint, "SoBuoiVang" bigint, "TyLeVang" numeric)
+CREATE OR REPLACE FUNCTION public."CanhBaoVangQua20"(p_lophocid integer DEFAULT NULL::integer) RETURNS TABLE("HocVienId" integer, "HoTen" text, "LopHocId" integer, "MaLop" text, "TongSoBuoi" bigint, "SoBuoiVang" bigint, "TyLeVang" numeric)
     LANGUAGE sql
     AS $$
     SELECT
@@ -160,7 +184,7 @@ CREATE FUNCTION public."CanhBaoVangQua20"(p_lophocid integer DEFAULT NULL::integ
     JOIN public."DiemDanh" DD
         ON DD."BuoiHocId" = BH."BuoiHocId"
        AND DD."HocVienId" = HV."HocVienId"
-    WHERE LOWER(TRIM(GD."TrangThai")) = 'dang hoc'
+    WHERE LOWER(TRIM(GD."TrangThai")) = 'danghoc'
       AND (p_LopHocId IS NULL OR LH."LopHocId" = p_LopHocId)
     GROUP BY
         HV."HocVienId",

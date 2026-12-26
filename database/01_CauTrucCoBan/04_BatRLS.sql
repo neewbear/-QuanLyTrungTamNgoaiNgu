@@ -2,8 +2,11 @@
 -- HE THONG QUAN LY TRUNG TAM NGOAI NGU - TIN HOC
 -- BAT ROW LEVEL SECURITY CHO CAC BANG
 -- PostgreSQL / Supabase
--- File duoc tach tu schema dump hien tai; giu nguyen logic SQL.
+-- Dong bo tu trung_tam_ngoai_ngu_backend/schema.sql (ban chuan, 26/12/2026).
+-- 23 bang duoc bat RLS (backend kiem quyen bang JWT middleware; schema chua dinh nghia policy).
 -- ============================================================
+
+ALTER TABLE public."DonGiaThuLao" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public."BuoiHoc" ENABLE ROW LEVEL SECURITY;
 
@@ -34,3 +37,17 @@ ALTER TABLE public."PhieuThu" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public."PhongHoc" ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public."ThongBaoLop" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."TaiLieu" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."BaiTap" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."BaiLam" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."TinTuc" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."YeuCauHoTro" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."ThongBaoDaDoc" ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE public."YeuCauHuyDangKy" ENABLE ROW LEVEL SECURITY;

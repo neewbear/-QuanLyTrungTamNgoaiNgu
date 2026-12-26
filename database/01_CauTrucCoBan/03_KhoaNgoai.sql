@@ -2,7 +2,8 @@
 -- HE THONG QUAN LY TRUNG TAM NGOAI NGU - TIN HOC
 -- CAC KHOA NGOAI GIUA CAC BANG
 -- PostgreSQL / Supabase
--- File duoc tach tu schema dump hien tai; giu nguyen logic SQL.
+-- Dong bo tu trung_tam_ngoai_ngu_backend/schema.sql (ban chuan, 26/12/2026).
+-- 31 khoa ngoai that (gom FK_HocVien_PhuHuynh va cac FK cua 8 bang mo rong).
 -- ============================================================
 
 ALTER TABLE ONLY public."BuoiHoc"
@@ -41,6 +42,9 @@ ALTER TABLE ONLY public."HocVien"
 ALTER TABLE ONLY public."KhoaHoc"
     ADD CONSTRAINT "FK_KhoaHoc_MonHoc" FOREIGN KEY ("MonId") REFERENCES public."MonHoc"("MonHocId");
 
+ALTER TABLE ONLY public."DonGiaThuLao"
+    ADD CONSTRAINT "FK_DonGiaThuLao_MonHoc" FOREIGN KEY ("MonHocId") REFERENCES public."MonHoc"("MonHocId");
+
 ALTER TABLE ONLY public."LichLop"
     ADD CONSTRAINT "FK_LichLop_LopHoc" FOREIGN KEY ("LopHocId") REFERENCES public."LopHoc"("LopHocId");
 
@@ -61,3 +65,36 @@ ALTER TABLE ONLY public."PhieuThu"
 
 ALTER TABLE ONLY public."ThongBaoLop"
     ADD CONSTRAINT "FK_ThongBaoLop_LopHoc" FOREIGN KEY ("LopHocId") REFERENCES public."LopHoc"("LopHocId");
+
+ALTER TABLE ONLY public."HocVien"
+    ADD CONSTRAINT "FK_HocVien_PhuHuynh" FOREIGN KEY ("PhuHuynhNguoiDungId") REFERENCES public."NguoiDung"("NguoiDungId");
+
+ALTER TABLE ONLY public."TaiLieu"
+    ADD CONSTRAINT "FK_TaiLieu_LopHoc" FOREIGN KEY ("LopHocId") REFERENCES public."LopHoc"("LopHocId");
+
+ALTER TABLE ONLY public."BaiTap"
+    ADD CONSTRAINT "FK_BaiTap_LopHoc" FOREIGN KEY ("LopHocId") REFERENCES public."LopHoc"("LopHocId");
+
+ALTER TABLE ONLY public."BaiLam"
+    ADD CONSTRAINT "FK_BaiLam_BaiTap" FOREIGN KEY ("BaiTapId") REFERENCES public."BaiTap"("BaiTapId");
+
+ALTER TABLE ONLY public."BaiLam"
+    ADD CONSTRAINT "FK_BaiLam_HocVien" FOREIGN KEY ("HocVienId") REFERENCES public."HocVien"("HocVienId");
+
+ALTER TABLE ONLY public."YeuCauHoTro"
+    ADD CONSTRAINT "FK_YeuCauHoTro_NguoiDung" FOREIGN KEY ("NguoiDungId") REFERENCES public."NguoiDung"("NguoiDungId");
+
+ALTER TABLE ONLY public."ThongBaoDaDoc"
+    ADD CONSTRAINT "FK_ThongBaoDaDoc_ThongBao" FOREIGN KEY ("ThongBaoId") REFERENCES public."ThongBaoLop"("ThongBaoId") ON DELETE CASCADE;
+
+ALTER TABLE ONLY public."ThongBaoDaDoc"
+    ADD CONSTRAINT "FK_ThongBaoDaDoc_NguoiDung" FOREIGN KEY ("NguoiDungId") REFERENCES public."NguoiDung"("NguoiDungId");
+
+ALTER TABLE ONLY public."YeuCauHuyDangKy"
+    ADD CONSTRAINT "FK_YeuCauHuyDangKy_HocVien" FOREIGN KEY ("HocVienId") REFERENCES public."HocVien"("HocVienId");
+
+ALTER TABLE ONLY public."YeuCauHuyDangKy"
+    ADD CONSTRAINT "FK_YeuCauHuyDangKy_LopHoc" FOREIGN KEY ("LopHocId") REFERENCES public."LopHoc"("LopHocId");
+
+ALTER TABLE ONLY public."YeuCauHuyDangKy"
+    ADD CONSTRAINT "FK_YeuCauHuyDangKy_NguoiXuLy" FOREIGN KEY ("NguoiXuLyId") REFERENCES public."NguoiDung"("NguoiDungId");

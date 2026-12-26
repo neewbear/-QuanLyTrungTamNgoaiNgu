@@ -2,7 +2,8 @@
 -- HE THONG QUAN LY TRUNG TAM NGOAI NGU - TIN HOC
 -- KHOA CHINH VA RANG BUOC UNIQUE
 -- PostgreSQL / Supabase
--- File duoc tach tu schema dump hien tai; giu nguyen logic SQL.
+-- Dong bo tu trung_tam_ngoai_ngu_backend/schema.sql (ban chuan, 26/12/2026).
+-- 15 PK + 10 UNIQUE cua 15 bang loi; 8 bang mo rong da khai bao PK/UNIQUE inline trong 01_TaoBang.sql.
 -- ============================================================
 
 ALTER TABLE ONLY public."BuoiHoc"
@@ -79,3 +80,6 @@ ALTER TABLE ONLY public."NguoiDung"
 
 ALTER TABLE ONLY public."PhongHoc"
     ADD CONSTRAINT "UQ_PhongHoc_TenPhong" UNIQUE ("TenPhong");
+
+-- Tong cong toan schema: 23 khoa chinh + 12 rang buoc UNIQUE (10 ALTER o tren + UQ_DonGiaThuLao_Mon_TrinhDo, UQ_BaiLam_BaiTap_HocVien inline).
+-- Unique index bo phan UX_YeuCauHuyDangKy_ChoDuyet nam trong 05_ChiMuc.sql.
