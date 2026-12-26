@@ -5,13 +5,23 @@ import '../core/formatters.dart';
 import '../models/models.dart';
 import '../services/api_client.dart';
 import '../services/session.dart';
+import '../widgets/class_code.dart';
 import '../widgets/common.dart';
+import '../widgets/lms_cards.dart';
+import 'assignment_detail_screen.dart';
+import 'assignments_screen.dart';
 import 'attendance_screen.dart';
+import 'class_detail_screen.dart';
+import 'courses_screen.dart';
 import 'grades_screen.dart';
+import 'materials_screen.dart';
+import 'news_detail_screen.dart';
+import 'news_screen.dart';
 import 'notices_screen.dart';
 import 'profile_screen.dart';
 import 'register_class_screen.dart';
 import 'schedule_screen.dart';
+import 'support_screen.dart';
 import 'tuition_screen.dart';
 
 class HomeShell extends StatefulWidget {
@@ -29,8 +39,8 @@ class _HomeShellState extends State<HomeShell> {
     final tabs = [
       HomeTab(onOpenTab: (index) => setState(() => _index = index)),
       const ScheduleScreen(),
-      const GradesScreen(),
-      const ProfileScreen(),
+      const GradesScreen(embedded: true),
+      const ProfileScreen(embedded: true),
     ];
 
     return Scaffold(
@@ -79,6 +89,8 @@ class _HomeTabState extends State<HomeTab> {
   List<MyClass> _classes = [];
   List<AttendanceItem> _attendance = [];
   List<DebtItem> _debts = [];
+  List<NoticeItem> _latestNotices = [];
+  int _unreadNotices = 0;
   bool _loading = true;
   String? _error;
 
@@ -99,6 +111,7 @@ class _HomeTabState extends State<HomeTab> {
         ApiClient.get('/client/lop-cua-toi'),
         ApiClient.get('/client/chuyen-can'),
         ApiClient.get('/client/cong-no'),
+        ApiClient.get('/client/thong-bao?trang_thai=chua_doc'),
       ]);
       if (!mounted) return;
       setState(() {
@@ -112,6 +125,10 @@ class _HomeTabState extends State<HomeTab> {
         _debts = (results[3] as List<dynamic>)
             .map((e) => DebtItem.fromJson(e as Map<String, dynamic>))
             .toList();
+        _latestNotices = (results[4] as List<dynamic>? ?? const [])
+            .map((e) => NoticeItem.fromJson(e as Map<String, dynamic>))
+            .toList();
+        _unreadNotices = _latestNotices.length;
         _loading = false;
       });
     } on ApiException catch (e) {
@@ -131,96 +148,75 @@ class _HomeTabState extends State<HomeTab> {
     }
   }
 
+  Future<void> _openNotices() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const NoticesScreen()),
+    );
+    if (mounted) await _load();
+  }
+
   Future<void> _openRegisterClass() async {
-    // Màn đăng ký trả về true khi đã ghi danh thành công để tổng quan tải lại.
-    final changed = await Navigator.push<bool>(
+    // Màn Đăng ký học phần có thể đăng ký lớp mới hoặc gửi yêu cầu hủy → tải lại tổng quan.
+    await Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => const RegisterClassScreen()),
     );
-    if (changed == true && mounted) {
-      await _load();
-    }
+    if (mounted) await _load();
   }
 
-  Future<void> _cancelEnrollment(MyClass item) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Hủy đăng ký lớp'),
-        content: Text(
-          'Hủy đăng ký lớp ${item.maLop} — ${item.tenKhoaHoc}?\n'
-          'Bạn có thể hoàn tác ngay sau khi hủy.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Giữ lại'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.danger),
-            child: const Text('Hủy đăng ký'),
-          ),
-        ],
+  Future<void> _openClass(int lopId) async {
+    if (lopId <= 0) return;
+    final changed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => ClassDetailScreen(lopId: lopId)),
+    );
+    if (changed == true && mounted) await _load();
+  }
+
+  Future<void> _openAssignment(int baiTapId) async {
+    if (baiTapId <= 0) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AssignmentDetailScreen(baiTapId: baiTapId),
       ),
     );
-    if (confirmed != true || !mounted) return;
-
-    try {
-      await ApiClient.delete('/client/dang-ky/${item.ghiDanhId}');
-      if (!mounted) return;
-      setState(() {
-        _classes.removeWhere((row) => row.ghiDanhId == item.ghiDanhId);
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đã hủy đăng ký lớp ${item.maLop}'),
-          duration: const Duration(seconds: 8),
-          action: SnackBarAction(
-            label: 'Hoàn tác',
-            onPressed: () => _undoCancel(item),
-          ),
-        ),
-      );
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Không hủy được đăng ký. Vui lòng thử lại.'),
-        ),
-      );
-    }
+    if (mounted) await _load();
   }
 
-  Future<void> _undoCancel(MyClass item) async {
-    try {
-      await ApiClient.post('/client/dang-ky', {'lop_id': item.lopId});
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Đã khôi phục đăng ký lớp ${item.maLop}')),
-      );
-      await _load();
-    } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Không hoàn tác được: ${e.message}')),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Không hoàn tác được. Vui lòng thử lại.')),
-      );
-    }
+  Future<void> _openNews(int newsId) async {
+    if (newsId <= 0) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => NewsDetailScreen(newsId: newsId)),
+    );
   }
 
-  double get _attendanceRate {
-    final total = _attendance.fold<int>(0, (sum, item) => sum + item.tongBuoi);
-    final attended = _attendance.fold<int>(0, (sum, item) => sum + item.coMat);
-    if (total == 0) return 0;
+  Future<void> _openModule(String title, WidgetBuilder builder) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (routeContext) => Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: builder(routeContext),
+        ),
+      ),
+    );
+    if (mounted) await _load();
+  }
+
+  double? get _attendanceRate {
+    final attendedItems = _attendance.where((e) => e.tongBuoi > 0).toList();
+    final total = attendedItems.fold<int>(
+      0,
+      (sum, item) => sum + item.tongBuoi,
+    );
+    final attended = attendedItems.fold<int>(
+      0,
+      (sum, item) => sum + item.coMat,
+    );
+    if (total == 0) return null;
     return attended * 100 / total;
   }
 
@@ -273,7 +269,9 @@ class _HomeTabState extends State<HomeTab> {
                           Expanded(
                             child: StatCard(
                               label: 'Chuyên cần',
-                              value: '${_attendanceRate.toStringAsFixed(0)}%',
+                              value: _attendanceRate == null
+                                  ? '--'
+                                  : '${_attendanceRate!.toStringAsFixed(0)}%',
                               icon: Icons.fact_check_outlined,
                               color: AppTheme.success,
                               background: const Color(0xFFE8F7EE),
@@ -296,6 +294,15 @@ class _HomeTabState extends State<HomeTab> {
                         ],
                       ),
                       const SizedBox(height: 14),
+                      if (_classes.any((c) => c.biKhoaHocPhi)) ...[
+                        const SoftBanner(
+                          icon: Icons.lock_outline,
+                          color: AppTheme.danger,
+                          text:
+                              'Có lớp đã bắt đầu nhưng chưa hoàn tất học phí — bạn chưa đủ điều kiện học (không xem được tài liệu, nộp bài tập, điểm danh) cho tới khi đóng đủ học phí.',
+                        ),
+                        const SizedBox(height: 14),
+                      ],
                       Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 820),
@@ -350,6 +357,7 @@ class _HomeTabState extends State<HomeTab> {
                           ),
                         ),
                       ),
+                      if (_latestNotices.isNotEmpty) _buildLatestNoticeCard(),
                       SectionTitle(
                         'Lớp đang học',
                         action: TextButton(
@@ -402,23 +410,24 @@ class _HomeTabState extends State<HomeTab> {
                             title: 'Chuyên cần',
                             subtitle: 'Tỷ lệ vắng theo lớp',
                             color: AppTheme.success,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const AttendanceScreen(),
-                              ),
-                            ),
+                            onTap: () async {
+                              await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const AttendanceScreen(),
+                                ),
+                              );
+                              if (mounted) await _load();
+                            },
                           ),
                           FeatureTile(
                             icon: Icons.account_balance_wallet_outlined,
                             title: 'Học phí',
-                            subtitle: 'Công nợ & thanh toán',
+                            subtitle: 'Công nợ & lịch sử',
                             color: AppTheme.warning,
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const TuitionScreen(),
-                              ),
+                            onTap: () => _openModule(
+                              'Học phí',
+                              (_) => const TuitionScreen(embedded: true),
                             ),
                           ),
                           FeatureTile(
@@ -426,19 +435,66 @@ class _HomeTabState extends State<HomeTab> {
                             title: 'Thông báo',
                             subtitle: 'Tin từ lớp học',
                             color: const Color(0xFF0891B2),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const NoticesScreen(),
+                            onTap: _openNotices,
+                          ),
+                          FeatureTile(
+                            icon: Icons.add_circle_outline,
+                            title: 'Đăng ký học phần',
+                            subtitle: 'Đăng ký lớp & yêu cầu hủy',
+                            color: const Color(0xFFDB2777),
+                            onTap: _openRegisterClass,
+                          ),
+                          FeatureTile(
+                            icon: Icons.school_outlined,
+                            title: 'Khóa học',
+                            subtitle: 'Khóa học & lớp của tôi',
+                            color: const Color(0xFF0E7490),
+                            onTap: () => _openModule(
+                              'Khóa học',
+                              (_) => CoursesScreen(onOpenClass: _openClass),
+                            ),
+                          ),
+                          FeatureTile(
+                            icon: Icons.menu_book_outlined,
+                            title: 'Tài liệu',
+                            subtitle: 'Giáo trình, bài đọc',
+                            color: AppTheme.primary,
+                            onTap: () => _openModule(
+                              'Tài liệu',
+                              (_) => const MaterialsScreen(),
+                            ),
+                          ),
+                          FeatureTile(
+                            icon: Icons.assignment_outlined,
+                            title: 'Bài tập',
+                            subtitle: 'Nộp bài & kết quả',
+                            color: const Color(0xFFB45309),
+                            onTap: () => _openModule(
+                              'Bài tập',
+                              (_) => AssignmentsScreen(
+                                onOpenAssignment: _openAssignment,
                               ),
                             ),
                           ),
                           FeatureTile(
-                            icon: Icons.add_circle_outline,
-                            title: 'Đăng ký lớp',
-                            subtitle: 'Lớp còn chỗ',
-                            color: const Color(0xFFDB2777),
-                            onTap: _openRegisterClass,
+                            icon: Icons.newspaper_outlined,
+                            title: 'Tin tức',
+                            subtitle: 'Sự kiện trung tâm',
+                            color: const Color(0xFF6D28D9),
+                            onTap: () => _openModule(
+                              'Tin tức',
+                              (_) => NewsScreen(onOpenNews: _openNews),
+                            ),
+                          ),
+                          FeatureTile(
+                            icon: Icons.support_agent_outlined,
+                            title: 'Hỗ trợ',
+                            subtitle: 'Gửi yêu cầu, góp ý',
+                            color: AppTheme.success,
+                            onTap: () => _openModule(
+                              'Hỗ trợ',
+                              (_) => const SupportScreen(),
+                            ),
                           ),
                         ],
                       ),
@@ -457,6 +513,7 @@ class _HomeTabState extends State<HomeTab> {
     final initial = name.trim().isEmpty ? 'HV' : name.trim()[0].toUpperCase();
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 48, 20, 24),
+      clipBehavior: Clip.antiAlias,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -468,122 +525,298 @@ class _HomeTabState extends State<HomeTab> {
           bottomRight: Radius.circular(28),
         ),
       ),
-      child: Row(
+      child: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.all(2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: AppTheme.accent.withValues(alpha: 0.9),
-                width: 1.6,
-              ),
-            ),
-            child: CircleAvatar(
-              radius: 24,
-              backgroundColor: Colors.white.withValues(alpha: 0.2),
-              child: Text(
-                initial,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w700,
-                ),
+          Positioned(right: -34, top: -42, child: _headerRing(126, 0.10)),
+          Positioned(right: 48, bottom: -66, child: _headerRing(112, 0.06)),
+          Positioned(
+            right: 104,
+            top: 22,
+            child: Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: AppTheme.accent.withValues(alpha: 0.75),
+                shape: BoxShape.circle,
               ),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Xin chào,',
-                  style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 13),
-                ),
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppTheme.accent.withValues(alpha: 0.9),
+                    width: 1.6,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  '${user?.roleLabel ?? 'Học viên'} • @${user?.tenDangNhap ?? ''}',
-                  style: const TextStyle(
-                    color: Color(0xCCFFFFFF),
-                    fontSize: 12,
+                child: CircleAvatar(
+                  radius: 24,
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: _load,
-            tooltip: 'Làm mới',
-            icon: const Icon(Icons.refresh, color: Colors.white),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Xin chào,',
+                      style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 13),
+                    ),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${user?.roleLabel ?? 'Học viên'} • @${user?.tenDangNhap ?? ''}',
+                      style: const TextStyle(
+                        color: Color(0xCCFFFFFF),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              _buildNotificationButton(),
+            ],
           ),
         ],
       ),
     );
   }
 
-  Widget _buildClassCard(MyClass item) {
-    final percent = (item.progress * 100).round();
-    return Container(
-      width: 260,
-      margin: const EdgeInsets.only(right: 10),
+  Widget _buildLatestNoticeCard() {
+    final latest = _latestNotices.first;
+    final meta = [
+      if (latest.maLop.isNotEmpty) latest.maLop,
+      if (latest.tenKhoaHoc.isNotEmpty) latest.tenKhoaHoc,
+      if (latest.dangLuc != null && latest.dangLuc!.isNotEmpty)
+        formatDateTime(latest.dangLuc),
+    ].join(' • ');
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
       child: InfoCard(
+        onTap: _openNotices,
         padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    item.maLop,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF111827),
-                    ),
+                Container(
+                  width: 4,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    color: AppTheme.accent,
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                StatusChip(
-                  label: enrollmentStatusLabel(item.trangThai),
-                  color: AppTheme.success,
+                const SizedBox(width: 8),
+                const Text(
+                  'Thông báo mới',
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF111827),
+                  ),
                 ),
-                PopupMenuButton<String>(
-                  tooltip: 'Tùy chọn lớp học',
-                  padding: EdgeInsets.zero,
-                  icon: const Icon(Icons.more_vert, size: 19),
-                  onSelected: (value) {
-                    if (value == 'cancel') _cancelEnrollment(item);
-                  },
-                  itemBuilder: (context) => const [
-                    PopupMenuItem(
-                      value: 'cancel',
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.delete_outline,
-                            size: 18,
-                            color: AppTheme.danger,
-                          ),
-                          SizedBox(width: 8),
-                          Text('Hủy đăng ký'),
-                        ],
+                const Spacer(),
+                if (_unreadNotices > 0)
+                  StatusChip(
+                    label: '$_unreadNotices chưa đọc',
+                    color: const Color(0xFFA56A1F),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const IconBadge(
+                  icon: Icons.campaign_outlined,
+                  color: AppTheme.primary,
+                  size: 38,
+                  iconSize: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        latest.tieuDe,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          height: 1.3,
+                          color: Color(0xFF111827),
+                        ),
                       ),
-                    ),
-                  ],
+                      if (meta.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          meta,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: AppTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                      if (latest.noiDung.trim().isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          latest.noiDung.trim(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.35,
+                            color: Color(0xFF4B5563),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(
+                  _unreadNotices > 1
+                      ? 'Xem tất cả $_unreadNotices thông báo'
+                      : 'Xem thông báo',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primary,
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: AppTheme.primary,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _headerRing(double size, double alpha) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: alpha * 0.55),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: alpha + 0.06),
+          width: 1.4,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotificationButton() {
+    final count = _unreadNotices;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        IconButton(
+          onPressed: _openNotices,
+          tooltip: count > 0 ? 'Thông báo ($count chưa đọc)' : 'Thông báo',
+          icon: const Icon(
+            Icons.notifications_none_rounded,
+            color: Colors.white,
+          ),
+        ),
+        if (count > 0)
+          Positioned(
+            right: 2,
+            top: 2,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+              constraints: const BoxConstraints(minWidth: 18),
+              decoration: BoxDecoration(
+                color: AppTheme.danger,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppTheme.primaryDark, width: 1.5),
+              ),
+              child: Text(
+                count > 99 ? '99+' : '$count',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildClassCard(MyClass item) {
+    final percent = item.progressPercent;
+    final statusLabel = item.biKhoaHocPhi
+        ? 'Chưa đủ ĐK học'
+        : item.trangThaiLop.isNotEmpty
+        ? classStatusLabel(item.trangThaiLop)
+        : enrollmentStatusLabel(item.trangThai);
+    final statusColor = item.biKhoaHocPhi
+        ? AppTheme.danger
+        : item.trangThaiLop.isNotEmpty
+        ? classStatusColor(item.trangThaiLop)
+        : AppTheme.success;
+    final info = languageInfoForClassCode(item.maLop);
+    return Container(
+      width: 260,
+      margin: const EdgeInsets.only(right: 10),
+      child: InfoCard(
+        padding: const EdgeInsets.all(14),
+        onTap: () => _openClass(item.lopId),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ClassCodeChip(item.maLop, large: true),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                StatusChip(label: statusLabel, color: statusColor),
               ],
             ),
             const SizedBox(height: 4),
@@ -621,15 +854,24 @@ class _HomeTabState extends State<HomeTab> {
                 value: item.progress,
                 minHeight: 6,
                 backgroundColor: const Color(0xFFE5E7EB),
-                color: AppTheme.primary,
+                color: info.color,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Đã học ${item.coMat}/${item.tongBuoi} buổi ($percent%)',
-              style: const TextStyle(
+              item.biKhoaHocPhi
+                  ? 'Nợ ${formatCompactMoney(item.conNo)} • Chưa đủ điều kiện học'
+                  : 'Đã học ${item.daHoc}/${item.tongBuoi} buổi ($percent%)',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
                 fontSize: 10.5,
-                color: AppTheme.textSecondary,
+                fontWeight: item.biKhoaHocPhi
+                    ? FontWeight.w700
+                    : FontWeight.normal,
+                color: item.biKhoaHocPhi
+                    ? AppTheme.danger
+                    : AppTheme.textSecondary,
               ),
             ),
           ],
