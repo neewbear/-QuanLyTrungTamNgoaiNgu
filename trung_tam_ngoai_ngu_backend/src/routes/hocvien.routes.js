@@ -3,6 +3,7 @@ const bcrypt = require('bcrypt');
 const db = require('../config/db');
 const { authenticate, authorize } = require('../middleware/auth');
 const asyncHandler = require('../utils/asyncHandler');
+const { findEnrollmentConflict } = require('../utils/scheduleConflict');
 
 const STUDENT_SELECT = `
   SELECT hv."HocVienId" AS id, hv."NguoiDungId" AS nguoi_dung_id,
@@ -83,7 +84,7 @@ router.get('/:id/chuyen-can', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asy
     FROM "GhiDanh" gd
     JOIN "LopHoc" l ON l."LopHocId" = gd."LopHocId"
     JOIN "KhoaHoc" k ON k."KhoaHocId" = l."KhoaHocId"
-    LEFT JOIN "BuoiHoc" b ON b."LopHocId" = l."LopHocId"
+    LEFT JOIN "BuoiHoc" b ON b."LopHocId" = l."LopHocId" AND b."TrangThai" <> 'Huy'
     LEFT JOIN "DiemDanh" dd ON dd."BuoiHocId" = b."BuoiHocId" AND dd."HocVienId" = gd."HocVienId"
     WHERE gd."HocVienId"=$1 AND gd."TrangThai"='DangHoc'${filter}
     GROUP BY l."LopHocId", k."Ten"
@@ -101,16 +102,41 @@ router.get('/:id/bang-diem', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyn
   const r = await db.query(`
     SELECT d."HocVienId" AS hoc_vien_id, d."LopHocId" AS lop_id,
            dd."DauDiemId" AS dau_diem_id, dd."Ten" AS dau_diem,
-           dd."HeSo" AS he_so, d."DiemSo" AS diem_so, d."CongBo" AS cong_bo
+           dd."HeSo" AS he_so, d."DiemSo" AS diem_so, d."CongBo" AS cong_bo,
+           l."TrangThai" AS trang_thai_lop,
+           (SELECT COUNT(*)::int FROM "DauDiem" dd2 WHERE dd2."KhoaHocId" = l."KhoaHocId") AS tong_dau_diem
     FROM "Diem" d
     JOIN "DauDiem" dd ON dd."DauDiemId" = d."DauDiemId"
+    JOIN "LopHoc" l ON l."LopHocId" = d."LopHocId"
     WHERE d."HocVienId"=$1${filter}
     ORDER BY d."LopHocId", dd."DauDiemId"`, params);
-  const tongHeSo = r.rows.reduce((s, x) => s + Number(x.he_so), 0);
-  const tongDiem = r.rows.reduce((s, x) => s + Number(x.diem_so) * Number(x.he_so), 0);
+  // Chỉ tính điểm tổng kết cho lớp đã kết thúc và học viên đã có đủ đầu điểm của khóa.
+  const byClass = new Map();
+  for (const row of r.rows) {
+    if (!byClass.has(row.lop_id)) {
+      byClass.set(row.lop_id, {
+        trang_thai_lop: row.trang_thai_lop,
+        tong_dau_diem: Number(row.tong_dau_diem) || 0,
+        rows: []
+      });
+    }
+    byClass.get(row.lop_id).rows.push(row);
+  }
+  let tongCacLop = 0;
+  let soLopTinh = 0;
+  for (const cls of byClass.values()) {
+    if (cls.trang_thai_lop !== 'DA_KET_THUC' || cls.tong_dau_diem <= 0) continue;
+    if (cls.rows.length < cls.tong_dau_diem) continue;
+    const tongHeSo = cls.rows.reduce((s, x) => s + Number(x.he_so), 0);
+    const tongDiem = cls.rows.reduce((s, x) => s + Number(x.diem_so) * Number(x.he_so), 0);
+    if (tongHeSo > 0) {
+      tongCacLop += tongDiem / tongHeSo;
+      soLopTinh += 1;
+    }
+  }
   res.json({
-    bang_diem: r.rows,
-    diem_tong_ket: tongHeSo > 0 ? Number((tongDiem / tongHeSo).toFixed(2)) : null
+    bang_diem: r.rows.map(({ trang_thai_lop, tong_dau_diem, ...rest }) => rest),
+    diem_tong_ket: soLopTinh > 0 ? Number((tongCacLop / soLopTinh).toFixed(2)) : null
   });
 }));
 
@@ -140,6 +166,12 @@ router.post('/ghi-danh', authenticate, authorize('ADMIN'), asyncHandler(async (r
     if (existed.rowCount) {
       await client.query('ROLLBACK');
       return res.status(409).json({ message: 'Học viên đã ghi danh lớp này' });
+    }
+    // Không ghi danh lớp trùng thứ + giờ + khoảng ngày với lớp học viên đang học / bảo lưu.
+    const conflict = await findEnrollmentConflict(client, hoc_vien_id, lop_id);
+    if (conflict) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ message: conflict.message, conflict });
     }
     const result = await client.query(`
       INSERT INTO "GhiDanh"("HocVienId","LopHocId","TrangThai")
