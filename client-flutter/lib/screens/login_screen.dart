@@ -75,44 +75,11 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _showServerDialog() async {
-    final controller = TextEditingController(text: Session.baseUrl);
     final result = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Địa chỉ máy chủ API'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Emulator: http://10.0.2.2:3000\n'
-              'Máy thật: http://<IP-laptop>:3000\n'
-              'Render: https://<ten-service>.onrender.com',
-              style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(hintText: 'http://...'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Hủy'),
-          ),
-          FilledButton(
-            onPressed: () =>
-                Navigator.pop(dialogContext, controller.text.trim()),
-            child: const Text('Lưu'),
-          ),
-        ],
-      ),
+      builder: (_) => _ServerDialog(initialUrl: Session.baseUrl),
     );
 
-    controller.dispose();
     if (result == null || result.isEmpty) return;
     if (!result.startsWith('http://') && !result.startsWith('https://')) {
       if (!mounted) return;
@@ -185,20 +152,32 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 children: [
                   Container(
-                    width: 82,
-                    height: 82,
+                    width: 98,
+                    height: 98,
+                    alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppTheme.accent.withValues(alpha: 0.9),
-                        width: 2,
+                        color: Colors.white.withValues(alpha: 0.18),
+                        width: 1,
                       ),
                     ),
-                    child: const Icon(
-                      Icons.school,
-                      color: Colors.white,
-                      size: 44,
+                    child: Container(
+                      width: 82,
+                      height: 82,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppTheme.accent.withValues(alpha: 0.9),
+                          width: 2,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.school,
+                        color: Colors.white,
+                        size: 44,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -409,6 +388,66 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ServerDialog extends StatefulWidget {
+  final String initialUrl;
+
+  const _ServerDialog({required this.initialUrl});
+
+  @override
+  State<_ServerDialog> createState() => _ServerDialogState();
+}
+
+class _ServerDialogState extends State<_ServerDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialUrl);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Địa chỉ máy chủ API'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Emulator: http://10.0.2.2:3000\n'
+            'Máy thật: http://<IP-laptop>:3000\n'
+            'Render: https://<ten-service>.onrender.com',
+            style: TextStyle(fontSize: 12, color: AppTheme.textSecondary),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _controller,
+            keyboardType: TextInputType.url,
+            decoration: const InputDecoration(hintText: 'http://...'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Hủy'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: const Text('Lưu'),
+        ),
+      ],
     );
   }
 }
