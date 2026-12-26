@@ -1,10 +1,10 @@
 KIỂM THỬ HỆ THỐNG SAO LA – KẾT QUẢ CHẠY LẠI NGÀY 26/12/2026
-Phiên bản: commit 00eb2dc (seed rebuild 26/12/2026 lần 2; pglite-data.tar.gz 5.132.695 bytes)
+Phiên bản: sau commit e281e32 + đợt bổ sung nhập điểm/lớp học 26/12 (seed rebuild 26/12/2026 lần 2; pglite-data.tar.gz 5.132.695 bytes)
 Môi trường: Windows 11, Node.js 20.19.5, backend Express (NODE_ENV=test), CSDL PGlite sao chép từ pglite-data sang thư mục tạm
-Ghi chú: cả 5 bộ chạy trên bản sao PGlite tạm, không sửa pglite-data gốc; mỗi bộ API dùng một bản sao mới.
+Ghi chú: cả 4 bộ API + 2 bộ kiểm tra dữ liệu chạy trên bản sao PGlite tạm, không sửa pglite-data gốc; mỗi bộ API dùng một bản sao mới.
 
 ================================================================================
-[1/5] node scripts/test-25-cases.js  (API_URL=http://127.0.0.1:3011, exit 0)
+[1/6] node scripts/test-25-cases.js  (API_URL=http://127.0.0.1:3011, exit 0)
 ================================================================================
 PASS  TC01 GET /health trả 200  [HTTP 200]
 PASS  TC02 Đăng nhập ADMIN  [HTTP 200]
@@ -55,7 +55,7 @@ PASS  TC44 Client xem lịch sử đóng tiền  [HTTP 200, 3 phiếu]
 Tổng: 44 test  |  PASS: 44  |  FAIL: 0
 
 ================================================================================
-[2/5] node scripts/test-admin-content.js  (API_URL=http://127.0.0.1:3012, exit 0)
+[2/6] node scripts/test-admin-content.js  (API_URL=http://127.0.0.1:3012, exit 0)
 ================================================================================
 PASS  thong-bao: validate tiêu đề/nội dung/lớp sai -> 400/404
 PASS  thong-bao: admin đăng lớp 19 -> 201
@@ -110,7 +110,7 @@ PASS  tin-tuc: xóa -> 200, xóa lại -> 404
 Kết quả: 49 PASS / 0 FAIL
 
 ================================================================================
-[3/5] node scripts/test-tuition-gate.js  (API_URL=http://127.0.0.1:3013, exit 0)
+[3/6] node scripts/test-tuition-gate.js  (API_URL=http://127.0.0.1:3013, exit 0)
 ================================================================================
 PASS  seed: /cong-no trả 200 và có khoản nợ mẫu
 PASS  seed: mọi khoản nợ mẫu đều ở lớp chưa khai giảng nên chưa bị khóa học
@@ -154,7 +154,22 @@ PASS  sau thu đủ: ADMIN nhập điểm được cho học viên (201)
 Kết quả: 38 PASS / 0 FAIL
 
 ================================================================================
-[4/5] npm run check-seed  (PGLITE_DATA_DIR = bản sao tạm, exit 0)
+[4/6] node scripts/test-grade-rules.js  (API_URL=http://127.0.0.1:3014, exit 0)
+================================================================================
+PASS  tìm đủ lớp mẫu: sắp khai giảng, đang học chưa mở điểm, đang học đã mở, đã kết thúc
+PASS  lớp sắp khai giảng: POST /diem Chuyên cần -> 409 chưa khai giảng
+PASS  lớp sắp khai giảng: PATCH /diem/cong-bo -> 409
+PASS  lớp đang học chưa qua buổi 10 + 3 ngày: POST /diem Chuyên cần -> 409
+PASS  lớp đang học chưa qua buổi 10 + 3 ngày: POST /diem Giữa kỳ -> 409
+PASS  lớp đang học chưa qua buổi 10 + 3 ngày: POST /diem Cuối kỳ -> 409
+PASS  lớp đang học đã qua buổi 10 + 3 ngày: POST /diem Chuyên cần -> 201
+PASS  lớp đang học chưa kết thúc: POST /diem Cuối kỳ -> 409
+PASS  lớp đã kết thúc: POST /diem Cuối kỳ -> 201
+
+Kết quả: 9 PASS / 0 FAIL
+
+================================================================================
+[5/6] npm run check-seed  (PGLITE_DATA_DIR = bản sao tạm, exit 0)
 ================================================================================
 === Kiem tra so luong du lieu mau ===
 Bang               Thuc te   Toi thieu  Ket qua
@@ -224,7 +239,7 @@ Co yeu cau huy mau cho duyet va bi tu choi                : OK
 Du lieu mau dat yeu cau.
 
 ================================================================================
-[5/5] npm run check-schedule  (PGLITE_DATA_DIR = bản sao tạm, exit 0)
+[6/6] npm run check-schedule  (PGLITE_DATA_DIR = bản sao tạm, exit 0)
 ================================================================================
 === Kiem tra lich hoc va si so ===
 Trung phong hoc:        OK
@@ -246,6 +261,7 @@ TỔNG HỢP
 test-25-cases.js      : 44 PASS / 0 FAIL
 test-admin-content.js : 49 PASS / 0 FAIL
 test-tuition-gate.js  : 38 PASS / 0 FAIL
+test-grade-rules.js   : 9 PASS / 0 FAIL
 check-seed            : đạt (exit 0)
 check-schedule        : đạt (exit 0)
-Tổng 3 bộ API tự động : 131/131 PASS (44 + 49 + 38)
+Tổng 4 bộ API tự động : 140/140 PASS (44 + 49 + 38 + 9)

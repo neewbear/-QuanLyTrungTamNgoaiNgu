@@ -4,7 +4,7 @@
 
 - Ngày chạy: **25–26/12/2026**
 - Môi trường: Windows 11, Node.js 20.19.5, backend Express chạy cổng `3000`, CSDL PGlite nạp từ `schema.sql` + `seed.sql`; emulator Pixel 7 (Android 17 / API 37) cho Android Admin và Flutter Client
-- Bộ test tự động: `scripts/test-25-cases.js` (44 test case), `scripts/test-admin-content.js` (49 kiểm tra API quản trị nội dung lớp), `scripts/test-tuition-gate.js` (38 kiểm tra quy ước học phí trước khai giảng), ngoài ra còn bộ kiểm tra API client (284 kiểm tra), API admin (130 kiểm tra), `npm run check-seed`, `npm run check-schedule`
+- Bộ test tự động: `scripts/test-25-cases.js` (44 test case), `scripts/test-admin-content.js` (49 kiểm tra API quản trị nội dung lớp), `scripts/test-tuition-gate.js` (38 kiểm tra quy ước học phí trước khai giảng), `scripts/test-grade-rules.js` (9 kiểm tra quy tắc thời điểm nhập điểm), ngoài ra còn bộ kiểm tra API client (284 kiểm tra), API admin (130 kiểm tra), `npm run check-seed`, `npm run check-schedule`
 - Lệnh chạy:
 
 ```powershell
@@ -16,6 +16,7 @@ node scripts/test-25-cases.js
 # Chạy trên bản sao PGlite tạm của dữ liệu mẫu (API_URL trỏ tới server dùng bản sao đó)
 $env:API_URL="http://127.0.0.1:3000"; node scripts/test-admin-content.js
 $env:API_URL="http://127.0.0.1:3000"; node scripts/test-tuition-gate.js
+$env:API_URL="http://127.0.0.1:3000"; node scripts/test-grade-rules.js
 npm run check-seed
 npm run check-schedule
 ```
@@ -35,14 +36,16 @@ npm run check-schedule
 | Giao diện thủ công đợt bổ sung Admin 26/12 (UI25–UI33) | 9 | **9** | **0** |
 | Kiểm tra quy ước học phí trước khai giảng 26/12 (`scripts/test-tuition-gate.js`) | 38 | **38** | **0** |
 | Giao diện thủ công đợt bổ sung học phí 26/12 (UI34–UI39) | 6 | **6** | **0** |
-| **Tổng** | **607** | **607** | **0** |
+| Kiểm tra quy tắc thời điểm nhập điểm 26/12 (`scripts/test-grade-rules.js`) | 9 | **9** | **0** |
+| Giao diện thủ công đợt bổ sung nhập điểm & khối lớp 26/12 (UI40–UI44) | 5 | **5** | **0** |
+| **Tổng** | **621** | **621** | **0** |
 
 ```text
 ================ KẾT QUẢ ================
 Tổng: 44 test  |  PASS: 44  |  FAIL: 0
 ```
 
-> Log chạy lại đầy đủ ngày 26/12/2026 (trên bản sao tạm của `pglite-data`, seed rebuild lần 2): `test-25-cases.js` **44/44**, `test-admin-content.js` **49/49**, `test-tuition-gate.js` **38/38**, `check-seed` và `check-schedule` đạt — xem `docs/test-results.txt`.
+> Log chạy lại đầy đủ ngày 26/12/2026 (trên bản sao tạm của `pglite-data`, seed rebuild lần 2): `test-25-cases.js` **44/44**, `test-admin-content.js` **49/49**, `test-tuition-gate.js` **38/38**, `test-grade-rules.js` **9/9**, `check-seed` và `check-schedule` đạt — xem `docs/test-results.txt`.
 
 ## 2. Kiểm thử API – bộ `test-25-cases.js` (44 test case)
 
@@ -158,6 +161,22 @@ Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (l
 | Chặn điểm danh & nhập điểm | 5 | `POST /diem-danh` học viên bị khóa → 409 kèm thông báo “chưa hoàn tất học phí”; `GET /diem/lop/:id/bang-diem` gắn cờ khóa đúng học viên (không gắn cho người đã đóng đủ); `POST /diem` học viên bị khóa → 409 |
 | Thu một phần (vẫn khóa) → thu đủ (mở khóa ngay) | 11 | Phiếu thu một phần: `da_dong_du=false`, `bi_khoa_hoc_phi=true`, `con_no` giảm đúng, tài liệu vẫn ẩn & bài tập vẫn 409; phiếu thu phần còn lại: `da_dong_du=true`, `bi_khoa_hoc_phi=false`, `du_dieu_kien_hoc=true`, thông báo “mở khóa học”; sau đó `/lop-hoc/:id/hoc-vien`, `/client/lop-cua-toi`, `/client/tai-lieu`, `/client/bai-tap`, `/client/bai-tap/:id`, `/client/lop/:id`, `/client/tong-quan`, `/client/chuyen-can` đều mở khóa; học viên nộp bài 201; ADMIN điểm danh 200; ADMIN nhập điểm 201 |
 
+## 2C. Kiểm thử quy tắc thời điểm nhập điểm – `test-grade-rules.js` (9 kiểm tra)
+
+Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (lần 2), kết quả **9 PASS / 0 FAIL** — log đầy đủ trong `docs/test-results.txt`. Bộ test tự chọn lớp mẫu theo ngày chạy Việt Nam: lớp `SAP_KHAI_GIANG`, lớp `DANG_HOC` chưa qua buổi 10 + 3 ngày, lớp `DANG_HOC` đã qua mốc này, lớp `DA_KET_THUC`.
+
+| # | Nội dung kiểm thử | Kỳ vọng | Kết quả thực tế | KQ |
+|---|---|---|---|---|
+| 1 | Tìm đủ lớp mẫu: sắp khai giảng, đang học chưa mở điểm, đang học đã mở, đã kết thúc | Đủ 4 lớp | `IT1-02-2027` (sắp khai giảng), `IT1-04-2026` (chưa mở), `CN1-02-2026` (đã mở), `ENG1-01-2026` (đã kết thúc) | ✅ |
+| 2 | Lớp sắp khai giảng: `POST /diem` Chuyên cần | 409 kèm “chưa khai giảng” | 409 | ✅ |
+| 3 | Lớp sắp khai giảng: `PATCH /diem/cong-bo` | 409 kèm “chưa khai giảng” | 409 | ✅ |
+| 4 | Lớp đang học chưa qua buổi 10 + 3 ngày: `POST /diem` Chuyên cần | 409 | 409 | ✅ |
+| 5 | Lớp đang học chưa qua buổi 10 + 3 ngày: `POST /diem` Giữa kỳ | 409 | 409 | ✅ |
+| 6 | Lớp đang học chưa qua buổi 10 + 3 ngày: `POST /diem` Cuối kỳ | 409 | 409 | ✅ |
+| 7 | Lớp đang học đã qua buổi 10 + 3 ngày: `POST /diem` Chuyên cần | 201 | 201 | ✅ |
+| 8 | Lớp đang học chưa kết thúc: `POST /diem` Cuối kỳ | 409 kèm “chưa kết thúc” | 409 | ✅ |
+| 9 | Lớp đã kết thúc: `POST /diem` Cuối kỳ | 201 | 201 | ✅ |
+
 ## 3. Kiểm thử giao diện thủ công
 
 | Mã | Thiết bị | Màn hình | Thao tác | Kết quả | KQ |
@@ -201,6 +220,11 @@ Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (l
 | UI37 | Pixel 7 (Android 17) | Flutter – Tổng quan / Học phí / Chuyên cần (học viên nợ phí lớp đang học) | Đăng nhập tài khoản học viên chưa đóng học phí ở lớp ENG1-04-2026; mở Tổng quan, Học phí | Tổng quan: banner đỏ "Có lớp đã bắt đầu nhưng chưa hoàn tất học phí — bạn chưa đủ điều kiện học...", thẻ lớp chip đỏ "Chưa đủ ĐK học"; Học phí: chip "Chưa đủ điều kiện học" + banner đỏ, còn nợ 3.000.000 ₫, hạn 15/11/2026; Chuyên cần hiển thị "--" (chưa có buổi học) | ✅ |
 | UI38 | Pixel 7 (Android 17) | Flutter – Tài liệu / Bài tập / Chi tiết lớp | Với học viên đang bị khóa học phí: mở Tài liệu, Bài tập, Chi tiết lớp | Tài liệu/Bài tập: banner đỏ "… đang tạm ẩn. Vui lòng hoàn tất học phí…", danh sách 0 tài liệu/0 bài tập; Chi tiết lớp: hero "Chưa đủ điều kiện học", "Trạng thái học phí: Chưa đủ điều kiện học", banner đỏ, tab Bài tập (0) / Tài liệu (0) báo cần hoàn tất học phí; lịch học & thông báo lớp vẫn xem bình thường | ✅ |
 | UI39 | Pixel 7 (Android 17) | Admin – Học phí → Flutter | ADMIN bấm Thu tiền đủ 3.000.000 ₫ cho học viên nợ phí lớp đang học; mở lại app học viên | Toast "Đã thu 3.000.000 ₫ của ... • Đã hoàn tất học phí — học viên được mở khóa học"; danh sách công nợ 6 → 5 khoản, tổng 18.300.000 ₫ → 15.300.000 ₫, mất nhãn "Chưa đủ điều kiện học"; app học viên hết banner đỏ, Còn nợ 0, thẻ lớp "Đang học", Tài liệu hiện lại 4 mục & Bài tập 4 mục của ENG1-04-2026 | ✅ |
+| UI40 | Pixel 7 (Android 17) | Admin – Danh sách lớp (khối ngôn ngữ) | Mở Lớp học; quan sát mặc định; chạm khối Tiếng Anh; gõ `fr1` vào ô tìm kiếm rồi xóa | Mặc định 6 khối thu gọn: Tiếng Anh 4 lớp, Tiếng Trung 3, Tiếng Nhật 3, Tiếng Hàn 3, Tiếng Pháp 3, Tin học 4 (chấm màu + mũi tên); chạm Tiếng Anh mở 4 lớp xếp theo mã (`ENG1-01-2026` → `ENG1-04-2026`); tìm `fr1` tự mở khối Tiếng Pháp và chỉ còn 3 lớp FR; xóa từ khóa trở lại danh sách thu gọn | ✅ |
+| UI41 | Pixel 7 (Android 17) | Admin – Chi tiết lớp sắp khai giảng | Mở khối Tiếng Anh → lớp `ENG1-03-2026` (Sắp khai giảng); quan sát nút cạnh Điểm danh và bấm thử | Nút hiển thị “Chưa mở”, `enabled=false` (mờ), bấm không mở màn nhập điểm; trạng thái “Sắp khai giảng” hiển thị đúng | ✅ |
+| UI42 | Pixel 7 (Android 17) | Admin – Nhập điểm (chọn lớp & thời điểm) | Mở Nhập điểm từ Dashboard; xổ ô Chọn lớp học; chọn `FR1-02-2026` (đang học, chưa qua buổi 10 + 3 ngày); xổ Chọn đầu điểm và chọn Cuối kỳ | Ô lớp chỉ gồm lớp đang học/đã kết thúc, xếp theo khối ngôn ngữ (Anh → Trung → Nhật → Hàn → Pháp → Tin học), không có lớp `SAP_KHAI_GIANG`/`HUY`; lớp FR1-02 báo “Chưa đến thời điểm nhập điểm”, ghi rõ “Chuyên cần, Giữa kỳ: mở sau buổi 10 + 3 ngày (từ 06/01/2027)”, “Cuối kỳ: mở sau khi lớp kết thúc”; chọn Cuối kỳ hiện hộp thoại “Chưa thể nhập điểm Cuối kỳ” | ✅ |
+| UI43 | Pixel 7 (Android 17) | Admin – Nhập điểm (sắp xếp & tìm học viên) | Quan sát thứ tự lớp `KR1-02-2026`; gõ `kiet` rồi `nguyen` vào ô tìm học viên | Danh sách xếp alphabetic tiếng Việt (Cấn Đăng Kiệt, Đặng Quang Tuấn, Đinh Công Sơn, Hà Công Kỳ, Hồ Thành Nam…); `kiet` lọc còn “Cấn Đăng Kiệt”; `nguyen` báo “Không tìm thấy học viên phù hợp với từ khóa” | ✅ |
+| UI44 | Pixel 7 (Android 17) | Admin – Nhập điểm (sửa điểm đã công bố) | Lọc `kiet`, đổi điểm `5.40` → `5.50`, bấm Lưu điểm, xác nhận “Cập nhật”; sau đó đổi lại `5.40`, Lưu điểm, xác nhận; mở lớp `ENG1-04-2026` và tìm `hoc` | Hiện hộp thoại xác nhận “Cập nhật điểm đã công bố” (13 đã công bố, 12 học viên); lưu thành công đổi 5.50 rồi hoàn tác về 5.40; lớp ENG1-04 báo “1 học viên chưa hoàn tất học phí — chưa đủ điều kiện nhập điểm”, dòng “Học Viên Nợ Học Phí (chưa hoàn tất học phí)” có ô điểm khóa nhãn “Chưa ĐK” | ✅ |
 
 Ảnh minh chứng nằm trong `docs/assets/`:
 
@@ -208,10 +232,16 @@ Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (l
 |---|---|
 | `admin-login.png` | Đăng nhập Admin |
 | `admin-dashboard.png` | Dashboard + biểu đồ |
-| `admin-class-list.png` | Danh sách lớp kèm lịch |
-| `admin-class-detail.png` | Chi tiết lớp |
+| `admin-class-groups.png` | Danh sách lớp chia 6 khối ngôn ngữ (mặc định thu gọn) |
+| `admin-class-list.png` | Mở khối Tiếng Anh – 4 lớp xếp theo mã |
+| `admin-class-detail-locked.png` | Chi tiết lớp sắp khai giảng – nút “Chưa mở” bị khóa |
+| `admin-class-detail.png` | Chi tiết lớp (ảnh cũ) |
 | `admin-attendance.png` | Điểm danh 4 trạng thái |
-| `admin-grade-entry.png` | Nhập điểm theo đầu điểm |
+| `admin-grade-entry.png` | Nhập điểm theo đầu điểm (lớp đang học, danh sách alphabetic) |
+| `admin-grade-class-options.png` | Ô chọn lớp Nhập điểm – chỉ lớp đang học/đã kết thúc, xếp theo khối ngôn ngữ |
+| `admin-grade-search.png` | Tìm học viên không dấu (`kiet` → Cấn Đăng Kiệt) |
+| `admin-grade-timing-locked.png` | Lớp chưa qua buổi 10 + 3 ngày – chưa đến thời điểm nhập điểm |
+| `admin-grade-tuition-locked.png` | Học viên chưa hoàn tất học phí – ô điểm khóa “Chưa ĐK” |
 | `admin-course-list.png` | Quản lý khóa học |
 | `admin-teacher-list.png` | Quản lý giáo viên |
 | `admin-tuition.png` | Học phí / công nợ |
@@ -253,10 +283,13 @@ Chạy ngày 26/12/2026 trên bản sao PGlite tạm của seed rebuild 26/12 (l
 | 15 | Android 15–17 (targetSdk 37) vẽ tràn viền: thanh công cụ (tiêu đề, nút quay lại, menu) nằm dưới thanh trạng thái, chữ đè lên giờ/pin và không bấm được | Chưa xử lý window insets khi hệ điều hành bắt buộc edge-to-edge | `QuanLyApp` (Application) lắng nghe `onActivityPostCreated`, cộng phần thanh trạng thái vào chiều cao + padding trên của `MaterialToolbar` (`@+id/toolbar`) cho mọi màn hình có toolbar; các màn hình header riêng (Tổng quan, Đăng nhập) giữ nguyên | Đã sửa, UI33 pass |
 | 16 | Menu "Lọc lớp" đặt trên thanh công tác dễ bị thanh trạng thái che, khó bấm | Đặt lọc trong menu overflow của toolbar | Chuyển thành chip **“Lọc lớp: …”** ngay dưới phần mô tả ở 3 màn hình Thông báo / Tài liệu / Bài tập, chọn lớp bằng hộp thoại một lựa chọn | Đã sửa, UI25/UI28/UI29/UI30 pass |
 | 17 | Học viên lớp đã khai giảng nhưng chưa hoàn tất học phí vẫn xem tài liệu, nộp bài, được điểm danh/nhập điểm (trái quy ước “đóng học phí rồi mới được học”); dữ liệu mẫu còn nợ rải rác cả ở lớp đang học | Chưa có ràng buộc điều kiện học theo học phí | Thêm `src/utils/tuition.js` + cờ `bi_khoa_hoc_phi`/`du_dieu_kien_hoc` (suy động từ phiếu thu, không đổi schema): chặn điểm danh/nhập điểm/nộp bài (409), ẩn tài liệu/bài tập của lớp bị khóa, vẫn cho xem lịch/thông báo/công nợ; Admin hiển thị nhãn/banner khóa học ở Học phí, Điểm danh, Nhập điểm; Flutter hiển thị banner/chip khóa và ẩn nội dung; thu đủ là mở khóa ngay; seed chuyển công nợ mẫu về lớp `SAP_KHAI_GIANG`, thêm rule `check-seed` | Đã sửa, 38/38 `test-tuition-gate.js` + UI34–UI39 pass |
+| 18 | Nhập điểm vẫn mở cho lớp `SAP_KHAI_GIANG` (mặc định rơi vào lớp tương lai) và lớp đã hủy; Chuyên cần/Giữa kỳ nhập được trước buổi 10 + 3 ngày | Backend chỉ chặn Cuối kỳ khi lớp chưa kết thúc; Admin chưa lọc lớp theo trạng thái/thời điểm | `POST/PATCH /diem` chặn lớp `SAP_KHAI_GIANG`/`HUY` và Chuyên cần/Giữa kỳ trước buổi 10 + 3 ngày (409); Admin chỉ cho chọn lớp đang học/đã kết thúc, khóa nút Nhập điểm ở lớp sắp khai giảng/đã hủy (“Chưa mở”), hiển thị ngày mở từng đầu điểm, chặn chọn đầu điểm chưa tới thời điểm kèm hộp thoại giải thích | Đã sửa, 9/9 `test-grade-rules.js` + UI41–UI42 pass |
+| 19 | Danh sách lớp dài một cụm khó nhìn; danh sách học viên nhập điểm chưa xếp alphabetic, chưa có bộ lọc tìm theo tên | Adapter lớp hiển thị phẳng; danh sách điểm giữ thứ tự API, không có ô tìm | Lớp học chia 6 khối ngôn ngữ (Anh, Trung, Nhật, Hàn, Pháp, Tin học) có chấm màu + số lớp, mặc định thu gọn và chạm khối để mở; tìm kiếm không dấu tự mở khối khớp; ô chọn lớp ở Điểm danh/Nhập điểm xếp theo khối; danh sách nhập điểm/điểm danh/chi tiết lớp xếp alphabetic tiếng Việt; Nhập điểm có ô tìm không dấu (lọc không làm mất điểm đang nhập) | Đã sửa, UI40/UI43–UI44 pass |
 
 ## 5. Kết luận kiểm thử
 
-- Toàn bộ **284/284** kiểm tra API client, **130/130** kiểm tra API admin (chạy 25/12/2026), **44/44** test `test-25-cases.js`, **49/49** kiểm tra `test-admin-content.js`, **38/38** kiểm tra `test-tuition-gate.js`, `check-seed` và `check-schedule` (chạy lại 26/12/2026 trên seed rebuild lần 2), 10 kiểm tra tính năng mới 26/12 (chuyên cần, lớp còn chỗ, lịch sử thu, công bố điểm + thông báo), 11 kiểm tra trùng lịch và 39 mục kiểm thử giao diện thủ công (UI01–UI39) đều đạt — tổng **607/607**. Log chạy lại các bộ test API/CSDL ngày 26/12/2026 được lưu tại `docs/test-results.txt`.
+- Toàn bộ **284/284** kiểm tra API client, **130/130** kiểm tra API admin (chạy 25/12/2026), **44/44** test `test-25-cases.js`, **49/49** kiểm tra `test-admin-content.js`, **38/38** kiểm tra `test-tuition-gate.js`, **9/9** kiểm tra `test-grade-rules.js`, `check-seed` và `check-schedule` (chạy lại 26/12/2026 trên seed rebuild lần 2), 10 kiểm tra tính năng mới 26/12 (chuyên cần, lớp còn chỗ, lịch sử thu, công bố điểm + thông báo), 11 kiểm tra trùng lịch và 44 mục kiểm thử giao diện thủ công (UI01–UI44) đều đạt — tổng **621/621**. Log chạy lại các bộ test API/CSDL ngày 26/12/2026 được lưu tại `docs/test-results.txt`.
+- Bổ sung quy tắc **thời điểm nhập điểm** (26/12): lớp sắp khai giảng/đã hủy chưa thể nhập hoặc công bố điểm; Chuyên cần/Giữa kỳ chỉ mở sau buổi 10 + 3 ngày; Cuối kỳ chỉ mở khi lớp kết thúc; Admin chỉ chọn lớp đang học/đã kết thúc, tên học viên xếp alphabetic tiếng Việt, tìm kiếm không dấu; lớp học trên Admin chia 6 khối ngôn ngữ thu gọn, chạm khối để xem lớp.
 - Bổ sung quy ước **“đóng học phí trước ngày khai giảng mới đủ điều kiện học”** (26/12): trước khai giảng học viên giữ chỗ dù chưa đóng đủ; từ ngày khai giảng nếu còn nợ thì bị khóa học (`bi_khoa_hoc_phi = true`) — không điểm danh, không nhập điểm, tài liệu & bài tập của lớp bị ẩn/không nộp được; ADMIN thu đủ học phí là mở khóa ngay. Seed rebuild lần 2: công nợ mẫu chỉ còn ở 5 lớp `SAP_KHAI_GIANG`, mọi ghi danh lớp `DANG_HOC`/`DA_KET_THUC` đã đóng đủ (rule mới trong `check-seed`); `pglite-data.tar.gz` đóng gói lại 26/12/2026.
 - Bổ sung đợt 26/12 (quản trị nội dung lớp trên Admin Android + backend): 5 nhóm API mới/siết chặt gồm Thông báo lớp (`/thong-bao` validate + phân quyền lớp), Hỗ trợ học viên (`/ho-tro`), Tài liệu lớp (`/tai-lieu`), Bài tập & chấm bài (`/bai-tap`, gồm `/bai-tap/:id/bai-lam` và `PATCH /bai-tap/bai-lam/:id/cham`), Tin tức (`/tin-tuc`); 6 màn hình Admin mới (Thông báo lớp, Hỗ trợ học viên, Tài liệu lớp, Bài tập & chấm bài, Chấm bài, Tin tức), nút/nhãn trên Dashboard (“Nội dung & hỗ trợ”, “Hỗ trợ học viên (N mới)”), ẩn đúng chức năng với GIÁO VIÊN; `QuanLyApp` xử lý toolbar dưới thanh trạng thái trên Android 17. Trạng thái bài tập đã đóng (`DaDong`) được phản ánh đúng ở `/client/bai-tap` (`trang_thai=DaDong`, `co_the_nop=false`).
 - Bổ sung sau đợt rà soát giao diện/nghiệp vụ: chuyên cần có kế hoạch/đã học/còn lại và trạng thái “Chưa có buổi học”; thông báo công bố điểm tự động; lọc công nợ quá hạn + lịch sử đóng tiền theo học viên + giao dịch gần đây ở Admin; thẻ đăng ký hiện số buổi/lịch/chỗ trống/mô tả; xác nhận khi ADMIN sửa điểm đã công bố; thông báo lưu điểm rõ ràng; tiền hiển thị không số lẻ; khối “Thông báo mới” trên Tổng quan.
