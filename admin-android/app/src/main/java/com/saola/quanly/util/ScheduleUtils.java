@@ -106,4 +106,39 @@ public final class ScheduleUtils {
         format.setTimeZone(VN);
         return format.format(end);
     }
+
+    /**
+     * Thời điểm mở nhập điểm Chuyên cần / Giữa kỳ: sau buổi 10 + 3 ngày (00:00 giờ Việt Nam).
+     * Khớp quy tắc dữ liệu mẫu: ngay_buoi_10 + 3 <= hôm nay.
+     */
+    public static Date midtermOpenDate(List<BuoiHoc> sessions) {
+        if (sessions == null) return null;
+        for (BuoiHoc b : sessions) {
+            if (b == null || "Huy".equals(b.trangThai)) continue;
+            if (b.soThuTu == 10 && !TextUtils.isEmpty(b.ngay) && b.ngay.length() >= 10) {
+                return addDays(b.ngay.substring(0, 10), 3);
+            }
+        }
+        return null;
+    }
+
+    private static Date addDays(String ngay, int days) {
+        Date d = parse("yyyy-MM-dd", ngay);
+        if (d == null) return null;
+        Calendar c = Calendar.getInstance(VN);
+        c.setTime(d);
+        c.add(Calendar.DAY_OF_MONTH, days);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTime();
+    }
+
+    public static String dateLabel(Date date) {
+        if (date == null) return "";
+        SimpleDateFormat format = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
+        format.setTimeZone(VN);
+        return format.format(date);
+    }
 }

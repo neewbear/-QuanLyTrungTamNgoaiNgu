@@ -21,4 +21,13 @@
     <color name="stat_purple">#F5E9EC</color>
     <color name="stat_purple_text">#7A4B57</color>
     <color name="ic_launcher_background">#0E4F5C</color>
+
+    <!-- Màu nhận diện khối ngôn ngữ / môn học (dùng cho chấm màu và tiêu đề nhóm lớp) -->
+    <color name="lang_eng">#0E7C86</color>
+    <color name="lang_cn">#C0564D</color>
+    <color name="lang_jp">#B34B6B</color>
+    <color name="lang_kr">#4F5FA8</color>
+    <color name="lang_fr">#2F7FBF</color>
+    <color name="lang_it">#A2782E</color>
+    <color name="lang_other">#5F7378</color>
 </resources>

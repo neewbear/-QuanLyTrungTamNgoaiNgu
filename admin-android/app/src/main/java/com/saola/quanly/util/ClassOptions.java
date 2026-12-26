@@ -60,6 +60,7 @@ public final class ClassOptions {
                         }
                         result.add(lop);
                     }
+                    SubjectUtils.sortClasses(result);
                     listener.onLoaded(result);
                 } else {
                     listener.onError(ApiUtils.errorMessage(response), response.code());

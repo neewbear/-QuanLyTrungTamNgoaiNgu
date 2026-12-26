@@ -2,7 +2,9 @@ package com.saola.quanly.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -18,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.google.android.material.textfield.TextInputEditText;
 import com.saola.quanly.R;
 import com.saola.quanly.adapter.GradeEditAdapter;
 import com.saola.quanly.api.ApiClient;
@@ -28,10 +31,13 @@ import com.saola.quanly.model.DauDiem;
 import com.saola.quanly.model.DiemRow;
 import com.saola.quanly.model.LopHoc;
 import com.saola.quanly.model.User;
+import com.saola.quanly.util.FormatUtils;
 import com.saola.quanly.util.ScheduleUtils;
 import com.saola.quanly.util.SessionManager;
+import com.saola.quanly.util.SubjectUtils;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +52,7 @@ public class GradeEntryActivity extends AppCompatActivity {
 
     private SessionManager session;
     private MaterialAutoCompleteTextView actLop, actDauDiem;
+    private TextInputEditText edtSearch;
     private TextView tvInfo, tvEmpty;
     private ProgressBar progressBar;
     private MaterialButton btnSave, btnPublish;
@@ -58,6 +65,8 @@ public class GradeEntryActivity extends AppCompatActivity {
     private DauDiem currentAssessment;
     private int presetClassId;
     private boolean classEnded;
+    private boolean midtermOpen;
+    private String midtermOpenLabel = "";
     private boolean lockPublishedForTeacher;
 
     @Override
@@ -80,6 +89,7 @@ public class GradeEntryActivity extends AppCompatActivity {
 
         actLop = findViewById(R.id.actLop);
         actDauDiem = findViewById(R.id.actDauDiem);
+        edtSearch = findViewById(R.id.edtSearch);
         tvInfo = findViewById(R.id.tvInfo);
         tvEmpty = findViewById(R.id.tvEmpty);
         progressBar = findViewById(R.id.progressBar);
@@ -90,6 +100,15 @@ public class GradeEntryActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new GradeEditAdapter();
         recyclerView.setAdapter(adapter);
+
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.filter(s == null ? "" : s.toString());
+                updateFilterEmptyState();
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
 
         actDauDiem.setOnItemClickListener((parent, view, position, id) -> {
             if (position >= 0 && position < assessments.size()) {
@@ -104,6 +123,7 @@ public class GradeEntryActivity extends AppCompatActivity {
 
     private void loadClasses() {
         progressBar.setVisibility(View.VISIBLE);
+        tvEmpty.setVisibility(View.GONE);
         ApiClient.getService().getClasses(null).enqueue(new Callback<List<LopHoc>>() {
             @Override
             public void onResponse(Call<List<LopHoc>> call, Response<List<LopHoc>> response) {
@@ -111,37 +131,45 @@ public class GradeEntryActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
                     classes.clear();
                     User user = session.getUser();
+                    LopHoc presetLocked = null;
                     for (LopHoc lop : response.body()) {
                         if (user != null && "GIAO_VIEN".equals(user.vaiTro)
                                 && user.giaoVienId != null && lop.giaoVienId != user.giaoVienId) {
                             continue;
                         }
+                        boolean lockedStatus = "SAP_KHAI_GIANG".equals(lop.trangThai)
+                                || "HUY".equals(lop.trangThai);
+                        if (presetClassId > 0 && lop.id == presetClassId && lockedStatus) {
+                            presetLocked = lop;
+                        }
+                        // Chỉ đưa vào danh sách nhập điểm các lớp đang học / đã kết thúc.
+                        if (lockedStatus) continue;
                         classes.add(lop);
                     }
-                    List<String> names = new ArrayList<>();
+                    if (classes.isEmpty() && presetLocked != null) {
+                        classes.add(presetLocked);
+                    } else {
+                        SubjectUtils.sortClasses(classes);
+                    }
+                    final List<String> names = new ArrayList<>();
                     for (LopHoc lop : classes) {
-                        names.add(lop.maLop + " • " + lop.tenKhoaHoc
-                                + " • " + com.saola.quanly.util.FormatUtils.statusLabel(lop.trangThai));
+                        names.add(classLabel(lop));
                     }
                     actLop.setAdapter(new ArrayAdapter<>(GradeEntryActivity.this,
                             android.R.layout.simple_dropdown_item_1line, names));
                     actLop.setOnItemClickListener((parent, view, position, id) -> {
                         if (position >= 0 && position < classes.size()) {
-                            currentClass = classes.get(position);
-                            actLop.setText(names.get(position), false);
-                            currentAssessment = null;
-                            classEnded = "DA_KET_THUC".equals(currentClass.trangThai);
-                            loadAssessments();
+                            selectClass(classes.get(position), names.get(position));
                         }
                     });
                     if (classes.isEmpty()) {
-                        tvEmpty.setText("Không có lớp học phù hợp tài khoản");
+                        clearAssessmentsAndList();
+                        tvEmpty.setText("Chưa có lớp đang học hoặc đã kết thúc để nhập điểm");
                         tvEmpty.setVisibility(View.VISIBLE);
-                        btnSave.setEnabled(false);
-                        btnPublish.setEnabled(false);
+                        tvInfo.setText("Lớp sắp khai giảng hoặc đã hủy chưa thể nhập điểm.");
                         return;
                     }
-                    int index = 0;
+                    int index = -1;
                     if (presetClassId > 0) {
                         for (int i = 0; i < classes.size(); i++) {
                             if (classes.get(i).id == presetClassId) {
@@ -150,10 +178,8 @@ public class GradeEntryActivity extends AppCompatActivity {
                             }
                         }
                     }
-                    currentClass = classes.get(index);
-                    actLop.setText(names.get(index), false);
-                    classEnded = "DA_KET_THUC".equals(currentClass.trangThai);
-                    loadAssessments();
+                    if (index < 0) index = pickDefaultClassIndex();
+                    selectClass(classes.get(index), names.get(index));
                 } else if (response.code() == 401) {
                     session.logout();
                     goLogin();
@@ -170,42 +196,122 @@ public class GradeEntryActivity extends AppCompatActivity {
         });
     }
 
+    private String classLabel(LopHoc lop) {
+        return lop.maLop + " • " + (lop.tenKhoaHoc == null ? "--" : lop.tenKhoaHoc)
+                + " • " + FormatUtils.statusLabel(lop.trangThai);
+    }
+
+    /** Ưu tiên lớp đang học lâu nhất (đã qua buổi 10 + 3 ngày); nếu không có thì lớp đã kết thúc. */
+    private int pickDefaultClassIndex() {
+        int active = -1;
+        String earliest = null;
+        for (int i = 0; i < classes.size(); i++) {
+            LopHoc lop = classes.get(i);
+            if (!"DANG_HOC".equals(lop.trangThai)) continue;
+            String kg = lop.khaiGiang == null ? "" : lop.khaiGiang;
+            if (active < 0 || kg.compareTo(earliest) < 0) {
+                active = i;
+                earliest = kg;
+            }
+        }
+        if (active >= 0) return active;
+        for (int i = 0; i < classes.size(); i++) {
+            if ("DA_KET_THUC".equals(classes.get(i).trangThai)) return i;
+        }
+        return 0;
+    }
+
+    private void selectClass(LopHoc lop, String label) {
+        currentClass = lop;
+        actLop.setText(label, false);
+        classEnded = "DA_KET_THUC".equals(lop.trangThai);
+        midtermOpen = false;
+        midtermOpenLabel = "";
+        loadAssessments();
+    }
+
+    private void clearAssessmentsAndList() {
+        if (adapter != null) adapter.setData(new ArrayList<>());
+        assessments.clear();
+        assessmentLabels.clear();
+        currentAssessment = null;
+        if (actDauDiem != null) {
+            actDauDiem.setAdapter(new ArrayAdapter<>(this,
+                    android.R.layout.simple_dropdown_item_1line, new ArrayList<String>()));
+            actDauDiem.setText("", false);
+            actDauDiem.setEnabled(true);
+        }
+        if (btnSave != null) btnSave.setEnabled(false);
+        if (btnPublish != null) btnPublish.setEnabled(false);
+        resetStudentSearch();
+    }
+
+    private void resetStudentSearch() {
+        if (edtSearch == null) return;
+        CharSequence text = edtSearch.getText();
+        if (text != null && text.length() > 0) edtSearch.setText("");
+    }
+
     private void loadAssessments() {
         if (currentClass == null) return;
         final LopHoc selected = currentClass;
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
-        adapter.setData(new ArrayList<>());
-        assessments.clear();
-        assessmentLabels.clear();
-        currentAssessment = null;
-        btnSave.setEnabled(false);
-        btnPublish.setEnabled(false);
+        clearAssessmentsAndList();
+        String status = selected.trangThai == null ? "" : selected.trangThai;
+        if ("HUY".equals(status) || "SAP_KHAI_GIANG".equals(status)) {
+            progressBar.setVisibility(View.GONE);
+            classEnded = false;
+            midtermOpen = false;
+            midtermOpenLabel = "";
+            actDauDiem.setEnabled(false);
+            String message;
+            if ("HUY".equals(status)) {
+                message = "Lớp " + selected.maLop + " đã bị hủy — không thể nhập điểm.";
+            } else {
+                message = "Lớp " + selected.maLop + " sắp khai giảng ("
+                        + FormatUtils.date(selected.khaiGiang)
+                        + ") — chưa thể nhập điểm.\nChỉ nhập điểm sau khi lớp bắt đầu học.";
+            }
+            tvEmpty.setText(message);
+            tvEmpty.setVisibility(View.VISIBLE);
+            tvInfo.setText("Lớp chưa khai giảng hoặc đã hủy nên chưa thể nhập điểm.");
+            Log.d(TAG, "Chặn nhập điểm lớp chưa khai giảng/đã hủy " + selected.maLop);
+            return;
+        }
         ApiClient.getService().getSessions(selected.id).enqueue(new Callback<List<BuoiHoc>>() {
             @Override
             public void onResponse(Call<List<BuoiHoc>> call, Response<List<BuoiHoc>> response) {
                 if (selected != currentClass) return;
-                classEnded = ScheduleUtils.isClassEnded(selected,
-                        response.isSuccessful() ? response.body() : null, ScheduleUtils.now());
+                applyClassTiming(selected, response.isSuccessful() ? response.body() : null);
                 fetchAssessments(selected);
             }
 
             @Override
             public void onFailure(Call<List<BuoiHoc>> call, Throwable t) {
                 if (selected != currentClass) return;
-                classEnded = ScheduleUtils.isClassEnded(selected, null, ScheduleUtils.now());
+                applyClassTiming(selected, null);
                 fetchAssessments(selected);
             }
         });
     }
 
-    private void fetchAssessments(LopHoc selected) {
+    private void applyClassTiming(LopHoc selected, List<BuoiHoc> sessions) {
+        Date now = ScheduleUtils.now();
+        classEnded = ScheduleUtils.isClassEnded(selected, sessions, now);
+        Date openAt = ScheduleUtils.midtermOpenDate(sessions);
+        midtermOpen = classEnded || (openAt != null && !now.before(openAt));
+        midtermOpenLabel = openAt == null ? "" : ScheduleUtils.dateLabel(openAt);
+    }
+
+    private void fetchAssessments(final LopHoc selected) {
         if (selected != currentClass) return;
         progressBar.setVisibility(View.VISIBLE);
         ApiClient.getService().getAssessments(selected.khoaHocId)
                 .enqueue(new Callback<List<DauDiem>>() {
                     @Override
                     public void onResponse(Call<List<DauDiem>> call, Response<List<DauDiem>> response) {
+                        if (selected != currentClass) return;
                         progressBar.setVisibility(View.GONE);
                         if (response.isSuccessful() && response.body() != null) {
                             assessments.clear();
@@ -221,20 +327,24 @@ public class GradeEntryActivity extends AppCompatActivity {
                             }
                             actDauDiem.setAdapter(new ArrayAdapter<>(GradeEntryActivity.this,
                                     android.R.layout.simple_dropdown_item_1line, assessmentLabels));
+                            actDauDiem.setEnabled(true);
                             if (assessments.isEmpty()) {
+                                actDauDiem.setEnabled(false);
                                 tvEmpty.setText("Khóa học chưa có đầu điểm");
                                 tvEmpty.setVisibility(View.VISIBLE);
+                                tvInfo.setText("Khóa học chưa có đầu điểm để nhập.");
                                 return;
                             }
                             if (defaultIndex < 0) {
-                                tvEmpty.setText("Lớp chưa kết thúc, chưa thể nhập điểm Cuối kỳ");
-                                tvEmpty.setVisibility(View.VISIBLE);
-                                tvInfo.setText("Điểm Cuối kỳ chỉ được nhập sau khi lớp kết thúc");
                                 actDauDiem.setText("", false);
+                                tvEmpty.setText(buildNoAssessmentMessage(selected));
+                                tvEmpty.setVisibility(View.VISIBLE);
+                                tvInfo.setText("Chưa đến thời điểm nhập điểm — chạm vào \"Chọn đầu điểm\" để xem điều kiện từng đầu điểm.");
                                 return;
                             }
                             currentAssessment = assessments.get(defaultIndex);
                             actDauDiem.setText(assessmentLabels.get(defaultIndex), false);
+                            resetStudentSearch();
                             loadGrades();
                         } else if (response.code() == 401) {
                             session.logout();
@@ -246,31 +356,61 @@ public class GradeEntryActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<List<DauDiem>> call, Throwable t) {
+                        if (selected != currentClass) return;
                         progressBar.setVisibility(View.GONE);
                         showError(ApiUtils.networkMessage(t));
                     }
                 });
     }
 
+    private String buildNoAssessmentMessage(LopHoc selected) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Lớp ").append(selected.maLop).append(" chưa đến thời điểm nhập điểm.");
+        if (!midtermOpen) {
+            sb.append("\n• Chuyên cần, Giữa kỳ: mở sau buổi 10 + 3 ngày");
+            if (!midtermOpenLabel.isEmpty()) sb.append(" (từ ").append(midtermOpenLabel).append(")");
+            sb.append(".");
+        }
+        if (!classEnded) {
+            sb.append("\n• Cuối kỳ: mở sau khi lớp kết thúc.");
+        }
+        return sb.toString();
+    }
+
+    private String assessmentName(DauDiem d) {
+        return d == null || d.ten == null ? "" : d.ten.trim();
+    }
+
+    private boolean isFinalAssessment(DauDiem d) {
+        return "Cuối kỳ".equals(assessmentName(d));
+    }
+
+    private boolean isMidtermAssessment(DauDiem d) {
+        String ten = assessmentName(d);
+        return "Chuyên cần".equals(ten) || "Giữa kỳ".equals(ten);
+    }
+
     private boolean isAssessmentBlocked(DauDiem d) {
-        return d != null && "Cuối kỳ".equals(d.ten) && !classEnded;
+        if (d == null || currentClass == null) return true;
+        String status = currentClass.trangThai == null ? "" : currentClass.trangThai;
+        if ("SAP_KHAI_GIANG".equals(status) || "HUY".equals(status)) return true;
+        if (isFinalAssessment(d)) return !classEnded;
+        if (isMidtermAssessment(d)) return !(classEnded || midtermOpen);
+        return false;
     }
 
     private String assessmentLabel(DauDiem d) {
-        return d.label() + (isAssessmentBlocked(d) ? " (chưa thể nhập)" : "");
+        if (!isAssessmentBlocked(d)) return d.label();
+        if (isFinalAssessment(d)) return d.label() + " • chờ lớp kết thúc";
+        if (isMidtermAssessment(d)) return d.label() + " • chưa đến thời điểm";
+        return d.label() + " • chưa thể nhập";
     }
 
     private void selectAssessment(int position) {
         if (position < 0 || position >= assessments.size()) return;
         DauDiem chosen = assessments.get(position);
         if (isAssessmentBlocked(chosen)) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Chưa thể nhập điểm Cuối kỳ")
-                    .setMessage("Lớp " + (currentClass == null ? "" : currentClass.maLop)
-                            + " chưa kết thúc nên chưa thể nhập điểm Cuối kỳ.\n"
-                            + "Vui lòng cập nhật trạng thái lớp hoặc chờ đến khi lớp kết thúc.")
-                    .setPositiveButton("Đã hiểu", null)
-                    .show();
+            showBlockedAssessmentDialog(chosen);
             if (currentAssessment != null) {
                 actDauDiem.setText(assessmentLabel(currentAssessment), false);
             } else {
@@ -278,24 +418,56 @@ public class GradeEntryActivity extends AppCompatActivity {
             }
             return;
         }
+        DauDiem previous = currentAssessment;
         currentAssessment = chosen;
         actDauDiem.setText(assessmentLabel(chosen), false);
+        if (previous == null || previous.id != chosen.id) {
+            resetStudentSearch();
+        }
         loadGrades();
+    }
+
+    private void showBlockedAssessmentDialog(DauDiem chosen) {
+        String title;
+        String message;
+        if (isFinalAssessment(chosen)) {
+            title = "Chưa thể nhập điểm Cuối kỳ";
+            message = "Lớp " + currentClass.maLop + " chưa kết thúc nên chưa thể nhập điểm Cuối kỳ.\n"
+                    + "Điểm Cuối kỳ chỉ được nhập sau khi lớp kết thúc.";
+        } else if (isMidtermAssessment(chosen)) {
+            title = "Chưa đến thời điểm nhập điểm " + assessmentName(chosen);
+            message = "Lớp " + currentClass.maLop + " chỉ được nhập điểm \""
+                    + assessmentName(chosen) + "\" sau buổi 10 + 3 ngày"
+                    + (midtermOpenLabel.isEmpty() ? "" : " (từ " + midtermOpenLabel + ")") + ".";
+        } else {
+            title = "Chưa thể nhập điểm";
+            message = "Lớp " + currentClass.maLop + " chưa đủ điều kiện nhập điểm.";
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton("Đã hiểu", null)
+                .show();
     }
 
     private void loadGrades() {
         if (currentClass == null || currentAssessment == null) return;
         if (isAssessmentBlocked(currentAssessment)) return;
+        final int classId = currentClass.id;
+        final int assessmentId = currentAssessment.id;
         progressBar.setVisibility(View.VISIBLE);
         tvEmpty.setVisibility(View.GONE);
-        ApiClient.getService().getClassStudents(currentClass.id)
+        ApiClient.getService().getClassStudents(classId)
                 .enqueue(new Callback<List<ClassStudent>>() {
                     @Override
                     public void onResponse(Call<List<ClassStudent>> call,
                                            Response<List<ClassStudent>> response) {
+                        if (currentClass == null || currentClass.id != classId
+                                || currentAssessment == null || currentAssessment.id != assessmentId) {
+                            return;
+                        }
                         if (response.isSuccessful() && response.body() != null) {
-                            List<ClassStudent> students = response.body();
-                            loadExistingGrades(students);
+                            loadExistingGrades(response.body(), assessmentId);
                         } else {
                             progressBar.setVisibility(View.GONE);
                             showError(ApiUtils.errorMessage(response));
@@ -304,18 +476,22 @@ public class GradeEntryActivity extends AppCompatActivity {
 
                     @Override
                     public void onFailure(Call<List<ClassStudent>> call, Throwable t) {
+                        if (currentClass == null || currentClass.id != classId) return;
                         progressBar.setVisibility(View.GONE);
                         showError(ApiUtils.networkMessage(t));
                     }
                 });
     }
 
-    private void loadExistingGrades(List<ClassStudent> students) {
-        final int assessmentId = currentAssessment.id;
+    private void loadExistingGrades(List<ClassStudent> students, final int assessmentId) {
         ApiClient.getService().getClassGrades(currentClass.id)
                 .enqueue(new Callback<List<DiemRow>>() {
                     @Override
                     public void onResponse(Call<List<DiemRow>> call, Response<List<DiemRow>> response) {
+                        if (currentClass == null || currentAssessment == null
+                                || currentAssessment.id != assessmentId) {
+                            return;
+                        }
                         progressBar.setVisibility(View.GONE);
                         Map<Integer, String> scores = new HashMap<>();
                         Map<Integer, Boolean> published = new HashMap<>();
@@ -350,9 +526,17 @@ public class GradeEntryActivity extends AppCompatActivity {
                             if (row.congBo) publishedCount++;
                             rows.add(row);
                         }
+                        // Adapter tự sắp xếp tên theo alphabetic tiếng Việt và giữ bộ lọc hiện tại.
                         adapter.setData(rows);
-                        tvEmpty.setText("Lớp chưa có học viên đang học");
-                        tvEmpty.setVisibility(rows.isEmpty() ? View.VISIBLE : View.GONE);
+                        if (rows.isEmpty()) {
+                            tvEmpty.setText("Lớp chưa có học viên đang học");
+                            tvEmpty.setVisibility(View.VISIBLE);
+                        } else if (adapter.getVisibleCount() == 0) {
+                            tvEmpty.setText("Không tìm thấy học viên phù hợp với từ khóa");
+                            tvEmpty.setVisibility(View.VISIBLE);
+                        } else {
+                            tvEmpty.setVisibility(View.GONE);
+                        }
                         boolean anyEditable = false;
                         for (DiemRow row : rows) {
                             if (!row.chiDoc) {
@@ -367,6 +551,8 @@ public class GradeEntryActivity extends AppCompatActivity {
                                 + "\nĐể trống = chưa nhập; điểm 0 là hợp lệ."
                                 + (lockPublishedForTeacher
                                 ? " Điểm đã công bố không thể sửa (chỉ ADMIN)." : "")
+                                + (!classEnded
+                                ? "\nChuyên cần/Giữa kỳ mở sau buổi 10 + 3 ngày; Cuối kỳ mở khi lớp kết thúc." : "")
                                 + (lockedTuitionCount > 0
                                 ? "\n" + lockedTuitionCount + " học viên chưa hoàn tất học phí — chưa đủ điều kiện nhập điểm (thu học phí để mở khóa)."
                                 : ""));
@@ -379,6 +565,17 @@ public class GradeEntryActivity extends AppCompatActivity {
                         showError(ApiUtils.networkMessage(t));
                     }
                 });
+    }
+
+    private void updateFilterEmptyState() {
+        if (adapter == null || tvEmpty == null) return;
+        if (adapter.getTotalCount() == 0) return;
+        if (adapter.getVisibleCount() == 0) {
+            tvEmpty.setText("Không tìm thấy học viên phù hợp với từ khóa");
+            tvEmpty.setVisibility(View.VISIBLE);
+        } else {
+            tvEmpty.setVisibility(View.GONE);
+        }
     }
 
     private boolean sameScore(String a, String b) {

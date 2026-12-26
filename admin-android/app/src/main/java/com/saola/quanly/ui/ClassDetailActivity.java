@@ -60,6 +60,7 @@ public class ClassDetailActivity extends AppCompatActivity {
     private TextView tvStudentCount;
     private ProgressBar progressBar;
     private ClassStudentAdapter adapter;
+    private MaterialButton btnGrades;
     private List<HocVien> allStudents = new ArrayList<>();
 
     @Override
@@ -104,7 +105,7 @@ public class ClassDetailActivity extends AppCompatActivity {
         MaterialButton btnEditClass = findViewById(R.id.btnEditClass);
         MaterialButton btnEnroll = findViewById(R.id.btnEnroll);
         MaterialButton btnAttendance = findViewById(R.id.btnAttendance);
-        MaterialButton btnGrades = findViewById(R.id.btnGrades);
+        btnGrades = findViewById(R.id.btnGrades);
         btnEditClass.setVisibility(admin ? View.VISIBLE : View.GONE);
         btnEnroll.setVisibility(admin ? View.VISIBLE : View.GONE);
 
@@ -165,6 +166,11 @@ public class ClassDetailActivity extends AppCompatActivity {
         tvSiSo.setText("Sĩ số: " + item.soHocVien + "/" + item.siSoToiDa);
         tvTrangThai.setText("Trạng thái: " + FormatUtils.statusLabel(item.trangThai));
         tvTrangThai.setTextColor(FormatUtils.statusColor(this, item.trangThai));
+        boolean gradeLocked = "SAP_KHAI_GIANG".equals(item.trangThai) || "HUY".equals(item.trangThai);
+        if (btnGrades != null) {
+            btnGrades.setEnabled(!gradeLocked);
+            btnGrades.setText(gradeLocked ? "Chưa mở" : "Nhập điểm");
+        }
     }
 
     private String formatSchedule(LopHoc item) {

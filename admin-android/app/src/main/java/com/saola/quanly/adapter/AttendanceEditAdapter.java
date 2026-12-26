@@ -14,8 +14,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.saola.quanly.R;
 import com.saola.quanly.model.DiemDanhItem;
+import com.saola.quanly.util.NameUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class AttendanceEditAdapter extends RecyclerView.Adapter<AttendanceEditAdapter.VH> {
@@ -30,6 +32,8 @@ public class AttendanceEditAdapter extends RecyclerView.Adapter<AttendanceEditAd
     public void setData(List<DiemDanhItem> items) {
         data.clear();
         if (items != null) data.addAll(items);
+        Collections.sort(data, (a, b) -> NameUtils.compareVi(
+                a == null ? "" : a.hoTen, b == null ? "" : b.hoTen));
         notifyDataSetChanged();
     }
 

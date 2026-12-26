@@ -11,8 +11,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.saola.quanly.R;
 import com.saola.quanly.model.ClassStudent;
 import com.saola.quanly.util.FormatUtils;
+import com.saola.quanly.util.NameUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class ClassStudentAdapter extends RecyclerView.Adapter<ClassStudentAdapter.VH> {
@@ -30,6 +32,8 @@ public class ClassStudentAdapter extends RecyclerView.Adapter<ClassStudentAdapte
     public void setData(List<ClassStudent> data) {
         items.clear();
         if (data != null) items.addAll(data);
+        Collections.sort(items, (a, b) -> NameUtils.compareVi(
+                a == null ? "" : a.hoTen, b == null ? "" : b.hoTen));
         notifyDataSetChanged();
     }
 

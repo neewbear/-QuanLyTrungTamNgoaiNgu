@@ -28,6 +28,7 @@ import com.saola.quanly.model.User;
 import com.saola.quanly.util.FormatUtils;
 import com.saola.quanly.util.ScheduleUtils;
 import com.saola.quanly.util.SessionManager;
+import com.saola.quanly.util.SubjectUtils;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -119,6 +120,7 @@ public class AttendanceActivity extends AppCompatActivity {
                         }
                         classes.add(lop);
                     }
+                    SubjectUtils.sortClasses(classes);
                     List<String> names = new ArrayList<>();
                     for (LopHoc lop : classes) {
                         names.add(lop.maLop + " • " + lop.tenKhoaHoc);

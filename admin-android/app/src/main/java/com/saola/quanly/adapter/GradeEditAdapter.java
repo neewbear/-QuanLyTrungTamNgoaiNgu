@@ -17,21 +17,56 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 import com.saola.quanly.R;
 import com.saola.quanly.model.DiemRow;
+import com.saola.quanly.util.NameUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+/**
+ * Danh sách học viên nhập điểm: sắp theo tên (alphabetic tiếng Việt) và lọc theo tên.
+ * `all` giữ toàn bộ học viên (kể cả đang bị ẩn bởi bộ lọc) để lưu điểm không bị sót;
+ * `items` chỉ chứa các dòng đang hiển thị.
+ */
 public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> {
-    private final List<DiemRow> data = new ArrayList<>();
+    private final List<DiemRow> all = new ArrayList<>();
+    private final List<DiemRow> items = new ArrayList<>();
+    private String query = "";
 
-    public void setData(List<DiemRow> items) {
-        data.clear();
-        if (items != null) data.addAll(items);
+    public void setData(List<DiemRow> rows) {
+        all.clear();
+        if (rows != null) all.addAll(rows);
+        Collections.sort(all, (a, b) -> NameUtils.compareVi(a == null ? "" : a.hoTen,
+                b == null ? "" : b.hoTen));
+        applyFilter();
+    }
+
+    public void filter(String text) {
+        query = NameUtils.searchKey(text);
+        applyFilter();
+    }
+
+    private void applyFilter() {
+        items.clear();
+        for (DiemRow row : all) {
+            if (query.isEmpty() || NameUtils.searchKey(row.hoTen).contains(query)) {
+                items.add(row);
+            }
+        }
         notifyDataSetChanged();
     }
 
+    /** Toàn bộ học viên (kể cả dòng tạm ẩn khi đang lọc) — dùng khi lưu/công bố điểm. */
     public List<DiemRow> getData() {
-        return data;
+        return all;
+    }
+
+    public int getVisibleCount() {
+        return items.size();
+    }
+
+    public int getTotalCount() {
+        return all.size();
     }
 
     @NonNull
@@ -44,7 +79,7 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
 
     @Override
     public void onBindViewHolder(@NonNull VH holder, int position) {
-        DiemRow item = data.get(position);
+        DiemRow item = items.get(position);
         holder.tvTen.setText(item.biKhoaHocPhi
                 ? item.hoTen + " (chưa hoàn tất học phí)"
                 : item.hoTen);
@@ -89,7 +124,7 @@ public class GradeEditAdapter extends RecyclerView.Adapter<GradeEditAdapter.VH> 
 
     @Override
     public int getItemCount() {
-        return data.size();
+        return items.size();
     }
 
     static class VH extends RecyclerView.ViewHolder {
