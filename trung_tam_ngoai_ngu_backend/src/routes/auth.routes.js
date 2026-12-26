@@ -18,7 +18,7 @@ const USER_QUERY = `
          nd."Email" AS email,
          nd."VaiTro" AS vai_tro,
          nd."TrangThai" AS trang_thai,
-         COALESCE(gv."HoTen", hv."HoTen", nd."TenDangNhap") AS ho_ten,
+         COALESCE(nd."HoTen", gv."HoTen", hv."HoTen", nd."TenDangNhap") AS ho_ten,
          gv."GiaoVienId" AS giao_vien_id,
          hv."HocVienId" AS hoc_vien_id
   FROM "NguoiDung" nd
@@ -117,11 +117,11 @@ router.post('/dang-ky', asyncHandler(async (req, res) => {
   try {
     await client.query('BEGIN');
     const user = await client.query(`
-      INSERT INTO "NguoiDung"("TenDangNhap","MatKhau","Email","VaiTro","TrangThai")
-      VALUES($1,$2,$3,'HOC_VIEN',TRUE)
+      INSERT INTO "NguoiDung"("TenDangNhap","MatKhau","Email","VaiTro","HoTen","TrangThai")
+      VALUES($1,$2,$3,'HOC_VIEN',$4,TRUE)
       RETURNING "NguoiDungId" AS id, "TenDangNhap" AS ten_dang_nhap,
                 "Email" AS email, "VaiTro" AS vai_tro`,
-    [tenDangNhap, hash, email]);
+    [tenDangNhap, hash, email, hoTen]);
     const userId = user.rows[0].id;
 
     const hv = await client.query(`

@@ -3,6 +3,9 @@ const db = require('../config/db');
 const { authenticate, authorize } = require('../middleware/auth');
 const asyncHandler = require('../utils/asyncHandler');
 
+const VN_NOW = `(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')`;
+const VN_TODAY = `((${VN_NOW})::date)`;
+
 router.get('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(async (req, res) => {
   let teacherId = null;
   if (req.user.vai_tro === 'GIAO_VIEN') {
@@ -22,7 +25,7 @@ router.get('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asyn
       db.query(`
         SELECT COALESCE(SUM("SoTien"),0) AS doanh_thu_thang
         FROM "PhieuThu"
-        WHERE date_trunc('month', "ThoiDiem") = date_trunc('month', CURRENT_DATE)`),
+        WHERE date_trunc('month', "ThoiDiem") = date_trunc('month', ${VN_NOW})`),
       db.query(`
         SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE "TrangThai" IN ('CoMat','DiMuon'))
                / NULLIF(COUNT(*),0), 2) AS ty_le_chuyen_can
@@ -49,7 +52,7 @@ router.get('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asyn
         JOIN "KhoaHoc" k ON k."KhoaHocId" = l."KhoaHocId"
         JOIN "PhongHoc" p ON p."PhongHocId" = l."PhongId"
         JOIN "GiaoVien" g ON g."GiaoVienId" = l."GiaoVienId"
-        WHERE b."Ngay" >= CURRENT_DATE AND b."TrangThai" <> 'Huy'
+        WHERE b."Ngay" >= ${VN_TODAY} AND b."TrangThai" <> 'Huy'
         ORDER BY b."Ngay", b."SoThuTu" LIMIT 5`)
     ]);
 
@@ -79,7 +82,7 @@ router.get('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asyn
       JOIN "GhiDanh" gd ON gd."GhiDanhId" = pt."GhiDanhId"
       JOIN "LopHoc" l ON l."LopHocId" = gd."LopHocId"
       WHERE l."GiaoVienId"=$1
-        AND date_trunc('month', pt."ThoiDiem") = date_trunc('month', CURRENT_DATE)`,
+        AND date_trunc('month', pt."ThoiDiem") = date_trunc('month', ${VN_NOW})`,
     [teacherId]),
     db.query(`
       SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE dd."TrangThai" IN ('CoMat','DiMuon'))
@@ -113,7 +116,7 @@ router.get('/', authenticate, authorize('ADMIN', 'GIAO_VIEN'), asyncHandler(asyn
       JOIN "KhoaHoc" k ON k."KhoaHocId" = l."KhoaHocId"
       JOIN "PhongHoc" p ON p."PhongHocId" = l."PhongId"
       JOIN "GiaoVien" g ON g."GiaoVienId" = l."GiaoVienId"
-      WHERE l."GiaoVienId"=$1 AND b."Ngay" >= CURRENT_DATE AND b."TrangThai" <> 'Huy'
+      WHERE l."GiaoVienId"=$1 AND b."Ngay" >= ${VN_TODAY} AND b."TrangThai" <> 'Huy'
       ORDER BY b."Ngay", b."SoThuTu" LIMIT 5`,
     [teacherId])
   ]);

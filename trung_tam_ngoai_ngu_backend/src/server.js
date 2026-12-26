@@ -47,8 +47,13 @@ app.use('/diem-danh', require('./routes/diemdanh.routes'));
 app.use('/diem', require('./routes/diem.routes'));
 app.use('/dau-diem', require('./routes/daudiem.routes'));
 app.use('/thong-bao', require('./routes/thongbao.routes'));
+app.use('/ho-tro', require('./routes/hotro.routes'));
+app.use('/tai-lieu', require('./routes/tailieu.routes'));
+app.use('/bai-tap', require('./routes/baitap.routes'));
+app.use('/tin-tuc', require('./routes/tintuc.routes'));
 app.use('/bao-cao', require('./routes/baocao.routes'));
 app.use('/client', require('./routes/client.routes'));
+app.use('/yeu-cau-huy', require('./routes/yeucauhuy.routes'));
 app.use('/', require('./routes/hocphi.routes'));
 
 // Flutter web build (nếu có) được phục vụ cùng origin với API.

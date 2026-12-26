@@ -88,8 +88,10 @@ function createPgliteAdapter() {
   return {
     ready,
     query: (text, params) => withReady(() => pglite.query(text, params)),
+    exec: (text) => withReady(() => pglite.exec(text)),
     connect: () => withReady(() => ({
       query: (text, params) => pglite.query(text, params),
+      exec: (text) => pglite.exec(text),
       release: () => {}
     })),
     pool: {
