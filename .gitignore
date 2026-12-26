@@ -61,3 +61,9 @@ docs/node_modules/
 
 # Log build Android
 admin-android/*.log
+
+# Flutter Web canvaskit/ (sinh khi build web, load tu CDN)
+trung_tam_ngoai_ngu_backend/public/canvaskit/
+
+# Gradle daemon JVM (sinh theo may, khong commit)
+client-flutter/android/gradle/gradle-daemon-jvm.properties
